@@ -1,0 +1,6 @@
+google-adk
+litellm
+requests
+python-dotenv
+pytest
+h2
