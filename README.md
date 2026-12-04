@@ -3,7 +3,7 @@
 ```
 agent/
 ├── aadhaar_reader.py            reads the Aadhaar photo with NVIDIA Nemotron 3.5 Super VL (keeps only last 4 digits)
-├── voice.py                     voice to text with ElevenLabs Scribe (Kannada, Hindi)
+├── voice.py                     ElevenLabs: voice to text (Scribe) and reads answers aloud (text to speech), Kannada + Hindi
 └── form_filling_agent/agent.py  Google ADK agent on NVIDIA Nemotron 3.5 Lightning: asks missing details, blocks unasked details
 tests/test_agent.py              tests for this part
 ```

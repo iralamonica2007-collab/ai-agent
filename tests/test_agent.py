@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from agent.aadhaar_reader import NotConfigured, SAMPLE, extract_details
 from agent.form_filling_agent.agent import check_before_tool, get_form_fields, has_full_aadhaar
-from agent.voice import speech_to_text
+from agent.voice import speech_to_text, text_to_speech
 
 
 def test_demo_mode_gives_fake_person(monkeypatch):
@@ -65,6 +65,35 @@ def test_elevenlabs_reply_is_read(monkeypatch):
     monkeypatch.setattr("agent.voice.requests.post", fake_post)
     assert speech_to_text(b"audio", "kn") == "ನನ್ನ ಹೆಸರು ರವಿ"
     assert sent["data"] == {"model_id": "scribe_v2", "language_code": "kn"}
+
+
+def test_text_to_speech_gives_audio(monkeypatch):
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key")
+    sent = {}
+
+    def fake_post(url, headers, json, timeout):
+        sent["url"], sent["body"] = url, json
+        return SimpleNamespace(status_code=200, content=b"mp3-audio")
+
+    monkeypatch.setattr("agent.voice.requests.post", fake_post)
+    assert text_to_speech("ನಿಮ್ಮ ಹೆಸರು ರವಿ", "kn") == b"mp3-audio"
+    assert sent["url"].startswith("https://api.elevenlabs.io/v1/text-to-speech/")
+    assert sent["body"]["language_code"] == "kn"
+
+
+def test_text_to_speech_errors(monkeypatch):
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    with pytest.raises(Exception):
+        text_to_speech("hello", "hi")  # no key
+
+    monkeypatch.setenv("ELEVENLABS_API_KEY", "test-key")
+    with pytest.raises(Exception):
+        text_to_speech("   ", "hi")  # empty text
+
+    fail = SimpleNamespace(status_code=401, text="missing permission", content=b"")
+    monkeypatch.setattr("agent.voice.requests.post", lambda url, headers, json, timeout: fail)
+    with pytest.raises(Exception):
+        text_to_speech("hello", "hi")  # ElevenLabs said no
 
 
 def test_full_aadhaar_check():
