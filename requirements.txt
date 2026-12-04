@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+sqlalchemy
+pyjwt
+python-multipart
+python-dotenv
+argon2-cffi
+requests
