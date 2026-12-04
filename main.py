@@ -83,20 +83,3 @@ def get_user_id(token):
     return user_id
 
 
-# Check the form session exists and belongs to this user (or this guest)
-
-def check_session(session_id, token, guest_token):
-
-    form_session = functions.get_form_session(session_id)
-
-    if form_session is None:
-        raise HTTPException(status_code=404, detail="Form session not found")
-
-    if form_session["user_id"] is not None:
-        if get_user_id(token) != form_session["user_id"]:
-            raise HTTPException(status_code=403, detail="You cannot access this session")
-    else:
-        if guest_token is None or functions.hash_guest_token(guest_token) != form_session["guest_token_hash"]:
-            raise HTTPException(status_code=403, detail="Invalid guest token")
-
-    return form_session
