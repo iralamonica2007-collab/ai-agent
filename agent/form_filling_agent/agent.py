@@ -1,6 +1,9 @@
-# Form Filling Agent (Google ADK)
-# Talks to the user and asks for the details that are still missing.
-# Run from the project folder:  adk web agent
+# FILE: agent/form_filling_agent/agent.py  (Monica)
+# What it does : Chat agent (Google ADK). Asks the user, one by one, for the details
+#                the form still needs. Never asks for the full Aadhaar number.
+# Where it starts:
+#   Run  adk web agent  -> ADK opens this file and starts  root_agent  (at the bottom).
+#   It runs on its own (a chat page), not through Jyoshna's backend.
 
 import os
 
@@ -10,10 +13,11 @@ from google.adk.models.lite_llm import LiteLlm
 
 load_dotenv()
 
-# ADK talks to NVIDIA through LiteLLM. "nvidia_nim/" tells LiteLLM to use build.nvidia.com.
-MODEL = LiteLlm(model="nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b", api_key=os.getenv("NVIDIA_API_KEY"))
+MODEL = LiteLlm(
+    model="nvidia_nim/nvidia/nemotron-3.5-lightning-30b-a3b",
+    api_key=os.getenv("NVIDIA_API_KEY")
+)
 
-# Details each form needs (same list as the backend)
 FORM_FIELDS = {
     "pension": ["name", "dob", "aadhaar_last4", "address"],
     "scholarship": ["name", "dob", "father_name", "aadhaar_last4"],
@@ -22,9 +26,9 @@ FORM_FIELDS = {
 
 
 # Function 1 (Tool 1): get_form_fields
-# Purpose: Tell the agent which details the chosen form needs
-# tool_context.state is the agent's memory for this chat.
-# (ADK reads ": str" to know what to send, so we keep it.)
+# Purpose   : Tell the agent which details the chosen form needs, and remember them.
+# Called by : the AI model, when the user says which form they want.
+# Note      : tool_context.state is the agent's memory. ADK needs ": str" and the """text""".
 
 def get_form_fields(form_id: str, tool_context):
     """Get the list of details a form needs. form_id is one of: pension, scholarship, ration."""
@@ -36,39 +40,42 @@ def get_form_fields(form_id: str, tool_context):
 
 
 # Function 2 (Tool 2): save_answer
-# Purpose: Save one answer and say which details are still missing
+# Purpose   : Save one answer and say which details are still missing.
+# Called by : the AI model, after each answer (only if check_before_tool allows it).
 
 def save_answer(field: str, value: str, tool_context):
     """Save one answer the user gave for a form field."""
     tool_context.state["answer_" + field] = value
 
     missing = []
-    for f in tool_context.state.get("asked_fields", []):
-        if "answer_" + f not in tool_context.state:
-            missing.append(f)
+    for form_field in tool_context.state.get("asked_fields", []):
+        if "answer_" + form_field not in tool_context.state:
+            missing.append(form_field)
 
     return {"saved": field, "still_missing": missing}
 
 
 # Function 3: has_full_aadhaar
-# Purpose: Check if the text has a full 12 digit Aadhaar number (spaces and dashes are ignored)
+# Purpose   : True if the text has a full 12 digit Aadhaar number (spaces and dashes ignored).
+# Called by : check_before_tool (below), and tests/test_agent.py
 
 def has_full_aadhaar(text):
     text = str(text).replace(" ", "").replace("-", "")
-    count = 0
-    for ch in text:
-        if ch.isdigit():
-            count = count + 1
-            if count >= 12:
+    digits_in_a_row = 0
+    for letter in text:
+        if letter.isdigit():
+            digits_in_a_row = digits_in_a_row + 1
+            if digits_in_a_row >= 12:
                 return True
         else:
-            count = 0
+            digits_in_a_row = 0
     return False
 
 
 # Function 4 (Guardrail): check_before_tool
-# Purpose: ADK runs this before every tool. Block unasked details and full Aadhaar numbers.
-# Return None = allow. Return a message = block.
+# Purpose   : Safety check. Blocks details the form did not ask for, and full Aadhaar numbers.
+#             Returns None = allow, a message = block.
+# Called by : ADK, automatically before every tool.
 
 def check_before_tool(tool, args, tool_context):
     if tool.name != "save_answer":
@@ -83,9 +90,9 @@ def check_before_tool(tool, args, tool_context):
     return None
 
 
-# The Agent
-# Purpose: Join the model, the instructions, the 2 tools and the guardrail into one agent.
-# adk web looks for this exact name: root_agent
+# root_agent   (STARTING POINT of this file)
+# Purpose   : Joins the model, instructions, the 2 tools and the guardrail into one agent.
+# Called by : adk web agent  (ADK looks for this exact name)
 
 root_agent = Agent(
     name="form_filling_agent",
