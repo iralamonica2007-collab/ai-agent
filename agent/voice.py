@@ -15,12 +15,18 @@ TTS_URL = "https://api.elevenlabs.io/v1/text-to-speech/" + VOICE_ID
 TTS_MODEL = "eleven_v3"  # supports Kannada and Hindi
 
 
+# Function 1: get_api_key
+# Purpose: Read the ElevenLabs key from .env (stop with an error if it is missing)
+
 def get_api_key():
     api_key = os.getenv("ELEVENLABS_API_KEY")
     if not api_key:
         raise Exception("ELEVENLABS_API_KEY is not set")
     return api_key
 
+
+# Function 2: speech_to_text
+# Purpose: Change the user's voice into text (Kannada / Hindi)
 
 def speech_to_text(audio_bytes, language="kn"):
 
@@ -35,6 +41,9 @@ def speech_to_text(audio_bytes, language="kn"):
 
     return result["text"]
 
+
+# Function 3: text_to_speech
+# Purpose: Read an answer aloud for users who cannot read (gives back mp3 audio)
 
 def text_to_speech(text, language="kn"):
 

@@ -31,6 +31,9 @@ SAMPLE = {
 }
 
 
+# Function 1: extract_details
+# Purpose: Read the Aadhaar photo and give back the details
+
 def extract_details(image_bytes, mime_type="image/jpeg"):
 
     api_key = os.getenv("NVIDIA_API_KEY")
