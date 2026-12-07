@@ -9,8 +9,20 @@ import functions
 from agent.voice import speech_to_text, text_to_speech             # Monica's ElevenLabs code
 from agent.aadhaar_reader import extract_details, NotConfigured  # Monica's NVIDIA code
 from form_filler import fill_form
+from google.adk.runners import Runner
+from google.adk.sessions import InMemorySessionService
+from google.genai import types
+from agent.form_filling_agent.agent import root_agent
+
 
 app = FastAPI()
+# The React website runs on another port (5173), so the browser needs this to call our API
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# Initialize Google ADK AI Agent
+
+# Runs Monica's AI agent. A new chat is made on the first message of each form.
+runner = Runner(agent=root_agent, app_name="form_filling_agent",
+                session_service=InMemorySessionService(), auto_create_session=True)
 
 FORM_FIELDS = {
     "pension": ["name", "dob", "aadhaar_last4", "address"],
@@ -18,14 +30,6 @@ FORM_FIELDS = {
     "scholarship": ["name", "dob", "father_name", "aadhaar_last4"],
 }
 
-# The React website runs on another port (5173), so the browser needs this to call our API
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Model 1: Register
 class RegisterRequest(BaseModel):
@@ -33,18 +37,15 @@ class RegisterRequest(BaseModel):
     password: str
     preferred_language: str = "English"
 
-
 # Model 2: Login
 class LoginRequest(BaseModel):
     username: str
     password: str
 
-
 # Model 3: Start a form
 class StartFormRequest(BaseModel):
     form_name: str
     government_form_url: str
-
 
 # Model 4: One form field
 class FieldItem(BaseModel):
@@ -52,11 +53,9 @@ class FieldItem(BaseModel):
     answer_type: str = "text"
     suggested_answer: str | None = None
 
-
 # Model 5: Many form fields
 class AddFieldsRequest(BaseModel):
     fields: list[FieldItem]
-
 
 # Model 6: User says yes / no
 class ConfirmRequest(BaseModel):
@@ -65,12 +64,15 @@ class ConfirmRequest(BaseModel):
     field_id: int | None = None
     corrected_answer: str | None = None
 
-
 # Model 7: Text to read aloud
 class SpeakRequest(BaseModel):
     text: str
     language: str = "kn"       # "kn" = Kannada, "hi" = Hindi
 
+# Model 8: Message sent to the AI Agent
+class AgentMessageRequest(BaseModel):
+    message: str
+    language: str = "English"
 
 # Function 1: get_user_id
 # Purpose   : Read the user id from a login token. No token means this is a guest.
@@ -96,9 +98,8 @@ def check_session(session_id, token, guest_token):
     if form_session["user_id"] is not None:
         if get_user_id(token) != form_session["user_id"]:
             raise HTTPException(status_code=403, detail="You cannot access this session")
-    else:
-        if guest_token is None or functions.hash_guest_token(guest_token) != form_session["guest_token_hash"]:
-            raise HTTPException(status_code=403, detail="Invalid guest token")
+    elif guest_token is None or functions.hash_guest_token(guest_token) != form_session["guest_token_hash"]:
+        raise HTTPException(status_code=403, detail="Invalid guest token")
     return form_session
 
 
@@ -148,11 +149,7 @@ def login(data: LoginRequest):
     result = functions.verify_login(data.username.strip(), data.password)
     if not result:
         raise HTTPException(status_code=401, detail="Incorrect username or password")
-    return {
-        "message": "Login successful",
-        "access_token": result["access_token"],
-        "user_id": result["user_id"]
-    }
+    return {"message": "Login successful","access_token": result["access_token"],"user_id": result["user_id"]}
 
 
 # Endpoint 4: POST /fill
@@ -171,18 +168,9 @@ def start_form(data: StartFormRequest, token: str = Header(None)):
     if user_id is None:
         guest_token = secrets.token_urlsafe(32)
         guest_token_hash = functions.hash_guest_token(guest_token)
-    form_session = functions.create_form_session(
-        user_id,
-        guest_token_hash,
-        data.form_name,
-        data.government_form_url
-    )
+    form_session = functions.create_form_session(user_id,guest_token_hash,data.form_name,data.government_form_url)
     functions.add_guardrail_log(form_session["id"], "government_url_check", "approved")
-    response = {
-        "message": "Form application started",
-        "session_id": form_session["id"],
-        "status": form_session["status"]
-    }
+    response = {"message": "Form application started","session_id": form_session["id"],"status": form_session["status"]}
     if guest_token is not None:
         response["guest_token"] = guest_token
     return response
@@ -192,26 +180,18 @@ def start_form(data: StartFormRequest, token: str = Header(None)):
 # Purpose: Change the user's voice into text (ElevenLabs)
 # Gets: audio recording and language from the website, plus session access token
 @app.post("/voice/{session_id}")
-def process_voice(
-    session_id: int,
-    audio: UploadFile = File(...),
-    language: str = Form("kn"),  # "kn" = Kannada, "hi" = Hindi
-    token: str = Header(None),
-    guest_token: str = Header(None)
-):
+def process_voice(session_id: int, audio: UploadFile = File(...), language: str = Form("kn"),
+                  token: str = Header(None), guest_token: str = Header(None)):
     check_session(session_id, token, guest_token)
     if not (audio.content_type or "").startswith("audio/"):
         raise HTTPException(status_code=415, detail="Please upload an audio file")
-    audio_bytes = audio.file.read(10 * 1024 * 1024 + 1)
-    if len(audio_bytes) == 0:
-        raise HTTPException(status_code=400, detail="Audio file is empty")
-    if len(audio_bytes) > 10 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="Audio file must be 10 MB or less")
+    recording = audio.file.read(10 * 1024 * 1024 + 1)
+    if len(recording) == 0 or len(recording) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Audio must be between 1 byte and 10 MB")
     try:
-        transcript = speech_to_text(audio_bytes, language)
+        transcript = speech_to_text(recording, language)
     except Exception:
         raise HTTPException(status_code=502, detail="Voice to text failed. Please type your answer.")
-    functions.update_session_status(session_id, "Processing")
     return {"session_id": session_id, "transcript": transcript}
 
 
@@ -219,39 +199,24 @@ def process_voice(
 # Purpose: Read details from the Aadhaar photo (NVIDIA). The photo is never saved.
 # Gets: JPG or PNG photo and session access token from the website
 @app.post("/upload/{session_id}")
-def upload_document(
-    session_id: int,
-    file: UploadFile = File(...),
-    token: str = Header(None),
-    guest_token: str = Header(None)
-):
-    check_session(session_id, token, guest_token)
+def upload_document(session_id: int, file: UploadFile = File(...),
+                    token: str = Header(None), guest_token: str = Header(None)):
+    form_session = check_session(session_id, token, guest_token)
     if file.content_type not in ["image/jpeg", "image/png"]:
         raise HTTPException(status_code=415, detail="Only JPG and PNG photos are allowed")
-    image_bytes = file.file.read(5 * 1024 * 1024 + 1)
-    if len(image_bytes) == 0:
-        raise HTTPException(status_code=400, detail="Photo is empty")
-    if len(image_bytes) > 5 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="Photo must be 5 MB or less")
+    photo = file.file.read(5 * 1024 * 1024 + 1)
+    if len(photo) == 0 or len(photo) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="Photo must be between 1 byte and 5 MB")
     try:
-        details = extract_details(image_bytes, file.content_type)
+        details = extract_details(photo, file.content_type)
     except NotConfigured:
         raise HTTPException(status_code=503, detail="Photo reading is not set up. Please type your details.")
     except Exception:
         raise HTTPException(status_code=502, detail="Could not read the photo. Please type your details.")
-    form_session = functions.get_form_session(session_id)
-    form_name = form_session["form_name"].strip().lower()
-    matching_form = next((name for name in FORM_FIELDS if name in form_name), None)
-    if matching_form is None:
-        raise HTTPException(status_code=400, detail="Unsupported form type for Aadhaar upload")
 
     fields = []
-    for key in FORM_FIELDS[matching_form]:
-        fields.append({
-            "question_label": key,
-            "answer_type": "text",
-            "suggested_answer": details.get(key, "")
-        })
+    for name in FORM_FIELDS.get(form_session["form_name"].strip().lower(), []):
+        fields.append({"question_label": name, "answer_type": "text", "suggested_answer": details.get(name, "")})
     return {"session_id": session_id, "fields": fields}
 
 
@@ -259,23 +224,13 @@ def upload_document(
 # Purpose: Save the answers the AI filled
 # Gets: form fields and session access token from the website
 @app.post("/fields/{session_id}")
-def save_fields(
-    session_id: int,
-    data: AddFieldsRequest,
-    token: str = Header(None),
-    guest_token: str = Header(None)
-):
+def save_fields(session_id: int, data: AddFieldsRequest, token: str = Header(None), guest_token: str = Header(None)):
     check_session(session_id, token, guest_token)
     fields = []
     for field in data.fields:
-        fields.append({
-            "question_label": field.question_label,
-            "answer_type": field.answer_type,
-            "suggested_answer": field.suggested_answer
-        })
-    saved_fields = functions.add_form_fields(session_id, fields)
-    return {"message": "Form fields saved", "fields": saved_fields}
-
+        fields.append({"question_label": field.question_label, "answer_type": field.answer_type,
+                       "suggested_answer": field.suggested_answer})
+    return {"message": "Form fields saved", "fields": functions.add_form_fields(session_id, fields)}
 
 # Endpoint 8: POST /confirm/{session_id}
 # Purpose: User says yes / no to one field, or to the final submission
@@ -308,11 +263,10 @@ def confirm_answer(
             if not field["user_approved"]:
                 raise HTTPException(status_code=409, detail="All form fields must be approved first")
     functions.add_consent_record(session_id, data.field_id, data.consent_type, data.decision)
-    if data.consent_type == "final_submission":
-        if data.decision == "yes":
-            functions.update_session_status(session_id, "Ready for submission")
-        else:
-            functions.update_session_status(session_id, "Not approved")
+    if data.consent_type == "final_submission" and data.decision == "yes":
+        functions.update_session_status(session_id, "Ready for submission")
+    elif data.consent_type == "final_submission":
+        functions.update_session_status(session_id, "Not approved")
     return {
         "message": "Confirmation saved",
         "session_id": session_id,
@@ -358,28 +312,15 @@ def view_session(session_id: int, token: str = Header(None), guest_token: str = 
 def speak(session_id: int, data: SpeakRequest, token: str = Header(None), guest_token: str = Header(None)):
     # Only someone filling this form can use it, so strangers cannot spend our ElevenLabs credits
     check_session(session_id, token, guest_token)
-    if not data.text.strip():
-        raise HTTPException(status_code=400, detail="Text is empty")
-    if len(data.text) > 500:
-        raise HTTPException(status_code=400, detail="Text must be 500 letters or less")
+    if not data.text.strip() or len(data.text) > 500:
+        raise HTTPException(status_code=400, detail="Text must be 1 to 500 letters")
     if data.language not in ["kn", "hi", "en"]:
         raise HTTPException(status_code=400, detail="language must be kn, hi or en")
     try:
         audio = text_to_speech(data.text, data.language)
     except Exception:
         raise HTTPException(status_code=502, detail="Could not read aloud right now")
-    return Response(content=audio, media_type="audio/mpeg")  # the website plays this mp3
-
-
-# Endpoint 12: GET /my-applications
-# Purpose: A logged-in user sees all their forms and status
-# Gets: login token from the website
-@app.get("/my-applications")
-def my_applications(token: str = Header(None)):
-    user_id = get_user_id(token)
-    if user_id is None:
-        raise HTTPException(status_code=401, detail="Please login to see your applications")
-    return {"applications": functions.get_user_sessions(user_id)}
+    return Response(content=audio, media_type="audio/mpeg") # the website plays this mp3
 
 
 # Endpoint 13: POST /submit/{session_id}
@@ -391,17 +332,46 @@ def submit_form(session_id: int, token: str = Header(None), guest_token: str = H
     if form_session["status"] != "Ready for submission":
         raise HTTPException(status_code=409, detail="The form must be approved first")
 
-    fields = functions.get_session_fields(session_id)
-    if not fields:
-        raise HTTPException(status_code=409, detail="There are no form fields to submit")
-    if any(not field["user_approved"] for field in fields):
-        raise HTTPException(status_code=409, detail="All form fields must be approved first")
-
-    answers = {field["question_label"]: field["suggested_answer"] for field in fields}
+    answers = {}
+    for field in functions.get_session_fields(session_id):
+        answers[field["question_label"]] = field["suggested_answer"]
     try:
         result = fill_form(form_session["government_form_url"], answers)
     except Exception:
-        raise HTTPException(status_code=502, detail="Could not fill or submit the form")
+        functions.add_guardrail_log(session_id, "form_fill", "failed")
+        raise HTTPException(status_code=502, detail="Could not fill the form. Please try again.")
 
-    functions.update_session_status(session_id, "Submitted")
-    return {"session_id": session_id, **result}
+    functions.add_guardrail_log(session_id, "form_fill", "submitted")
+    return {"session_id": session_id, "reference": result["reference"], "filled": result["filled"]}
+
+# Endpoint 14: POST /agent/chat/{session_id}
+# Purpose: Chat with Monica's AI agent. It asks the missing details one by one.
+#          Gives back the agent's reply and the answers it saved, so the website can fill the boxes.
+#          The user still checks every answer and says Yes before anything is submitted.
+
+@app.post("/agent/chat/{session_id}")
+def chat_with_agent(session_id: int, data: AgentMessageRequest, token: str = Header(None), guest_token: str = Header(None)):
+    form_session = check_session(session_id, token, guest_token)
+    if not data.message.strip():
+        raise HTTPException(status_code=400, detail="Message is empty")
+
+    form_name = form_session["form_name"].strip().lower()
+    text = "The user is filling the " + form_name + " form. Reply in " + data.language + ". User says: " + data.message
+    message = types.Content(role="user", parts=[types.Part(text=text)])
+
+    reply = ""
+    answers = {}
+    try:
+        for event in runner.run(user_id="user_" + str(session_id), session_id="form_" + str(session_id),
+                                new_message=message, state_delta={"asked_fields": FORM_FIELDS.get(form_name, [])}):
+            for key in event.actions.state_delta:
+                if key.startswith("answer_"):
+                    answers[key[7:]] = functions.mask_aadhaar(str(event.actions.state_delta[key]))
+            if event.is_final_response() and event.content:
+                for part in event.content.parts:
+                    if part.text:
+                        reply = reply + part.text
+    except Exception:
+        raise HTTPException(status_code=502, detail="AI Agent could not answer. Please type your details.")
+
+    return {"session_id": session_id, "reply": reply, "answers": answers}
