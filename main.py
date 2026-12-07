@@ -17,11 +17,11 @@ app = FastAPI()
 # The React website runs on another port (5173), so the browser needs this to call our API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
-
 
 # Model 1: Register
 class RegisterRequest(BaseModel):
