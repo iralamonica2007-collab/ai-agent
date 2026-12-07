@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<!-- DEMO scholarship form. Not a real government website. Our agent fills this in the demo. Owner: Raju -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Scholarship Application (Demo)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <p class="demo">DEMO FORM - not a real government website</p>
+    <h2>Student Scholarship Application</h2>
+
+    <form id="form">
+        <label for="name">Full Name</label>
+        <input id="name" required>
+
+        <label for="dob">Date of Birth (DD/MM/YYYY)</label>
+        <input id="dob" required>
+
+        <label for="father_name">Father's Name</label>
+        <input id="father_name" required>
+
+        <!-- Only the last 4 digits. The full Aadhaar number is never asked. -->
+        <label for="aadhaar_last4">Aadhaar (last 4 digits only)</label>
+        <input id="aadhaar_last4" required maxlength="4" pattern="[0-9]{4}">
+
+        <button id="submit" type="submit">Submit</button>
+    </form>
+
+    <h3 id="reference"></h3>
+
+    <script src="form.js"></script>
+    <script>startForm("SCH")</script>
+</body>
+</html>

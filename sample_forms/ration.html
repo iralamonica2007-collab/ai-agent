@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<!-- DEMO ration card form. Not a real government website. Our agent fills this in the demo. Owner: Raju -->
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Ration Card Application (Demo)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <p class="demo">DEMO FORM - not a real government website</p>
+    <h2>Ration Card Application</h2>
+
+    <form id="form">
+        <label for="name">Full Name</label>
+        <input id="name" required>
+
+        <!-- Only the last 4 digits. The full Aadhaar number is never asked. -->
+        <label for="aadhaar_last4">Aadhaar (last 4 digits only)</label>
+        <input id="aadhaar_last4" required maxlength="4" pattern="[0-9]{4}">
+
+        <label for="address">Address</label>
+        <textarea id="address" required></textarea>
+
+        <button id="submit" type="submit">Submit</button>
+    </form>
+
+    <h3 id="reference"></h3>
+
+    <script src="form.js"></script>
+    <script>startForm("RAT")</script>
+</body>
+</html>
