@@ -8,8 +8,15 @@ from pydantic import BaseModel
 import functions
 from agent.voice import speech_to_text, text_to_speech             # Monica's ElevenLabs code
 from agent.aadhaar_reader import extract_details, NotConfigured  # Monica's NVIDIA code
+from form_filler import fill_form
 
 app = FastAPI()
+
+FORM_FIELDS = {
+    "pension": ["name", "dob", "aadhaar_last4", "address"],
+    "ration": ["name", "aadhaar_last4", "address"],
+    "scholarship": ["name", "dob", "father_name", "aadhaar_last4"],
+}
 
 # The React website runs on another port (5173), so the browser needs this to call our API
 app.add_middleware(
@@ -232,15 +239,20 @@ def upload_document(
         raise HTTPException(status_code=503, detail="Photo reading is not set up. Please type your details.")
     except Exception:
         raise HTTPException(status_code=502, detail="Could not read the photo. Please type your details.")
+    form_session = functions.get_form_session(session_id)
+    form_name = form_session["form_name"].strip().lower()
+    matching_form = next((name for name in FORM_FIELDS if name in form_name), None)
+    if matching_form is None:
+        raise HTTPException(status_code=400, detail="Unsupported form type for Aadhaar upload")
+
     fields = []
-    for key in details:
+    for key in FORM_FIELDS[matching_form]:
         fields.append({
             "question_label": key,
             "answer_type": "text",
-            "suggested_answer": details[key]
+            "suggested_answer": details.get(key, "")
         })
-    saved_fields = functions.add_form_fields(session_id, fields)
-    return {"session_id": session_id, "fields": saved_fields}
+    return {"session_id": session_id, "fields": fields}
 
 
 # Endpoint 7: POST /fields/{session_id}
@@ -350,8 +362,8 @@ def speak(session_id: int, data: SpeakRequest, token: str = Header(None), guest_
         raise HTTPException(status_code=400, detail="Text is empty")
     if len(data.text) > 500:
         raise HTTPException(status_code=400, detail="Text must be 500 letters or less")
-    if data.language not in ["kn", "hi"]:
-        raise HTTPException(status_code=400, detail="language must be kn or hi")
+    if data.language not in ["kn", "hi", "en"]:
+        raise HTTPException(status_code=400, detail="language must be kn, hi or en")
     try:
         audio = text_to_speech(data.text, data.language)
     except Exception:
@@ -368,3 +380,28 @@ def my_applications(token: str = Header(None)):
     if user_id is None:
         raise HTTPException(status_code=401, detail="Please login to see your applications")
     return {"applications": functions.get_user_sessions(user_id)}
+
+
+# Endpoint 13: POST /submit/{session_id}
+# Purpose: Fill and submit the form with answers the user approved.
+# Gets: session id and login or guest access token from the website
+@app.post("/submit/{session_id}")
+def submit_form(session_id: int, token: str = Header(None), guest_token: str = Header(None)):
+    form_session = check_session(session_id, token, guest_token)
+    if form_session["status"] != "Ready for submission":
+        raise HTTPException(status_code=409, detail="The form must be approved first")
+
+    fields = functions.get_session_fields(session_id)
+    if not fields:
+        raise HTTPException(status_code=409, detail="There are no form fields to submit")
+    if any(not field["user_approved"] for field in fields):
+        raise HTTPException(status_code=409, detail="All form fields must be approved first")
+
+    answers = {field["question_label"]: field["suggested_answer"] for field in fields}
+    try:
+        result = fill_form(form_session["government_form_url"], answers)
+    except Exception:
+        raise HTTPException(status_code=502, detail="Could not fill or submit the form")
+
+    functions.update_session_status(session_id, "Submitted")
+    return {"session_id": session_id, **result}
