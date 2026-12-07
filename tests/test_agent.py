@@ -26,6 +26,7 @@ def test_demo_mode_gives_fake_person():
 
 # Test 2: test_no_key_gives_error
 # Purpose : No NVIDIA key + no demo mode -> extract_details gives an error.
+#           At the end DEMO_MODE goes back to "true", because Raju's tests run after this one.
 # Tests   : extract_details  (agent/aadhaar_reader.py)
 
 def test_no_key_gives_error():
@@ -37,6 +38,8 @@ def test_no_key_gives_error():
         extract_details(b"fake")
     except Exception:
         got_error = True
+
+    os.environ["DEMO_MODE"] = "true"
 
     assert got_error == True
 
