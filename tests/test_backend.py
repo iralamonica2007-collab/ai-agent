@@ -20,6 +20,13 @@ os.environ["ELEVENLABS_API_KEY"] = ""
 
 # TestClient works like requests (client.post, client.get), but it calls Jyoshna's
 # main.py directly, so no server has to be running and we use our own test database.
+# These tests need Jyoshna's backend (main.py and functions.py). Until it is in this branch, skip them instead of crashing pytest.
+import importlib.util
+import pytest
+
+if importlib.util.find_spec("main") is None or importlib.util.find_spec("functions") is None:
+    pytest.skip("Jyoshna's backend (main.py, functions.py) is not in this branch yet", allow_module_level=True)
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
 
