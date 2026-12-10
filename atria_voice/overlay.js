@@ -1,0 +1,313 @@
+// FILE: atria_voice/overlay.js
+// What it does : A small voice-assistant panel that runs ON the real apply-now page.
+//                It asks each question aloud (English / Hindi / Kannada), listens, and fills the real boxes and dropdowns.
+// What it never does : tick the consent checkbox or press "Register Now". The user does that.
+// Where it starts : atria_voice.py injects this file into every page; it waits for the form, then shows the panel.
+// Needs : real Chrome (SpeechRecognition + speechSynthesis) and microphone permission.
+(() => {
+  if (window.__atriaVoice) return;
+
+  const SPEECH = {en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN'};
+  const REC = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  // ---- words (UI + questions) in the three languages ----
+  const TXT = {
+    en: {start: 'Start voice assistant', stop: 'Stop', again: 'Repeat', next: 'Next', listening: 'Listening...',
+      idle: 'Press Start. I will ask each question aloud and fill the form for you.',
+      greet: 'Hello. I will ask you a few questions and fill the form. Answer by speaking.',
+      noHear: 'I did not hear you. Please try again, or type the answer.', noCatch: 'I did not catch that. Please say it again.', spell: 'Please spell it letter by letter.', noMatch: 'I could not find that option. Please say it again.',
+      sure: v => `${v}. Is that correct?`, keep: (c, n) => `Country ${c}. Nationality ${n}.`,
+      noForm: 'I could not find any form boxes on this page. Open the page that has the form and press Start again.', left: l => `Please fill these yourself: ${l}.`,
+      noVoice: 'No Hindi/Kannada voice is installed on this PC, so I can only show the questions in writing. Add the voice in Windows Settings > Time & language > Speech.',
+      done: 'All the details are filled in. Please check them. I have not ticked any box and I will not press the submit button. Please do that yourself.',
+      noMic: 'This browser cannot listen.', typeIt: 'Type the answer in the form, then press Next.',
+      micErr: c => `I cannot use the microphone (${c}). Start me with the Python launcher, atria_voice.py, because this page blocks the microphone.`},
+    hi: {start: 'वॉइस असिस्टेंट शुरू करें', stop: 'रुकें', again: 'दोबारा', next: 'आगे', listening: 'सुन रहा हूँ...',
+      idle: 'शुरू दबाएं। मैं हर सवाल बोलकर पूछूंगा और फॉर्म भर दूंगा।',
+      greet: 'नमस्ते। मैं आपसे कुछ सवाल पूछकर फॉर्म भरूंगा। बोलकर जवाब दें।',
+      noHear: 'मुझे सुनाई नहीं दिया। फिर से बोलें या टाइप करें।', noCatch: 'मैं समझ नहीं पाया। कृपया फिर से बोलें।', spell: 'कृपया अक्षर-अक्षर बोलकर बताइए।', noMatch: 'यह विकल्प नहीं मिला। कृपया फिर से बोलें।',
+      sure: v => `${v}। सही है?`, keep: (c, n) => `देश ${c}। राष्ट्रीयता ${n}।`,
+      noForm: 'इस पेज पर मुझे कोई फॉर्म नहीं मिला। फॉर्म वाला पेज खोलें और फिर शुरू दबाएं।', left: l => `ये आप खुद भरें: ${l}।`,
+      noVoice: 'इस पीसी में हिंदी आवाज़ नहीं है, इसलिए मैं सवाल सिर्फ़ लिखकर दिखाऊंगा। Windows Settings > Time & language > Speech में आवाज़ जोड़ें।',
+      done: 'सारी जानकारी भर दी गई है। कृपया जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा। यह आप खुद करें।',
+      noMic: 'यह ब्राउज़र सुन नहीं सकता।', typeIt: 'फॉर्म में जवाब टाइप करें, फिर आगे दबाएं।',
+      micErr: c => `मैं माइक्रोफ़ोन इस्तेमाल नहीं कर पा रहा (${c})। मुझे पाइथन लॉन्चर atria_voice.py से शुरू करें, क्योंकि यह पेज माइक्रोफ़ोन रोकता है।`},
+    kn: {start: 'ಧ್ವನಿ ಸಹಾಯಕ ಆರಂಭಿಸಿ', stop: 'ನಿಲ್ಲಿಸಿ', again: 'ಮತ್ತೆ', next: 'ಮುಂದೆ', listening: 'ಕೇಳುತ್ತಿದ್ದೇನೆ...',
+      idle: 'ಆರಂಭಿಸಿ ಒತ್ತಿ. ನಾನು ಪ್ರತಿ ಪ್ರಶ್ನೆಯನ್ನು ಹೇಳಿ ಕೇಳಿ ಫಾರ್ಮ್ ತುಂಬುತ್ತೇನೆ.',
+      greet: 'ನಮಸ್ಕಾರ. ನಾನು ಕೆಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ ಫಾರ್ಮ್ ತುಂಬುತ್ತೇನೆ. ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ.',
+      noHear: 'ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.', noCatch: 'ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.', spell: 'ದಯವಿಟ್ಟು ಅಕ್ಷರ ಅಕ್ಷರವಾಗಿ ಹೇಳಿ.', noMatch: 'ಆ ಆಯ್ಕೆ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.',
+      sure: v => `${v}. ಸರಿಯೇ?`, keep: (c, n) => `ದೇಶ ${c}. ರಾಷ್ಟ್ರೀಯತೆ ${n}.`,
+      noForm: 'ಈ ಪುಟದಲ್ಲಿ ನನಗೆ ಯಾವುದೇ ಫಾರ್ಮ್ ಸಿಗಲಿಲ್ಲ. ಫಾರ್ಮ್ ಇರುವ ಪುಟ ತೆರೆದು ಮತ್ತೆ ಆರಂಭಿಸಿ ಒತ್ತಿ.', left: l => `ಇವನ್ನು ನೀವೇ ತುಂಬಿ: ${l}.`,
+      noVoice: 'ಈ ಪಿಸಿಯಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಾನು ಪ್ರಶ್ನೆಗಳನ್ನು ಬರಹದಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸುತ್ತೇನೆ. Windows Settings > Time & language > Speech ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿಸಿ.',
+      done: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಮತ್ತು ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ. ಅದನ್ನು ನೀವೇ ಮಾಡಿ.',
+      noMic: 'ಈ ಬ್ರೌಸರ್ ಕೇಳಲು ಸಾಧ್ಯವಿಲ್ಲ.', typeIt: 'ಫಾರ್ಮ್‌ನಲ್ಲಿ ಉತ್ತರ ಟೈಪ್ ಮಾಡಿ, ನಂತರ ಮುಂದೆ ಒತ್ತಿ.',
+      micErr: c => `ನನಗೆ ಮೈಕ್ರೊಫೋನ್ ಬಳಸಲಾಗುತ್ತಿಲ್ಲ (${c}). ನನ್ನನ್ನು ಪೈಥಾನ್ ಲಾಂಚರ್ atria_voice.py ಮೂಲಕ ಆರಂಭಿಸಿ, ಏಕೆಂದರೆ ಈ ಪುಟ ಮೈಕ್ರೊಫೋನ್ ತಡೆಯುತ್ತದೆ.`}
+  };
+  // field = the `name` of the real input. kind: text | tel | email | drop. keep: dropdown already set on the page (India / Indian).
+  const STEPS = [
+    {k: 'firstName', kind: 'text', ask: {en: 'What is your first name?', hi: 'आपका पहला नाम क्या है?', kn: 'ನಿಮ್ಮ ಮೊದಲ ಹೆಸರು ಏನು?'}},
+    {k: 'lastName', kind: 'text', ask: {en: 'What is your last name?', hi: 'आपका अंतिम नाम क्या है?', kn: 'ನಿಮ್ಮ ಕೊನೆಯ ಹೆಸರು ಏನು?'}},
+    {k: 'mobile', kind: 'tel', ask: {en: 'Tell me your 10 digit mobile number.', hi: 'अपना 10 अंकों का मोबाइल नंबर बताइए।', kn: 'ನಿಮ್ಮ 10 ಅಂಕಿಯ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಹೇಳಿ.'}},
+    {k: 'email', kind: 'email', ask: {en: 'What is your email address?', hi: 'आपका ईमेल पता क्या है?', kn: 'ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸ ಏನು?'}, hint: {en: 'Tip: spell the part after the @ sign letter by letter.', hi: 'सुझाव: @ के बाद वाला हिस्सा अक्षर-अक्षर बोलें।', kn: 'ಸಲಹೆ: @ ನಂತರದ ಭಾಗವನ್ನು ಅಕ್ಷರ ಅಕ್ಷರವಾಗಿ ಹೇಳಿ.'}},
+    {k: 'state', kind: 'drop', ask: {en: 'Which state do you live in?', hi: 'आप किस राज्य में रहते हैं?', kn: 'ನೀವು ಯಾವ ರಾಜ್ಯದಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ?'}},
+    {k: 'city', kind: 'drop', ask: {en: 'Which city do you live in?', hi: 'आप किस शहर में रहते हैं?', kn: 'ನೀವು ಯಾವ ನಗರದಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ?'}},
+    {k: 'programme', kind: 'drop', ask: {en: 'Which programme level, under graduate or post graduate?', hi: 'कौन सा कोर्स, अंडर ग्रेजुएट या पोस्ट ग्रेजुएट?', kn: 'ಯಾವ ಕೋರ್ಸ್, ಅಂಡರ್ ಗ್ರಾಜುಯೇಟ್ ಅಥವಾ ಪೋಸ್ಟ್ ಗ್ರಾಜುಯೇಟ್?'}, alias: [[/under|ug|bachelor|degree/i, 'UG'], [/post|pg|master/i, 'PG']]},
+    {k: 'specialization', kind: 'drop', ask: {en: 'Which specialization do you prefer?', hi: 'आप कौन सी विशेषज्ञता पसंद करते हैं?', kn: 'ನಿಮ್ಮ ಆದ್ಯತೆಯ ವಿಶೇಷತೆ ಯಾವುದು?'}}
+  ];
+
+
+  // ---- any website: find the form boxes on the page and turn each into a question ----
+  const isAtria = () => !!document.querySelector('input[name="firstName"]') && /atriauniversity/.test(location.hostname);
+  const SENSITIVE = /pass(word|code)?|otp|one[\s_-]?time|cvv|cvc|card[\s_-]?(no|num)|credit|debit|\bpin\b|captcha|aadhaa?r|\bssn\b|\bpan\b|security[\s_-]?code/i;
+  const visible = el => !!(el.offsetParent || el.getClientRects().length) && getComputedStyle(el).visibility !== 'hidden';
+  const clean = t => String(t || '').replace(/\*/g, ' ').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim().replace(/[:?]+$/, '').trim().slice(0, 60);
+  function labelOf(el) {
+    let t = (el.labels && el.labels[0] && el.labels[0].innerText) || el.getAttribute('aria-label') || '';
+    if (!t) { const id = el.getAttribute('aria-labelledby'); if (id) t = (document.getElementById(id) || {}).innerText || ''; }
+    if (!t) t = el.placeholder || '';
+    if (!t) for (let p = el.parentElement, i = 0; p && i < 3 && !t; p = p.parentElement, i++) { const l = p.querySelector('label,legend'); if (l && !l.contains(el)) t = l.innerText; }
+    return clean(t || el.name || el.id);
+  }
+  const askFor = (label, opts) => ({
+    en: 'Please tell me: ' + label + '.' + (opts ? ' Options: ' + opts + '.' : ''),
+    hi: 'कृपया बताइए: ' + label + '।' + (opts ? ' विकल्प: ' + opts + '।' : ''),
+    kn: 'ದಯವಿಟ್ಟು ಹೇಳಿ: ' + label + '.' + (opts ? ' ಆಯ್ಕೆಗಳು: ' + opts + '.' : '')
+  });
+  const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+  function toDate(said) { // "15 august 1999" / "15 8 1999" / "1999-08-15" -> 1999-08-15
+    const w = String(said).toLowerCase().replace(/(\d)(st|nd|rd|th)\b/g, '$1').split(/[\s,\/.-]+/).filter(Boolean); const nums = [];
+    for (const t of w) { const m = MONTHS.findIndex(x => x.startsWith(t.slice(0, 3)) && t.length >= 3); if (m >= 0) nums.push(m + 1); else if (/^\d+$/.test(t)) nums.push(+t); }
+    if (nums.length !== 3) return null; let [d, m, y] = nums; if (d > 31) [y, m, d] = nums; if (y < 100) y += 1900; if (m > 12 || d > 31) return null;
+    return y + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  }
+  const NUMW = {zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50};
+  function toTime(said) { // "6 30 pm" / "six thirty" / "18:45" -> 18:30
+    const t = String(said).toLowerCase(), pm = /\bp\.?\s?m\b/.test(t), am = /\ba\.?\s?m\b/.test(t), nums = [];
+    for (const w of t.replace(/[:.]/g, ' ').split(/[\s-]+/)) { if (/^\d+$/.test(w)) nums.push(+w); else if (w in NUMW) nums.push(NUMW[w]); }
+    if (!nums.length) return null;
+    let h = nums[0], m = nums.slice(1).reduce((a, b) => a + b, 0);
+    if (nums.length === 1 && h > 24) { m = h % 100; h = Math.floor(h / 100); }
+    if (pm && h < 12) h += 12; if (am && h === 12) h = 0;
+    return h > 23 || m > 59 ? null : String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0');
+  }
+  // Returns {steps, skipped}. Passwords, card / OTP / Aadhaar boxes and checkboxes are never filled: they are listed for the user.
+  function buildSteps() {
+    if (isAtria()) return {steps: STEPS, skipped: []};
+    const steps = [], skipped = [], radios = new Set();
+    for (const el of document.querySelectorAll('input,textarea,select')) {
+      const type = (el.type || '').toLowerCase();
+      if (el.disabled || el.readOnly || !visible(el) || host.contains(el)) continue;
+      if (['hidden', 'submit', 'button', 'reset', 'image', 'file', 'color', 'range', 'search'].includes(type)) continue;
+      const label = type === 'radio' ? clean((el.closest('fieldset') || {querySelector: () => null}).querySelector('legend') ? el.closest('fieldset').querySelector('legend').innerText : el.name) : labelOf(el);
+      if (type === 'checkbox') { if (!skipped.includes(label)) skipped.push(label); continue; }
+      if (type === 'password' || SENSITIVE.test([label, el.name, el.id, el.autocomplete].join(' ')) || /^cc-/.test(el.autocomplete || '')) { skipped.push(label); continue; }
+      if (type === 'radio') {
+        if (radios.has(el.name)) continue; radios.add(el.name);
+        const group = [...document.querySelectorAll('input[type=radio]')].filter(r => r.name === el.name && visible(r));
+        const names = group.map(r => clean((r.labels && r.labels[0] && r.labels[0].innerText) || r.value));
+        steps.push({kind: 'radio', el, group, names, ask: askFor(label, names.slice(0, 5).join(', '))}); continue;
+      }
+      const base = {el, label, confirm: type === 'email' || type === 'tel' || /name/i.test(label)};
+      if (el.tagName === 'SELECT') { const names = [...el.options].map(o => o.text.trim()).filter(t => t && !/^select|^choose|^--/i.test(t)); steps.push({...base, kind: 'nselect', names, confirm: false, ask: askFor(label, names.slice(0, 5).join(', '))}); }
+      else steps.push({...base, kind: type === 'email' ? 'email' : type === 'tel' ? 'tel' : type === 'number' ? 'num' : type === 'date' ? 'date' : type === 'time' ? 'time' : 'text', ask: askFor(label)});
+    }
+    return {steps, skipped};
+  }
+
+  // ---- helpers that work on the real page ----
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const input = n => document.querySelector(`input[name="${n}"]`);
+  async function until(fn, ms = 6000) { const t = Date.now(); while (Date.now() - t < ms) { const v = fn(); if (v) return v; await sleep(120); } return null; }
+  function setInput(el, v) { // React ignores el.value = ...; use the native setter and fire the events
+    const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, v);
+    el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true}));
+  }
+  const DIGITS = {zero: 0, oh: 0, one: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5, six: 6, seven: 7, eight: 8, ate: 8, nine: 9};
+  function toDigits(s) {
+    let out = '', times = 1;
+    for (const t of String(s).toLowerCase().split(/[\s,-]+/)) {
+      if (t === 'double') { times = 2; continue; } if (t === 'triple') { times = 3; continue; }
+      const d = t in DIGITS ? String(DIGITS[t]) : t.replace(/\D/g, '');
+      out += d.length === 1 ? d.repeat(times) : d; times = 1;
+    }
+    return out;
+  }
+  // Letter names as Chrome writes them when someone spells: "tea aitch ay em em eye" = thammi
+  const LETTERS = {ay: 'a', bee: 'b', be: 'b', see: 'c', sea: 'c', dee: 'd', ee: 'e', eff: 'f', gee: 'g', aitch: 'h', eye: 'i', jay: 'j', kay: 'k', el: 'l', ell: 'l', em: 'm', en: 'n', oh: 'o', pee: 'p', cue: 'q', queue: 'q', are: 'r', ess: 's', tea: 't', you: 'u', vee: 'v', ex: 'x', why: 'y', zed: 'z', zee: 'z'};
+  const SYMBOLS = {dot: '.', period: '.', point: '.', underscore: '_', dash: '-', hyphen: '-', minus: '-'};
+  // Spoken tokens -> text. "double m" -> mm. Single letters, letter names, digits and (for email) symbols become characters.
+  function spellJoin(text, symbols) {
+    const out = []; let times = 1;
+    for (const t of String(text).toLowerCase().replace(/[.,]+(?=\s|$)/g, ' ').split(/[\s-]+/)) {
+      if (!t) continue;
+      if (t === 'double') { times = 2; continue; } if (t === 'triple') { times = 3; continue; }
+      let c = t;
+      if (symbols && t in SYMBOLS) c = SYMBOLS[t]; else if (t in LETTERS) c = LETTERS[t]; else if (t in DIGITS) c = String(DIGITS[t]);
+      out.push(c.length === 1 ? c.repeat(times) : c); times = 1;
+    }
+    return out.join('');
+  }
+  // True when the words are mostly single letters / letter names, i.e. the person is spelling.
+  const looksSpelled = s => { const w = String(s).toLowerCase().replace(/[.,]/g, ' ').split(/\s+/).filter(x => x && x !== 'double' && x !== 'triple'); return w.length >= 3 && w.filter(x => x.length === 1 || x in LETTERS).length / w.length >= 0.7; };
+  function toEmail(s) {
+    let t = String(s).toLowerCase().trim();
+    if (t.includes('@')) return t.replace(/\s+/g, ''); // Chrome already wrote the @ sign
+    t = t.replace(/\b(at\s+the\s+rate(\s+of)?|at\s+rate|add\s+the\s+rate|at\s+sign|attherate)\b/g, ' @ ');
+    if (!t.includes('@')) { const w = t.split(/\s+/), k = w.indexOf('at'); if (k > 0 && k === w.lastIndexOf('at')) { w[k] = '@'; t = w.join(' '); } } // a lone "at" between words
+    return t.split('@').map(part => spellJoin(part, true)).join('@');
+  }
+  // Pick the dropdown option that best matches what was said. Returns the option text, or null.
+  function bestOption(texts, said, alias) {
+    const s = norm(said); if (!s) return null;
+    for (const [re, to] of alias || []) if (re.test(said)) { const t = texts.find(x => norm(x) === norm(to)); if (t) return t; }
+    let best = null, score = 0; const words = new Set(s.split(' '));
+    for (const t of texts) {
+      const n = norm(t); let sc = 0;
+      if (n === s) sc = 100; else if (n.includes(s) || (s.includes(n) && n.length >= 3)) sc = 50 + Math.min(n.length, 20);
+      else sc = n.split(' ').filter(w => w.length > 2 && words.has(w)).length * 10;
+      if (sc > score) { score = sc; best = t; }
+    }
+    return score > 0 ? best : null;
+  }
+  async function pickDropdown(name, said, alias) {
+    const wrap = input(name).parentElement, btn = wrap.querySelector('button[aria-haspopup="listbox"]');
+    if (!await until(() => !btn.disabled)) return null; // city / specialization unlock only after the one before
+    btn.click();
+    const items = await until(() => { const l = [...wrap.querySelectorAll('div.cursor-pointer')]; return l.length ? l : null; }, 4000);
+    if (!items) return null;
+    const pick = bestOption(items.map(i => i.innerText.trim()), said, alias);
+    const el = pick && items.find(i => i.innerText.trim() === pick);
+    if (el) el.click(); else if (btn.getAttribute('aria-expanded') === 'true') btn.click();
+    if (!el || !await until(() => input(name).value, 2000)) return null; // the page must show it chosen
+    return pick;
+  }
+  async function applyAnswer(step, said, spell) { // returns the text now shown in the box, or null
+    const el = step.el || input(step.k);
+    if (step.kind === 'drop') return pickDropdown(step.k, said, step.alias);
+    if (step.kind === 'nselect') { const pick = bestOption(step.names, said); if (!pick) return null; const o = [...el.options].find(x => x.text.trim() === pick); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, o.value); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return pick; }
+    if (step.kind === 'radio') { const i = step.names.indexOf(bestOption(step.names, said)); if (i < 0) return null; step.group[i].click(); return step.names[i]; }
+    if (step.kind === 'date') { const d = toDate(said); if (!d) return null; setInput(el, d); return d; }
+    if (step.kind === 'time') { const d = toTime(said); if (!d) return null; setInput(el, d); return d; }
+    if (step.kind === 'num') { const v = toDigits(said) || said.replace(/[^\d.]/g, ''); if (!v) return null; setInput(el, v); return v; }
+    let v = said.trim();
+    if (step.kind === 'tel') { v = toDigits(said); v = isAtria() ? v.slice(-10) : v; if (isAtria() ? v.length !== 10 : v.length < 6) return null; }
+    if (step.kind === 'email') { v = toEmail(said); if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)) return null; }
+    if (step.kind === 'text') { if (spell || looksSpelled(v)) v = spellJoin(v, false); v = v.replace(/\b\w/g, c => c.toUpperCase()); }
+    setInput(el, v); return v;
+  }
+
+  // ---- speech ----
+  let lang = 'en', running = false, ctl = null, rec = null;
+  const T = () => TXT[lang];
+  const hasVoice = () => lang === 'en' || !!window.__speak || speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith(lang));
+  async function say(text) {
+    if (lang !== 'en' && window.__speak) { try { await window.__speak(text, lang); return; } catch (e) {} } // Hindi / Kannada: voice from the Python launcher
+    return new Promise(res => {
+      if (!('speechSynthesis' in window) || !hasVoice()) return res(); // no voice for this language: the text stays on the panel
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[lang]; u.rate = 1;
+      const done = () => res(); u.onend = done; u.onerror = done; setTimeout(done, 20000);
+      setTimeout(() => speechSynthesis.speak(u), 150); // Chrome drops speech started right after cancel()
+    });
+  }
+  // The apply-now page forbids the microphone (Permissions-Policy: microphone=()), so listening happens in a separate
+  // local window that atria_voice.py opens; it reaches us as window.__listen. Without it we try the page's own mic, which Atria blocks.
+  let lastErr = null;
+  const FATAL = /not-allowed|service-not-allowed|audio-capture|network|language-not-supported/;
+  const canListen = () => !!(window.__listen || REC);
+  async function listen(code = 'en-IN') {
+    lastErr = null;
+    if (window.__listen) { const r = await window.__listen(code); if (r && r.text) return r.text; lastErr = (r && r.error) || 'no-speech'; return null; }
+    return new Promise(res => {
+      rec = new REC(); rec.lang = code; rec.interimResults = false; rec.maxAlternatives = 1; // answers (names, email, places) are English text; yes/no use the chosen language
+      let got = null; rec.onresult = e => { got = e.results[0][0].transcript; };
+      rec.onend = () => { if (got === null && !lastErr) lastErr = 'no-speech'; res(got); }; rec.onerror = e => { lastErr = e.error; };
+      try { rec.start(); } catch (e) { lastErr = 'start-failed'; res(null); }
+      setTimeout(() => { try { rec.stop(); } catch (e) {} }, 9000);
+    });
+  }
+  const YES = /\b(yes|yeah|yep|correct|right|ok|okay|haan|han|sahi)\b|हाँ|हां|सही|ಹೌದು|ಸರಿ/i, NO = /\b(no|nope|wrong|nahi|nahin)\b|नहीं|नही|ಇಲ್ಲ|ತಪ್ಪು/i;
+
+  // ---- panel (shadow DOM so the page's CSS cannot touch it) ----
+  const host = document.createElement('div'), root = host.attachShadow({mode: 'open'});
+  root.innerHTML = `<style>
+    .p{position:fixed;right:16px;bottom:16px;width:330px;max-width:calc(100vw - 32px);background:#111;color:#fff;border-radius:16px;padding:14px;font:14px/1.4 Segoe UI,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);z-index:2147483647}
+    .h{display:flex;gap:6px;margin-bottom:10px}.h button{flex:1;padding:7px;border-radius:99px;border:1px solid #555;background:transparent;color:#fff;font-weight:600;cursor:pointer}
+    .h button[aria-pressed=true]{background:#fab932;border-color:#fab932;color:#1a1200}
+    .c{background:#222;border-radius:10px;padding:10px;min-height:48px;margin-bottom:10px;font-size:15px}.c small{display:block;color:#fab932;margin-top:4px}
+    .r{display:flex;gap:6px}.r button{flex:1;padding:10px;border:0;border-radius:10px;font-weight:700;cursor:pointer;background:#fff;color:#111}
+    .r .go{background:#fab932}.on{background:#e5484d!important;color:#fff!important}
+  </style><div class="p" role="region" aria-label="Voice assistant">
+    <div class="h"><button data-l="en" aria-pressed="true">English</button><button data-l="hi" aria-pressed="false">हिन्दी</button><button data-l="kn" aria-pressed="false">ಕನ್ನಡ</button></div>
+    <div class="c" aria-live="polite"><span id="cap"></span><small id="st"></small></div>
+    <div class="r"><button class="go" id="go"></button><button id="again"></button><button id="next"></button></div></div>`;
+  const $ = id => root.getElementById(id);
+  function ui() { $('go').textContent = running ? T().stop : T().start; $('again').textContent = T().again; $('next').textContent = T().next;
+    root.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang)); if (!running) $('cap').textContent = T().idle; }
+  const cap = (t, s = '') => { $('cap').textContent = t; $('st').textContent = s; };
+  const hear = () => { $('go').classList.add('on'); $('st').textContent = T().listening; };
+  const quiet = () => { $('go').classList.remove('on'); };
+  function stopAll() { running = false; try { rec && rec.abort(); } catch (e) {} speechSynthesis.cancel(); if (ctl) ctl('stop'); ui(); }
+
+  // One question: ask, listen, fill, confirm. Buttons can cut in at any time through `ctl`.
+  const wait = () => new Promise(r => { ctl = r; }); // wait for the Repeat / Next buttons
+  const heardOrButton = async (code) => { hear(); const r = await Promise.race([listen(code), wait()]); ctl = null; quiet(); return r; };
+  function fatal() { const m = T().micErr(lastErr); stopAll(); cap(m); say(m); }
+  async function oneStep(step) {
+    let misses = 0, short = false, spell = false;
+    for (let tries = 0; running && tries < 8; tries++) {
+      const q = step.ask[lang];
+      if (short) short = false; else { cap(q, step.hint ? step.hint[lang] : ''); await say(q); } // after a miss, only the short message was spoken
+      if (!running) return;
+      let said = null;
+      if (canListen() && misses < 2) {
+        said = await heardOrButton(); if (!running) return;
+        if (said === null && lastErr && FATAL.test(lastErr)) return fatal(); // say what is wrong once; do not keep going
+      } else { cap(q, T().typeIt); said = await wait(); ctl = null; if (!running) return; }
+      if (said === 'next') return; if (said === 'again') { misses = 0; tries--; continue; }
+      if (!said) { misses++; if (misses < 2) { cap(T().noHear); await say(T().noHear); short = true; } continue; } // after 2 misses: wait for typing + Next
+      misses = 0;
+      const shown = await applyAnswer(step, said, spell);
+      if (shown === null) { const m = ['drop', 'nselect', 'radio'].includes(step.kind) ? T().noMatch : T().noCatch; cap(said, m); await say(m); short = true; continue; }
+      if (!(step.confirm || ['firstName', 'lastName', 'mobile', 'email'].includes(step.k))) { cap(shown); return; } // easy-to-mishear answers are confirmed; the rest show in the box, say Repeat to redo
+      const sure = T().sure(shown); cap(shown, sure); await say(sure); if (!running) return;
+      const yn = await heardOrButton(SPEECH[lang]); if (!running) return;
+      if (typeof yn === 'string' && NO.test(yn)) { // "no": ask again, spelling this time. Silence or "yes": keep it
+        spell = true; short = true; cap(T().spell); await say(T().spell); continue;
+      }
+      return;
+    }
+  }
+  async function run() {
+    running = true; ui();
+    const {steps, skipped} = buildSteps();
+    if (!steps.length) { const m = T().noForm; cap(m); await say(m); running = false; $('go').textContent = T().start; return; }
+    if (!hasVoice()) { cap(T().noVoice); await sleep(4500); } // shown, not spoken
+    if (window.__prefetch && lang !== 'en') window.__prefetch(steps.map(st => st.ask[lang]), lang); // make the voices now, not when each question comes
+    await say(T().greet);
+    const c = isAtria() && input('country'), n = isAtria() && input('nationality');
+    if (c && n && c.value && n.value) { const k = T().keep(c.value, n.value); cap(k); await say(k); }
+    for (const step of steps) { if (!running) return; if (step.el) step.el.scrollIntoView({block: 'center', behavior: 'smooth'}); await oneStep(step); }
+    if (!running) return;
+    const box = document.getElementById('consent-checkbox');
+    if (box) { box.scrollIntoView({block: 'center', behavior: 'smooth'}); box.style.outline = '4px solid #fab932'; }
+    const m = T().done + (skipped.length ? ' ' + T().left(skipped.slice(0, 6).join(', ')) : '');
+    cap(m); await say(m); running = false; $('go').textContent = T().start; // keep the last message on the panel
+  }
+
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.l) { lang = b.dataset.l; ui(); return; }
+    if (b.id === 'go') { running ? stopAll() : run(); }
+    else if (b.id === 'again') { try { rec && rec.abort(); } catch (e2) {} ctl && ctl('again'); }
+    else if (b.id === 'next') { try { rec && rec.abort(); } catch (e2) {} ctl && ctl('next'); }
+  });
+
+  window.__atriaVoice = {STEPS, TXT, buildSteps, toDate, toTime, norm, bestOption, toDigits, toEmail, spellJoin, looksSpelled, setInput, pickDropdown, applyAnswer, input};
+  if (window.__initLang) window.__initLang().then(l => { lang = l; ui(); }).catch(() => {}); // the language chosen on the start page
+  const mount = () => { if (!host.isConnected && document.body) { document.documentElement.appendChild(host); ui(); } };
+  new MutationObserver(mount).observe(document, {childList: true, subtree: true});
+  document.addEventListener('DOMContentLoaded', mount); mount();
+})();
