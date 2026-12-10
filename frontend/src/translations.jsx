@@ -8,6 +8,14 @@ const translations = {
     age: "Age",
     mobile: "Mobile Number",
     address: "Address",
+    dob: "Date of Birth (DD/MM/YYYY)",
+    fatherName: "Father's Name",
+    aadhaarLast4: "Aadhaar (last 4 digits only)",
+    validDob: "Enter the date as DD/MM/YYYY",
+    validAadhaar: "Enter exactly 4 digits",
+    submitting: "Submitting...",
+    apiError: "Could not reach the server. Please try again.",
+    reference: "Reference Number",
 
     // Document upload
     uploadDocuments: "Upload Your Documents",
@@ -52,6 +60,14 @@ const translations = {
     age: "ವಯಸ್ಸು",
     mobile: "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ",
     address: "ವಿಳಾಸ",
+    dob: "ಜನ್ಮ ದಿನಾಂಕ (DD/MM/YYYY)",
+    fatherName: "ತಂದೆಯ ಹೆಸರು",
+    aadhaarLast4: "ಆಧಾರ್ (ಕೊನೆಯ 4 ಅಂಕಿಗಳು ಮಾತ್ರ)",
+    validDob: "ದಿನಾಂಕವನ್ನು DD/MM/YYYY ರೂಪದಲ್ಲಿ ಬರೆಯಿರಿ",
+    validAadhaar: "ಸರಿಯಾಗಿ 4 ಅಂಕಿಗಳನ್ನು ಬರೆಯಿರಿ",
+    submitting: "ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ...",
+    apiError: "ಸರ್ವರ್ ತಲುಪಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    reference: "ಉಲ್ಲೇಖ ಸಂಖ್ಯೆ",
 
     // Document upload
     uploadDocuments: "ನಿಮ್ಮ ದಾಖಲೆಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
@@ -96,6 +112,14 @@ const translations = {
     age: "आयु",
     mobile: "मोबाइल नंबर",
     address: "पता",
+    dob: "जन्म तिथि (DD/MM/YYYY)",
+    fatherName: "पिता का नाम",
+    aadhaarLast4: "आधार (सिर्फ़ अंतिम 4 अंक)",
+    validDob: "तारीख DD/MM/YYYY में लिखें",
+    validAadhaar: "ठीक 4 अंक लिखें",
+    submitting: "जमा हो रहा है...",
+    apiError: "सर्वर से संपर्क नहीं हो सका। फिर कोशिश करें।",
+    reference: "संदर्भ संख्या",
 
     // Document upload
     uploadDocuments: "अपने दस्तावेज़ अपलोड करें",

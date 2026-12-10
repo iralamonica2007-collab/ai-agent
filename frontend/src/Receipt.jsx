@@ -2,7 +2,7 @@
 import React from "react";
 import translations from "./translations";
 
-function Receipt({ form, details, language }) {
+function Receipt({ form, details, language, reference }) {
   const t = translations[language] || translations.English;
 
   const formNames = {
@@ -37,7 +37,7 @@ function Receipt({ form, details, language }) {
       <hr />
 
       <p>
-        <strong>{t.applicationId}:</strong> AI2026001
+        <strong>{t.applicationId}:</strong> {reference}
       </p>
 
       <p>
