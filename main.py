@@ -375,3 +375,17 @@ def chat_with_agent(session_id: int, data: AgentMessageRequest, token: str = Hea
         raise HTTPException(status_code=502, detail="AI Agent could not answer. Please type your details.")
 
     return {"session_id": session_id, "reply": reply, "answers": answers}
+
+
+# Endpoint 15: GET /my-applications
+# Purpose: A logged-in user sees all their forms and status (restored; the test and the website use it)
+# Called by : Website "My forms" page
+@app.get("/my-applications")
+def my_applications(token: str = Header(None)):
+
+    user_id = get_user_id(token)
+
+    if user_id is None:
+        raise HTTPException(status_code=401, detail="Please login to see your applications")
+
+    return {"applications": functions.get_user_sessions(user_id)}
