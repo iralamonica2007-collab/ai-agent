@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "FormMitra Voice",
+  "version": "1.0",
+  "description": "Fill government and allowed website forms by speaking in English, Kannada or Hindi. FormMitra never submits the form for you.",
+  "content_scripts": [
+    {
+      "matches": ["https://*.gov.in/*", "https://*.nic.in/*", "https://*.atriauniversity.edu.in/*"],
+      "js": ["voice.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
