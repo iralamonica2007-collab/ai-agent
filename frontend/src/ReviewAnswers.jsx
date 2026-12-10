@@ -2,7 +2,7 @@
 import React from "react";
 import translations from "./translations";
 
-function ReviewAnswers({ details, language, onSubmit }) {
+function ReviewAnswers({ details, language, onSubmit, error, busy }) {
   const t = translations[language] || translations.English;
 
   return (
@@ -23,9 +23,27 @@ function ReviewAnswers({ details, language, onSubmit }) {
         <strong>{t.mobile}:</strong> {details.mobile}
       </p>
 
+      {details.dob && (
+        <p>
+          <strong>{t.dob}:</strong> {details.dob}
+        </p>
+      )}
+
+      {details.fatherName && (
+        <p>
+          <strong>{t.fatherName}:</strong> {details.fatherName}
+        </p>
+      )}
+
       <p>
-        <strong>{t.address}:</strong> {details.address}
+        <strong>{t.aadhaarLast4}:</strong> XXXX XXXX {details.aadhaarLast4}
       </p>
+
+      {details.address && (
+        <p>
+          <strong>{t.address}:</strong> {details.address}
+        </p>
+      )}
 
       <hr />
 
@@ -43,8 +61,10 @@ function ReviewAnswers({ details, language, onSubmit }) {
 
       <br />
 
-      <button onClick={onSubmit}>
-        {t.confirm}
+      <p style={{ color: "red" }}>{error}</p>
+
+      <button onClick={onSubmit} disabled={busy}>
+        {busy ? t.submitting : t.confirm}
       </button>
     </div>
   );
