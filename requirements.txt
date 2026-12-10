@@ -1,7 +1,13 @@
+fastapi
+uvicorn
+sqlalchemy
+pyjwt
+python-multipart
+python-dotenv
+argon2-cffi
+requests
 google-adk
 litellm
-requests
-python-dotenv
 pytest
 h2
 playwright
