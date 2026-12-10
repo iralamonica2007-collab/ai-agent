@@ -1,0 +1,249 @@
+# FILE: atria_voice/auth.py  (Raju)
+# What it does : Accounts for the FormMitra website: sign up, sign in, phone code, Google, guest, profile, history.
+# Where it is stored : formmitra.db next to this file (SQLite, never committed).
+# Passwords are never stored, only a salted scrypt hash. A session is a random token; only its hash is stored.
+
+import hashlib
+import hmac
+import json
+import os
+import re
+import secrets
+import sqlite3
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+DB = Path(__file__).with_name("formmitra.db")
+SESSION_DAYS = 14
+GUEST_HOURS = 24
+OTP_MINUTES = 5
+
+_fails = {}  # key -> times of recent failed tries (in memory, resets when the program restarts)
+_otps = {}   # phone -> {"hash", "expires", "tries"}
+
+
+class AuthError(Exception):
+    """A problem the user can fix; the message is safe to show."""
+
+
+def db():
+    conn = sqlite3.connect(DB)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys=ON")
+    return conn
+
+
+def init():
+    with db() as c:
+        c.executescript("""
+        CREATE TABLE IF NOT EXISTS users(
+            id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, phone TEXT UNIQUE,
+            pw TEXT, google_sub TEXT, is_guest INTEGER NOT NULL DEFAULT 0, lang TEXT NOT NULL DEFAULT 'en', created INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS sessions(
+            token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS history(
+            id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, url TEXT NOT NULL, opened INTEGER NOT NULL);
+        """)
+
+
+# ---------- small checks ----------
+
+def clean_name(name):
+    name = re.sub(r"\s+", " ", str(name or "")).strip()
+    if not 2 <= len(name) <= 60:
+        raise AuthError("Enter your name (2 to 60 letters).")
+    return name
+
+
+def clean_email(email):
+    email = str(email or "").strip().lower()
+    if len(email) > 120 or not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        raise AuthError("Enter a valid email address.")
+    return email
+
+
+def clean_phone(phone, required=False):
+    digits = re.sub(r"\D", "", str(phone or ""))
+    if not digits and not required:
+        return None
+    if len(digits) > 10 and digits.startswith("91"):
+        digits = digits[-10:]
+    if not re.fullmatch(r"[6-9]\d{9}", digits):
+        raise AuthError("Enter a 10 digit Indian mobile number.")
+    return digits
+
+
+def too_many(key, limit=5, window=900):
+    now = time.time()
+    _fails[key] = [t for t in _fails.get(key, []) if now - t < window]
+    return len(_fails[key]) >= limit
+
+
+def failed(key):
+    _fails.setdefault(key, []).append(time.time())
+
+
+# ---------- passwords and sessions ----------
+
+def hash_pw(password):
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(password.encode(), salt=salt, n=2 ** 14, r=8, p=1)
+    return "scrypt$%s$%s" % (salt.hex(), digest.hex())
+
+
+def check_pw(password, stored):
+    try:
+        _, salt, digest = stored.split("$")
+        again = hashlib.scrypt(password.encode(), salt=bytes.fromhex(salt), n=2 ** 14, r=8, p=1)
+        return hmac.compare_digest(again.hex(), digest)
+    except Exception:
+        return False
+
+
+def _hash_token(token):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def new_session(user_id, hours=SESSION_DAYS * 24):
+    token = secrets.token_urlsafe(32)
+    with db() as c:
+        c.execute("DELETE FROM sessions WHERE expires < ?", (int(time.time()),))
+        c.execute("INSERT INTO sessions(token, user_id, expires) VALUES(?,?,?)", (_hash_token(token), user_id, int(time.time() + hours * 3600)))
+    return token
+
+
+def user_for(token):
+    if not token:
+        return None
+    with db() as c:
+        return c.execute("SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ? AND s.expires > ?",
+                         (_hash_token(token), int(time.time()))).fetchone()
+
+
+def end_session(token):
+    with db() as c:
+        c.execute("DELETE FROM sessions WHERE token = ?", (_hash_token(token or ""),))
+
+
+def public(user):
+    method = "guest" if user["is_guest"] else "google" if user["google_sub"] else "email" if user["pw"] else "phone"
+    return {"id": user["id"], "name": user["name"], "email": user["email"], "phone": user["phone"], "method": method,
+            "isGuest": bool(user["is_guest"]), "lang": user["lang"], "created": user["created"]}
+
+
+# ---------- the ways in ----------
+
+def signup(name, email, phone, password):
+    name, email, phone = clean_name(name), clean_email(email), clean_phone(phone)
+    if len(str(password or "")) < 8 or len(password) > 100:
+        raise AuthError("Use a password of at least 8 characters.")
+    try:
+        with db() as c:
+            c.execute("INSERT INTO users(name, email, phone, pw, created) VALUES(?,?,?,?,?)", (name, email, phone, hash_pw(password), int(time.time())))
+    except sqlite3.IntegrityError:
+        raise AuthError("That email or phone number already has an account. Try signing in.")
+
+
+def signin(email, password):
+    email = clean_email(email)
+    if too_many("in:" + email):
+        raise AuthError("Too many wrong tries. Wait 15 minutes and try again.")
+    with db() as c:
+        user = c.execute("SELECT * FROM users WHERE email = ? AND pw IS NOT NULL", (email,)).fetchone()
+    if not user or not check_pw(str(password or ""), user["pw"]):
+        failed("in:" + email)
+        raise AuthError("Wrong email or password. New here? Use the Sign up tab first.")
+    return user["id"]
+
+
+def start_phone(phone):
+    phone = clean_phone(phone, required=True)
+    if too_many("otp:" + phone, limit=5, window=600):
+        raise AuthError("Too many codes asked for. Wait 10 minutes.")
+    with db() as c:
+        if not c.execute("SELECT 1 FROM users WHERE phone = ?", (phone,)).fetchone():
+            raise AuthError("No account uses this number. Sign up first, then sign in.")
+    failed("otp:" + phone)  # counts the request, not a failure
+    code = "%06d" % secrets.randbelow(1000000)
+    _otps[phone] = {"hash": _hash_token(phone + code), "expires": time.time() + OTP_MINUTES * 60, "tries": 0}
+    return phone, code  # the caller decides how the code reaches the person (SMS gateway, or shown on screen in demo mode)
+
+
+def verify_phone(phone, code):
+    phone = clean_phone(phone, required=True)
+    entry = _otps.get(phone)
+    if not entry or entry["expires"] < time.time():
+        raise AuthError("That code has expired. Ask for a new one.")
+    entry["tries"] += 1
+    if entry["tries"] > 5:
+        _otps.pop(phone, None)
+        raise AuthError("Too many wrong codes. Ask for a new one.")
+    if not hmac.compare_digest(entry["hash"], _hash_token(phone + re.sub(r"\D", "", str(code or "")))):
+        raise AuthError("That code is not right.")
+    _otps.pop(phone, None)
+    with db() as c:
+        return c.execute("SELECT id FROM users WHERE phone = ?", (phone,)).fetchone()["id"]
+
+
+def google(credential, client_id):
+    """Check a Google sign-in token with Google itself, then find or create the account."""
+    if not client_id:
+        raise AuthError("Google sign-in is not set up yet.")
+    try:
+        url = "https://oauth2.googleapis.com/tokeninfo?id_token=" + urllib.parse.quote(str(credential))
+        with urllib.request.urlopen(url, timeout=10) as reply:
+            info = json.load(reply)
+    except Exception:
+        raise AuthError("Google could not confirm this sign-in.")
+    if info.get("aud") != client_id or str(info.get("email_verified")).lower() != "true" or not info.get("email"):
+        raise AuthError("Google could not confirm this sign-in.")
+    email, sub = info["email"].lower(), info["sub"]
+    with db() as c:
+        user = c.execute("SELECT * FROM users WHERE google_sub = ? OR email = ?", (sub, email)).fetchone()
+        if user:
+            c.execute("UPDATE users SET google_sub = ? WHERE id = ?", (sub, user["id"]))
+            return user["id"]
+        name = clean_name(info.get("name") or email.split("@")[0].ljust(2, "_"))
+        return c.execute("INSERT INTO users(name, email, google_sub, created) VALUES(?,?,?,?)", (name, email, sub, int(time.time()))).lastrowid
+
+
+def guest():
+    with db() as c:
+        return c.execute("INSERT INTO users(name, is_guest, created) VALUES(?,?,?)", ("Guest %04d" % secrets.randbelow(10000), 1, int(time.time()))).lastrowid
+
+
+# ---------- profile and history ----------
+
+def update_profile(user, name, phone, lang):
+    if lang not in ("en", "hi", "kn"):
+        raise AuthError("Choose English, Hindi or Kannada.")
+    if user["is_guest"]:
+        name, phone = user["name"], None  # a guest can only pick a language; sign up to keep details
+    else:
+        name, phone = clean_name(name), clean_phone(phone)
+    try:
+        with db() as c:
+            c.execute("UPDATE users SET name = ?, phone = ?, lang = ? WHERE id = ?", (name, phone, lang, user["id"]))
+    except sqlite3.IntegrityError:
+        raise AuthError("Another account already uses that phone number.")
+
+
+def add_history(user_id, url):
+    with db() as c:
+        c.execute("INSERT INTO history(user_id, url, opened) VALUES(?,?,?)", (user_id, url, int(time.time())))
+        c.execute("DELETE FROM history WHERE user_id = ? AND id NOT IN (SELECT id FROM history WHERE user_id = ? ORDER BY id DESC LIMIT 30)", (user_id, user_id))
+
+
+def history(user_id, limit=10):
+    with db() as c:
+        return [{"url": r["url"], "opened": r["opened"]} for r in c.execute("SELECT url, opened FROM history WHERE user_id = ? ORDER BY id DESC LIMIT ?", (user_id, limit))]
+
+
+def delete_user(user_id):
+    with db() as c:
+        c.execute("DELETE FROM users WHERE id = ?", (user_id,))
+
+
+init()

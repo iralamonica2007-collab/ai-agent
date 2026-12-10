@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Old Age Pension – Apply Online | IGNOAPS</title>
+<style>
+:root{--blue:#003087;--orange:#FF671F;--green:#046A38;--dgn:#2e7d32;--border:#c8d6e5;--red:#d32f2f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#e8eff7;font-size:14px;color:#1a1a2e;padding-bottom:80px;}
+.top-bar{background:#0d1b4b;color:#aab8d0;font-size:11px;padding:5px 20px;display:flex;gap:20px;}
+.header{background:#fff;border-bottom:4px solid var(--orange);padding:12px 24px;display:flex;align-items:center;gap:14px;}
+.emblem{width:56px;height:56px;background:radial-gradient(circle,#f4c430,#c8990a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.header h1{font-size:18px;color:var(--blue);font-weight:700;}
+.header h2{font-size:13px;color:var(--green);font-weight:600;}
+.header p{font-size:11px;color:#666;}
+.nav{background:var(--blue);display:flex;}
+.nav a{color:#fff;text-decoration:none;padding:10px 18px;font-size:12px;border-right:1px solid rgba(255,255,255,.15);}
+.nav a:hover,.nav a.active{background:var(--orange);}
+.ticker{background:var(--orange);color:#fff;padding:5px 20px;font-size:12px;overflow:hidden;}
+.ticker span{display:inline-block;animation:tick 22s linear infinite;}
+@keyframes tick{from{transform:translateX(100vw);}to{transform:translateX(-100%);}}
+.breadcrumb{background:#fff;padding:6px 24px;font-size:11px;color:#666;border-bottom:1px solid #ddd;}
+.breadcrumb a{color:var(--blue);text-decoration:none;}
+.page{display:flex;}
+.sidebar{width:220px;min-width:220px;background:#fff;border-right:1px solid var(--border);padding:14px 0;}
+.sidebar h3{font-size:11px;font-weight:700;color:var(--blue);padding:6px 14px 4px;text-transform:uppercase;letter-spacing:.5px;}
+.sidebar ul{list-style:none;}
+.sidebar ul li a{display:block;padding:8px 14px;font-size:13px;color:#333;text-decoration:none;border-left:3px solid transparent;}
+.sidebar ul li a:hover{background:#eaf0fb;border-left-color:var(--blue);}
+.sidebar ul li a.active{background:#dce8f9;border-left-color:var(--orange);color:var(--blue);font-weight:600;}
+.main{flex:1;padding:22px 28px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.1);overflow:hidden;}
+.card-head{background:linear-gradient(135deg,#2e7d32,#1b5e20);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;}
+.card-head .ico{font-size:30px;}
+.card-head h2{font-size:16px;font-weight:700;}
+.card-head p{font-size:11px;opacity:.85;}
+.card-body{padding:22px;}
+.notice{background:#fff8e1;border:1px solid #f9c74f;border-left:4px solid #c8990a;padding:10px 14px;border-radius:3px;font-size:12px;color:#5d4037;margin-bottom:18px;line-height:1.6;}
+.sec{background:#e8f5e9;border-left:4px solid var(--dgn);padding:7px 12px;font-size:12px;font-weight:700;color:var(--dgn);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 12px;}
+.row{display:grid;gap:14px;margin-bottom:14px;}
+.row.c2{grid-template-columns:1fr 1fr;}
+.row.c3{grid-template-columns:1fr 1fr 1fr;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:12px;font-weight:600;color:#333;}
+.fg label .r{color:var(--red);}
+.fg input[type=text],.fg input[type=number],.fg input[type=tel],.fg input[type=date],.fg select,.fg textarea{border:1px solid #c0cfe0;border-radius:3px;padding:8px 10px;font-size:13px;color:#222;background:#fafcff;outline:none;width:100%;}
+.fg input:focus,.fg select:focus{border-color:var(--dgn);box-shadow:0 0 0 2px rgba(46,125,50,.1);}
+.fg .hint{font-size:11px;color:#777;}
+.radio-g{display:flex;gap:20px;padding:6px 0;flex-wrap:wrap;}
+.radio-g label{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;}
+.uw{border:1px solid #c0cfe0;border-radius:4px;overflow:hidden;background:#fafcff;}
+.uw-tabs{display:flex;border-bottom:1px solid #c0cfe0;}
+.uw-tabs button{flex:1;padding:8px 4px;font-size:12px;font-weight:600;border:none;background:#f0f4f8;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.uw-tabs button.on{background:#fff;color:var(--blue);border-bottom:2px solid var(--blue);}
+.uw-tabs button:first-child{border-right:1px solid #c0cfe0;}
+.uw-pane{display:none;padding:10px;}
+.uw-pane.on{display:block;}
+.uw-pane input[type=file]{width:100%;font-size:12px;color:#333;}
+.uw-pane .sub-hint{font-size:11px;color:#777;margin-top:4px;display:block;}
+.cam-btn{display:flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:none;border-radius:3px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;width:100%;justify-content:center;}
+.cam-prev{margin-top:8px;display:none;}
+.cam-prev img{width:100%;max-height:150px;object-fit:cover;border-radius:3px;border:1px solid #c0cfe0;}
+.cam-prev span{font-size:11px;color:#2e7d32;display:block;margin-top:4px;}
+.check{display:flex;align-items:flex-start;gap:8px;padding:8px 0;}
+.check input{margin-top:2px;width:15px;height:15px;}
+.check label{font-size:12px;line-height:1.5;}
+.foot{background:#f0f4f8;border-top:1px solid var(--border);padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.btn-sub{background:var(--orange);color:#fff;border:none;border-radius:3px;padding:10px 28px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-rst{background:#fff;color:#555;border:1px solid #bbb;border-radius:3px;padding:10px 20px;font-size:13px;cursor:pointer;}
+.captcha-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cap{background:#e8e8e8;border:1px solid #ccc;padding:6px 14px;font-size:16px;font-weight:700;letter-spacing:6px;color:#333;font-family:monospace;border-radius:3px;user-select:none;}
+.cap-inp{width:100px;border:1px solid #ccc;padding:7px;border-radius:3px;font-size:13px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:6px;padding:30px;max-width:380px;width:90%;text-align:center;}
+.modal .tick{font-size:48px;}
+.modal h3{font-size:18px;color:var(--dgn);margin:10px 0 6px;}
+.modal p{font-size:13px;color:#555;margin-bottom:4px;}
+.modal .ref{font-size:15px;font-weight:700;color:var(--blue);background:#eaf0fb;padding:8px 16px;border-radius:4px;display:inline-block;margin:10px 0;}
+.modal .cls{background:var(--blue);color:#fff;border:none;padding:9px 24px;border-radius:3px;font-size:14px;cursor:pointer;margin-top:10px;}
+footer{background:#0d1b4b;color:#9ab;font-size:11px;padding:12px 24px;text-align:center;border-top:3px solid var(--orange);}
+.voice-bar{position:fixed;bottom:0;left:0;right:0;background:#1a237e;color:#fff;z-index:900;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 -3px 12px rgba(0,0,0,.3);}
+.voice-bar .vb-icon{font-size:22px;}
+.voice-bar .vb-icon.speaking{animation:pulse 0.6s infinite alternate;}
+@keyframes pulse{from{opacity:1;transform:scale(1);}to{opacity:.5;transform:scale(1.2);}}
+.voice-bar .vb-text{flex:1;font-size:13px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vb-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.vb-btn:hover{background:rgba(255,255,255,.25);}
+.vb-lang{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:4px;padding:5px 8px;font-size:12px;cursor:pointer;}
+@media(max-width:650px){.sidebar{display:none;}.row.c2,.row.c3{grid-template-columns:1fr;}.voice-bar .vb-text{font-size:12px;}}
+</style>
+</head>
+<body>
+<div style="background:#b71c1c;color:#fff;text-align:center;padding:6px;font-size:12px;font-weight:700">DEMO FORM - not a real government website. Do not enter real data.</div>
+<div class="top-bar"><span>🇮🇳 Government of India / भारत सरकार</span><span>|</span><span>NSAP Helpline: 1800-111-555 (Toll Free)</span></div>
+<div class="header">
+  <div class="emblem">👴</div>
+  <div>
+    <h1>National Social Assistance Programme (NSAP)</h1>
+    <h2>Ministry of Rural Development | Pension Schemes Portal</h2>
+    <p>इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना — IGNOAPS</p>
+  </div>
+</div>
+<div class="ticker"><span>📢 Pension disbursement on 15th of every month via DBT &nbsp;|&nbsp; 📢 Apply for Old Age, Widow and Disability Pension online &nbsp;|&nbsp; ☎ Helpline: 1800-111-555</span></div>
+<nav class="nav">
+  <a href="#" class="active">Apply Online</a><a href="#">Track Application</a><a href="#">Pension Status</a><a href="#">Beneficiary List</a><a href="#">Guidelines</a><a href="#">Contact</a>
+</nav>
+<div class="breadcrumb"><a href="#">Home</a> › <a href="#">NSAP Schemes</a> › Apply Online</div>
+<div class="page">
+  <div class="sidebar">
+    <h3>Pension Schemes</h3>
+    <ul>
+      <li><a href="#" class="active">Old Age Pension (60+)</a></li>
+      <li><a href="#">Widow Pension (40+)</a></li>
+      <li><a href="#">Disability Pension</a></li>
+      <li><a href="#">Family Benefit Scheme</a></li>
+    </ul>
+    <h3 style="margin-top:12px;">Quick Links</h3>
+    <ul>
+      <li><a href="#">Eligibility Criteria</a></li>
+      <li><a href="#">Track My Application</a></li>
+      <li><a href="#">Pension Passbook</a></li>
+      <li><a href="#">Grievance Portal</a></li>
+    </ul>
+  </div>
+  <div class="main">
+    <div class="card">
+      <div class="card-head">
+        <span class="ico">👴</span>
+        <div><h2>Old Age Pension Application — IGNOAPS</h2><p>Indira Gandhi National Old Age Pension Scheme | For persons aged 60 years and above</p></div>
+      </div>
+      <div class="card-body">
+        <div class="notice"><strong>Eligibility:</strong> Age 60 years and above. BPL household. Touch any field — the Voice Assistant will read it aloud to guide you.</div>
+        <form id="form" onsubmit="doSubmit(event)">
+          <div class="sec">Section A — Personal Details</div>
+          <div class="row c3">
+            <div class="fg"><label>Full Name <span class="r">*</span></label><input id="name" type="text" placeholder="As per official records" required data-voice-en="Full Name. Type your complete name exactly as it is written in your voter ID or official documents." data-voice-hi="पूरा नाम। अपना पूरा नाम लिखें जैसा वोटर आईडी या सरकारी दस्तावेज़ में है।"></div>
+            <div class="fg"><label>Father's / Husband's Name <span class="r">*</span></label><input type="text" placeholder="Name" data-voice-en="Father or Husband Name. Enter the name of your father or husband." data-voice-hi="पिता या पति का नाम। अपने पिता या पति का नाम लिखें।"></div>
+            <div class="fg"><label>Gender <span class="r">*</span></label><select data-voice-en="Gender. Select Male, Female, or Other." data-voice-hi="लिंग। पुरुष, महिला, या अन्य चुनें।"><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+          </div>
+          <div class="row c3">
+            <div class="fg"><label>Date of Birth <span class="r">*</span></label><input id="dob" type="text" placeholder="DD/MM/YYYY" required data-voice-en="Date of Birth. Select your date of birth. You must be at least 60 years old to apply." data-voice-hi="जन्म तिथि। अपनी जन्म तिथि चुनें। आवेदन के लिए आपकी उम्र कम से कम 60 साल होनी चाहिए।"></div>
+            <div class="fg"><label>Age (in years) <span class="r">*</span></label><input type="number" min="60" max="120" placeholder="e.g. 68" data-voice-en="Age. Enter your current age in years. Must be 60 or above." data-voice-hi="आयु। अपनी वर्तमान आयु वर्षों में लिखें। 60 या उससे अधिक होनी चाहिए।"><span class="hint">Must be 60 or above</span></div>
+            <div class="fg"><label>Mobile Number</label><input type="tel" placeholder="10-digit (if available)" maxlength="10" data-voice-en="Mobile Number. Enter your 10 digit mobile number if you have one. This is optional." data-voice-hi="मोबाइल नंबर। अगर आपके पास मोबाइल है तो 10 अंकों का नंबर दर्ज करें। यह अनिवार्य नहीं है।"></div>
+          </div>
+          <div class="row c2">
+            <div class="fg">
+              <label>Pension Type <span class="r">*</span></label>
+              <div class="radio-g">
+                <label><input type="radio" name="pt" value="old" checked> Old Age (60+)</label>
+                <label><input type="radio" name="pt" value="widow"> Widow (40+)</label>
+                <label><input type="radio" name="pt" value="disable"> Disability</label>
+              </div>
+            </div>
+            <div class="fg"><label>Marital Status <span class="r">*</span></label><select data-voice-en="Marital Status. Select whether you are married, widowed, divorced, or single." data-voice-hi="वैवाहिक स्थिति। विवाहित, विधवा, तलाकशुदा, या अविवाहित चुनें।"><option value="">Select</option><option>Married</option><option>Widow / Widower</option><option>Divorced</option><option>Single</option></select></div>
+          </div>
+
+          <div class="row c2"><div class="fg"><label>Aadhaar Number (last 4 digits only) <span class="r">*</span></label><input type="text" id="aadhaar_last4" maxlength="4" pattern="[0-9]{4}" placeholder="Last 4 digits" required data-voice-en="Aadhaar. Enter only the last 4 digits of your Aadhaar number. Never enter the full number." data-voice-hi="आधार। अपने आधार नंबर के केवल अंतिम 4 अंक लिखें। पूरा नंबर कभी न लिखें।"></div></div>
+
+          <div class="sec">Section B — Address Details</div>
+          <div class="row c3">
+            <div class="fg"><label>State <span class="r">*</span></label><select data-voice-en="State. Select the state where you live." data-voice-hi="राज्य। वह राज्य चुनें जहाँ आप रहते हैं।"><option value="">Select State</option><option>Andhra Pradesh</option><option>Bihar</option><option>Chhattisgarh</option><option>Gujarat</option><option>Jharkhand</option><option>Karnataka</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Odisha</option><option>Rajasthan</option><option>Uttar Pradesh</option><option>West Bengal</option><option>Other</option></select></div>
+            <div class="fg"><label>District <span class="r">*</span></label><input type="text" placeholder="District name" data-voice-en="District. Type the name of your district." data-voice-hi="जिला। अपने जिले का नाम लिखें।"></div>
+            <div class="fg"><label>Block / Tehsil <span class="r">*</span></label><input type="text" placeholder="Block / Tehsil" data-voice-en="Block or Tehsil. Enter the name of your block or tehsil." data-voice-hi="ब्लॉक या तहसील। अपनी तहसील या ब्लॉक का नाम लिखें।"></div>
+          </div>
+          <div class="row c3">
+            <div class="fg"><label>Village / Town <span class="r">*</span></label><input type="text" placeholder="Village or town" data-voice-en="Village or Town. Enter the name of your village or town." data-voice-hi="गांव या शहर। अपने गांव या शहर का नाम लिखें।"></div>
+            <div class="fg"><label>Gram Panchayat / Ward <span class="r">*</span></label><input type="text" placeholder="GP / Ward name" data-voice-en="Gram Panchayat or Ward. Enter the name of your Gram Panchayat or ward." data-voice-hi="ग्राम पंचायत या वार्ड। अपनी ग्राम पंचायत या वार्ड का नाम लिखें।"></div>
+            <div class="fg"><label>PIN Code <span class="r">*</span></label><input type="text" placeholder="6-digit PIN" maxlength="6" data-voice-en="PIN Code. Enter the 6 digit postal PIN code of your area." data-voice-hi="पिन कोड। अपने क्षेत्र का 6 अंकों का पिन कोड दर्ज करें।"></div>
+          </div>
+
+          <div class="fg" style="margin-bottom:14px"><label>Full Address <span class="r">*</span></label><textarea id="address" rows="2" placeholder="House No., Street, Village / Town..." required style="resize:vertical" data-voice-en="Full Address. Type your complete address." data-voice-hi="पूरा पता। अपना पूरा पता लिखें।"></textarea></div>
+
+          <div class="sec">Section C — Income & BPL Details</div>
+          <div class="row c3">
+            <div class="fg"><label>Annual Household Income (₹) <span class="r">*</span></label><input type="number" placeholder="e.g. 48000" data-voice-en="Annual Household Income. Enter your family's total yearly income in rupees." data-voice-hi="वार्षिक घरेलू आय। परिवार की साल भर की कुल कमाई रुपयों में लिखें।"></div>
+            <div class="fg"><label>Ration Card Number <span class="r">*</span></label><input type="text" placeholder="Ration card number" data-voice-en="Ration Card Number. Enter the number printed on your ration card." data-voice-hi="राशन कार्ड नंबर। अपने राशन कार्ड पर छपा नंबर दर्ज करें।"></div>
+            <div class="fg"><label>Ration Card Type <span class="r">*</span></label><select data-voice-en="Ration Card Type. Select the type of ration card you have — Antyodaya, BPL, or PHH." data-voice-hi="राशन कार्ड का प्रकार। आपके पास जो राशन कार्ड है उसका प्रकार चुनें।"><option value="">Select</option><option>AAY (Antyodaya)</option><option>BPL (Below Poverty Line)</option><option>PHH (Priority Household)</option></select></div>
+          </div>
+
+          <div class="sec">Section D — Bank Account (for Pension DBT)</div>
+          <div class="row c3">
+            <div class="fg"><label>Bank Name <span class="r">*</span></label><select data-voice-en="Bank Name. Select the bank where your savings account is. The pension money will be sent to this account." data-voice-hi="बैंक का नाम। अपने बचत खाते का बैंक चुनें। पेंशन की राशि इसी खाते में आएगी।"><option value="">Select Bank</option><option>State Bank of India</option><option>Bank of Baroda</option><option>Punjab National Bank</option><option>Canara Bank</option><option>Post Office Savings Bank</option><option>Other</option></select></div>
+            <div class="fg"><label>Account Number <span class="r">*</span></label><input type="text" placeholder="Bank account number" data-voice-en="Account Number. Enter your bank account number carefully. This is the number printed in your bank passbook on the first page." data-voice-hi="खाता नंबर। अपना बैंक खाता नंबर ध्यान से दर्ज करें। यह पासबुक के पहले पन्ने पर लिखा होता है।"></div>
+            <div class="fg"><label>IFSC Code <span class="r">*</span></label><input type="text" placeholder="e.g. SBIN0012345" maxlength="11" style="text-transform:uppercase" data-voice-en="IFSC Code. Enter the 11 character IFSC code of your bank branch. It is printed in your passbook or on a cheque leaf." data-voice-hi="IFSC कोड। अपने बैंक शाखा का 11 अक्षरों का IFSC कोड दर्ज करें। यह पासबुक या चेक पर लिखा होता है।"></div>
+          </div>
+
+          <div class="sec">Section E — Upload Documents</div>
+          <div class="notice" style="background:#e3f2fd;border-color:#90caf9;border-left-color:#1565c0;color:#0d2b5e;font-size:12px;padding:8px 12px;">
+            📁 <strong>Upload a file</strong> from your phone/computer &nbsp;|&nbsp; 📷 <strong>Take Photo</strong> using camera
+          </div>
+          <div class="row c2">
+            <div class="fg"><label>Passport Size Photo <span class="r">*</span></label><div id="uw-pen-1"></div></div>
+            <div class="fg"><label>Age Proof (Voter ID / Birth Certificate) <span class="r">*</span></label><div id="uw-pen-2"></div></div>
+            <div class="fg"><label>Ration Card Copy <span class="r">*</span></label><div id="uw-pen-3"></div></div>
+            <div class="fg"><label>Bank Passbook (Front Page) <span class="r">*</span></label><div id="uw-pen-4"></div></div>
+          </div>
+
+          <div class="sec">Declaration</div>
+          <div class="check"><input type="checkbox" id="d1"><label for="d1">I declare that I am not receiving any other pension from Central/State Government. All details provided are correct.</label></div>
+          <div class="foot">
+            <div class="captcha-box">
+              <label style="font-size:12px;font-weight:600">CAPTCHA:</label>
+              <div class="cap" id="cap1">K4M9T</div>
+              <input class="cap-inp" type="text" placeholder="Enter code" data-voice-en="CAPTCHA. Type the letters and numbers shown in the box." data-voice-hi="कैप्चा। ऊपर दिखाए गए अक्षर और अंक यहाँ लिखें।">
+              <span onclick="rc('cap1')" style="cursor:pointer;color:var(--blue);font-size:12px;">🔄 Refresh</span>
+            </div>
+            <button type="button" class="btn-rst" onclick="this.closest('form').reset()">Reset</button>
+            <button type="submit" id="submit" class="btn-sub">Submit Application →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+<footer>© 2024 NSAP | Ministry of Rural Development, Govt. of India | Helpline: <strong style="color:#fff">1800-111-555</strong></footer>
+
+<!-- VOICE BAR -->
+<div class="voice-bar" id="voiceBar">
+  <span class="vb-icon" id="vbIcon">🎙️</span>
+  <span class="vb-text" id="vbText">Voice Assistant ready — tap any field for help</span>
+  <select class="vb-lang" id="vbLang" onchange="setLang(this.value)">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+  </select>
+  <button class="vb-btn" onclick="readWholeForm()">▶ Read Form</button>
+  <button class="vb-btn" onclick="stopVoice()" style="background:rgba(255,80,80,.3);border-color:rgba(255,80,80,.5);">■ Stop</button>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="tick">✅</div>
+    <h3>Application Submitted!</h3>
+    <p>Your pension application has been received.</p>
+    <div class="ref" id="reference"></div>
+    <p style="font-size:12px;color:#888">Verified by District Office within 30 days.</p>
+    <button class="cls" onclick="document.getElementById('modal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+let vLang='en';
+function setLang(l){vLang=l;speak(l==='hi'?'हिंदी भाषा चुनी गई।':'English language selected.');}
+function speak(text){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=vLang==='hi'?'hi-IN':'en-IN';u.rate=0.88;
+  document.getElementById('vbText').textContent=text;
+  document.getElementById('vbIcon').classList.add('speaking');
+  u.onend=()=>document.getElementById('vbIcon').classList.remove('speaking');
+  u.onerror=()=>document.getElementById('vbIcon').classList.remove('speaking');
+  window.speechSynthesis.speak(u);
+}
+function stopVoice(){window.speechSynthesis.cancel();document.getElementById('vbIcon').classList.remove('speaking');document.getElementById('vbText').textContent='Voice stopped.';}
+function readWholeForm(){
+  const fields=document.querySelectorAll('[data-voice-en]');
+  const texts=[];
+  fields.forEach(f=>{const t=vLang==='hi'?(f.getAttribute('data-voice-hi')||f.getAttribute('data-voice-en')):f.getAttribute('data-voice-en');if(t)texts.push(t);});
+  speak(texts.join(' ... '));
+}
+document.addEventListener('focusin',function(e){
+  const el=e.target;
+  const msg=(vLang==='hi'?el.getAttribute('data-voice-hi'):null)||el.getAttribute('data-voice-en');
+  if(msg)speak(msg);
+});
+window.addEventListener('load',function(){
+  setTimeout(()=>speak(vLang==='hi'?'नमस्ते! आवाज़ सहायक चालू है। किसी भी खाने पर टच करें — मैं आपको बताऊंगा क्या भरना है।':'Hello! Voice Assistant is ready. Touch any field and I will tell you what to fill in it.'),800);
+});
+function makeUploadWidget(containerId,hint,voiceEn,voiceHi){
+  const id=containerId.replace(/[^a-z0-9]/gi,'');
+  const c=document.getElementById(containerId);if(!c)return;
+  c.innerHTML=`<div class="uw">
+    <div class="uw-tabs">
+      <button type="button" class="on" onclick="uwTab('${id}','file',this);speak('Upload file tab. Choose a photo or PDF.')">📁 Upload File</button>
+      <button type="button" onclick="uwTab('${id}','cam',this);speak('Camera tab. Press the button below to take a photo.')">📷 Take Photo</button>
+    </div>
+    <div class="uw-pane on" id="${id}-file">
+      <input type="file" accept=".pdf,.jpg,.jpeg,.png" onfocus="speak('${(voiceEn||hint).replace(/'/g,'&#39;')}')">
+      <span class="sub-hint">${hint}</span>
+    </div>
+    <div class="uw-pane" id="${id}-cam">
+      <button type="button" class="cam-btn" onclick="uwCam('${id}')">📷 Click to Open Camera</button>
+      <div class="cam-prev" id="${id}-prev"><img id="${id}-img" src="" alt="Captured"><span>✅ Photo taken successfully</span></div>
+      <input type="file" accept="image/*" capture="environment" id="${id}-cam-input" style="opacity:0;position:absolute;width:1px;height:1px;" onchange="uwPreview('${id}',this)">
+    </div>
+  </div>`;
+}
+function uwTab(id,pane,btn){
+  document.getElementById(id+'-file').classList.toggle('on',pane==='file');
+  document.getElementById(id+'-cam').classList.toggle('on',pane==='cam');
+  btn.closest('.uw-tabs').querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function uwCam(id){document.getElementById(id+'-cam-input').click();}
+function uwPreview(id,input){
+  if(!input.files||!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{document.getElementById(id+'-img').src=e.target.result;document.getElementById(id+'-prev').style.display='block';speak(vLang==='hi'?'फ़ोटो सफलतापूर्वक ली गई।':'Photo captured successfully!');};
+  r.readAsDataURL(input.files[0]);
+}
+makeUploadWidget('uw-pen-1','JPG/PNG. Max 100KB.','Passport size photo. Upload a clear photo of your face.','पासपोर्ट साइज़ फ़ोटो। अपने चेहरे की साफ़ फ़ोटो अपलोड करें।');
+makeUploadWidget('uw-pen-2','PDF/JPG. Max 200KB.','Age Proof. Upload your voter ID card or birth certificate as proof of your age.','आयु प्रमाण। वोटर आईडी या जन्म प्रमाण पत्र अपलोड करें।');
+makeUploadWidget('uw-pen-3','PDF/JPG. Max 200KB.','Ration Card. Upload a photo or copy of your ration card.','राशन कार्ड। अपने राशन कार्ड की फ़ोटो या कॉपी अपलोड करें।');
+makeUploadWidget('uw-pen-4','PDF/JPG. Max 200KB.','Bank Passbook. Upload a photo of the front page of your bank passbook showing your account number and name.','बैंक पासबुक। पासबुक के पहले पन्ने की फ़ोटो अपलोड करें जिसमें खाता नंबर और नाम दिखे।');
+const caps=['A2B7K','G7K2P','K4M9T','R3N8X','J5T1W','P9Q3M'];
+function rc(id){document.getElementById(id).textContent=caps[Math.floor(Math.random()*caps.length)];}
+function doSubmit(e){
+  e.preventDefault();
+  const r='PEN-2024-'+Math.floor(1000+Math.random()*9000);
+  document.getElementById('reference').textContent='Reference: '+r;
+  document.getElementById('modal').classList.add('show');
+  speak(vLang==='hi'?`आवेदन जमा हो गया। संदर्भ नंबर है ${r}। इसे लिख कर रख लें।`:`Application submitted. Your reference number is ${r}. Please note it down.`);
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+</script>
+</body>
+</html>
