@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>National Scholarship Portal – Apply Online</title>
+<style>
+:root{--blue:#003087;--orange:#FF671F;--green:#046A38;--border:#c8d6e5;--red:#d32f2f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#e8eff7;font-size:14px;color:#1a1a2e;padding-bottom:80px;}
+.top-bar{background:#0d1b4b;color:#aab8d0;font-size:11px;padding:5px 20px;display:flex;gap:20px;}
+.header{background:#fff;border-bottom:4px solid var(--orange);padding:12px 24px;display:flex;align-items:center;gap:14px;}
+.emblem{width:56px;height:56px;background:radial-gradient(circle,#f4c430,#c8990a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.header h1{font-size:18px;color:var(--blue);font-weight:700;}
+.header h2{font-size:13px;color:var(--green);font-weight:600;}
+.header p{font-size:11px;color:#666;}
+.nav{background:var(--blue);display:flex;}
+.nav a{color:#fff;text-decoration:none;padding:10px 18px;font-size:12px;border-right:1px solid rgba(255,255,255,.15);}
+.nav a:hover,.nav a.active{background:var(--orange);}
+.ticker{background:var(--orange);color:#fff;padding:5px 20px;font-size:12px;overflow:hidden;}
+.ticker span{display:inline-block;animation:tick 20s linear infinite;}
+@keyframes tick{from{transform:translateX(100vw);}to{transform:translateX(-100%);}}
+.breadcrumb{background:#fff;padding:6px 24px;font-size:11px;color:#666;border-bottom:1px solid #ddd;}
+.breadcrumb a{color:var(--blue);text-decoration:none;}
+.page{display:flex;}
+.sidebar{width:220px;min-width:220px;background:#fff;border-right:1px solid var(--border);padding:14px 0;}
+.sidebar h3{font-size:11px;font-weight:700;color:var(--blue);padding:6px 14px 4px;text-transform:uppercase;letter-spacing:.5px;}
+.sidebar ul{list-style:none;}
+.sidebar ul li a{display:block;padding:8px 14px;font-size:13px;color:#333;text-decoration:none;border-left:3px solid transparent;}
+.sidebar ul li a:hover{background:#eaf0fb;border-left-color:var(--blue);}
+.sidebar ul li a.active{background:#dce8f9;border-left-color:var(--orange);color:var(--blue);font-weight:600;}
+.main{flex:1;padding:22px 28px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.1);overflow:hidden;}
+.card-head{background:linear-gradient(135deg,var(--blue),#1a4a9e);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;}
+.card-head .ico{font-size:30px;}
+.card-head h2{font-size:16px;font-weight:700;}
+.card-head p{font-size:11px;opacity:.85;}
+.card-body{padding:22px;}
+.notice{background:#fff8e1;border:1px solid #f9c74f;border-left:4px solid #c8990a;padding:10px 14px;border-radius:3px;font-size:12px;color:#5d4037;margin-bottom:18px;line-height:1.6;}
+.sec{background:#eaf0fb;border-left:4px solid var(--blue);padding:7px 12px;font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 12px;}
+.row{display:grid;gap:14px;margin-bottom:14px;}
+.row.c2{grid-template-columns:1fr 1fr;}
+.row.c3{grid-template-columns:1fr 1fr 1fr;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:12px;font-weight:600;color:#333;}
+.fg label .r{color:var(--red);}
+.fg input[type=text],.fg input[type=number],.fg input[type=email],.fg input[type=tel],.fg input[type=date],.fg select,.fg textarea{border:1px solid #c0cfe0;border-radius:3px;padding:8px 10px;font-size:13px;color:#222;background:#fafcff;outline:none;width:100%;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,48,135,.1);}
+/* UPLOAD WIDGET */
+.uw{border:1px solid #c0cfe0;border-radius:4px;overflow:hidden;background:#fafcff;}
+.uw-tabs{display:flex;border-bottom:1px solid #c0cfe0;}
+.uw-tabs button{flex:1;padding:8px 4px;font-size:12px;font-weight:600;border:none;background:#f0f4f8;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.uw-tabs button.on{background:#fff;color:var(--blue);border-bottom:2px solid var(--blue);}
+.uw-tabs button:first-child{border-right:1px solid #c0cfe0;}
+.uw-pane{display:none;padding:10px;}
+.uw-pane.on{display:block;}
+.uw-pane input[type=file]{width:100%;font-size:12px;color:#333;}
+.uw-pane .sub-hint{font-size:11px;color:#777;margin-top:4px;display:block;}
+.cam-btn{display:flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:none;border-radius:3px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;width:100%;justify-content:center;}
+.cam-prev{margin-top:8px;display:none;}
+.cam-prev img{width:100%;max-height:150px;object-fit:cover;border-radius:3px;border:1px solid #c0cfe0;}
+.cam-prev span{font-size:11px;color:#2e7d32;display:block;margin-top:4px;}
+.check{display:flex;align-items:flex-start;gap:8px;padding:8px 0;}
+.check input{margin-top:2px;width:15px;height:15px;}
+.check label{font-size:12px;line-height:1.5;}
+.foot{background:#f0f4f8;border-top:1px solid var(--border);padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.btn-sub{background:var(--orange);color:#fff;border:none;border-radius:3px;padding:10px 28px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-sub:hover{background:#e55c10;}
+.btn-rst{background:#fff;color:#555;border:1px solid #bbb;border-radius:3px;padding:10px 20px;font-size:13px;cursor:pointer;}
+.captcha-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cap{background:#e8e8e8;border:1px solid #ccc;padding:6px 14px;font-size:16px;font-weight:700;letter-spacing:6px;color:#333;font-family:monospace;border-radius:3px;user-select:none;}
+.cap-inp{width:100px;border:1px solid #ccc;padding:7px;border-radius:3px;font-size:13px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:6px;padding:30px;max-width:380px;width:90%;text-align:center;}
+.modal .tick{font-size:48px;}
+.modal h3{font-size:18px;color:#2e7d32;margin:10px 0 6px;}
+.modal p{font-size:13px;color:#555;margin-bottom:4px;}
+.modal .ref{font-size:15px;font-weight:700;color:var(--blue);background:#eaf0fb;padding:8px 16px;border-radius:4px;display:inline-block;margin:10px 0;}
+.modal .cls{background:var(--blue);color:#fff;border:none;padding:9px 24px;border-radius:3px;font-size:14px;cursor:pointer;margin-top:10px;}
+footer{background:#0d1b4b;color:#9ab;font-size:11px;padding:12px 24px;text-align:center;border-top:3px solid var(--orange);}
+/* VOICE BAR */
+.voice-bar{position:fixed;bottom:0;left:0;right:0;background:#1a237e;color:#fff;z-index:900;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 -3px 12px rgba(0,0,0,.3);}
+.voice-bar .vb-icon{font-size:22px;animation:none;}
+.voice-bar .vb-icon.speaking{animation:pulse 0.6s infinite alternate;}
+@keyframes pulse{from{opacity:1;transform:scale(1);}to{opacity:.5;transform:scale(1.2);}}
+.voice-bar .vb-text{flex:1;font-size:13px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vb-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.vb-btn:hover{background:rgba(255,255,255,.25);}
+.vb-btn.active{background:#ff6f00;border-color:#ff6f00;}
+.vb-lang{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:4px;padding:5px 8px;font-size:12px;cursor:pointer;}
+@media(max-width:650px){.sidebar{display:none;}.row.c2,.row.c3{grid-template-columns:1fr;}.voice-bar .vb-text{font-size:12px;}}
+</style>
+</head>
+<body>
+<div style="background:#b71c1c;color:#fff;text-align:center;padding:6px;font-size:12px;font-weight:700">DEMO FORM - not a real government website. Do not enter real data.</div>
+
+<div class="top-bar"><span>🇮🇳 Government of India / भारत सरकार</span><span>|</span><span>Helpline: 1800-11-6666 (Toll Free)</span></div>
+<div class="header">
+  <div class="emblem">🎓</div>
+  <div>
+    <h1>National Scholarship Portal</h1>
+    <h2>Ministry of Education — Scholarship Division</h2>
+    <p>राष्ट्रीय छात्रवृत्ति पोर्टल | Academic Year 2024-25</p>
+  </div>
+</div>
+<div class="ticker"><span>📢 Scholarship applications open till 31-Dec-2024 &nbsp;|&nbsp; 📢 Amount credited via Direct Benefit Transfer (DBT) &nbsp;|&nbsp; ☎ Helpline: 1800-11-6666</span></div>
+<nav class="nav">
+  <a href="#" class="active">Apply Online</a>
+  <a href="#">Track Application</a>
+  <a href="#">Renewal</a>
+  <a href="#">Institutions</a>
+  <a href="#">Guidelines</a>
+  <a href="#">Contact Us</a>
+</nav>
+<div class="breadcrumb"><a href="#">Home</a> › <a href="#">Scholarship</a> › Apply Online</div>
+
+<div class="page">
+  <div class="sidebar">
+    <h3>Scheme Type</h3>
+    <ul>
+      <li><a href="#" class="active">Pre-Matric Scholarship</a></li>
+      <li><a href="#">Post-Matric Scholarship</a></li>
+      <li><a href="#">Merit-cum-Means</a></li>
+      <li><a href="#">Top Class Education</a></li>
+    </ul>
+    <h3 style="margin-top:12px;">Quick Links</h3>
+    <ul>
+      <li><a href="#">Guidelines & Eligibility</a></li>
+      <li><a href="#">Track My Application</a></li>
+      <li><a href="#">Download Receipt</a></li>
+      <li><a href="#">Grievance Portal</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="card-head">
+        <span class="ico">🎓</span>
+        <div><h2>Scholarship Application Form 2024-25</h2><p>Pre / Post Matric Scholarship for SC / ST / OBC / Minority Students</p></div>
+      </div>
+      <div class="card-body">
+        <div class="notice"><strong>Instructions:</strong> Fill all fields marked <span style="color:red">*</span>. Touch any field — the Voice Assistant will read it aloud to guide you.</div>
+
+        <form id="form" onsubmit="doSubmit(event)">
+          <div class="sec">Section A — Personal Details</div>
+          <div class="row c2"><div class="fg"><label>Full Name <span class="r">*</span></label><input type="text" id="name" placeholder="As written in school records" required data-voice-en="Full Name. Type your full name as written in your school records." data-voice-hi="पूरा नाम। अपना पूरा नाम लिखें जैसा स्कूल रिकॉर्ड में है।"></div>
+            <div class="fg"><label>Father's / Guardian's Name <span class="r">*</span></label><input type="text" id="father_name" placeholder="Name" required data-voice-en="Father or Guardian Name. Type the name of your father or guardian." data-voice-hi="पिता या अभिभावक का नाम लिखें।"></div></div>
+                    <div class="row c3">
+            <div class="fg"><label>Date of Birth <span class="r">*</span></label><input id="dob" type="text" placeholder="DD/MM/YYYY" required data-voice-en="Date of Birth. Select your date of birth from the calendar." data-voice-hi="जन्म तिथि। कैलेंडर से अपनी जन्म तिथि चुनें।"></div>
+            <div class="fg"><label>Gender <span class="r">*</span></label><select data-voice-en="Gender. Select Male, Female, or Transgender from the list." data-voice-hi="लिंग। सूची में से पुरुष, महिला या ट्रांसजेंडर चुनें।"><option value="">Select</option><option>Male</option><option>Female</option><option>Transgender</option></select></div>
+            <div class="fg"><label>Mobile Number <span class="r">*</span></label><input type="tel" placeholder="10-digit mobile" maxlength="10" data-voice-en="Mobile Number. Enter your 10 digit mobile phone number. This is where we will send your application status." data-voice-hi="मोबाइल नंबर। अपना 10 अंकों का मोबाइल नंबर दर्ज करें। आवेदन की स्थिति यहाँ भेजी जाएगी।"></div>
+          </div>
+          <div class="row c2">
+            <div class="fg"><label>Email Address</label><input type="email" placeholder="yourname@email.com" data-voice-en="Email Address. Enter your email address. This field is optional." data-voice-hi="ईमेल पता। अपना ईमेल पता दर्ज करें। यह अनिवार्य नहीं है।"></div>
+            <div class="fg"><label>Category <span class="r">*</span></label><select data-voice-en="Category. Select your social category — Scheduled Caste, Scheduled Tribe, OBC, Minority, EWS, or General." data-voice-hi="श्रेणी। अपनी सामाजिक श्रेणी चुनें — SC, ST, OBC, अल्पसंख्यक, EWS, या सामान्य।"><option value="">Select</option><option>SC (Scheduled Caste)</option><option>ST (Scheduled Tribe)</option><option>OBC</option><option>Minority</option><option>EWS</option><option>General</option></select></div>
+          </div>
+
+          <div class="row c2"><div class="fg"><label>Aadhaar Number (last 4 digits only) <span class="r">*</span></label><input type="text" id="aadhaar_last4" maxlength="4" pattern="[0-9]{4}" placeholder="Last 4 digits" required data-voice-en="Aadhaar. Enter only the last 4 digits of your Aadhaar number. Never enter the full number." data-voice-hi="आधार। अपने आधार नंबर के केवल अंतिम 4 अंक लिखें। पूरा नंबर कभी न लिखें।"></div></div>
+
+          <div class="sec">Section B — Address</div>
+          <div class="row c3">
+            <div class="fg"><label>State <span class="r">*</span></label><select data-voice-en="State. Select the state where you currently live." data-voice-hi="राज्य। वह राज्य चुनें जहाँ आप अभी रहते हैं।"><option value="">Select State</option><option>Andhra Pradesh</option><option>Bihar</option><option>Delhi</option><option>Gujarat</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Telangana</option><option>Uttar Pradesh</option><option>West Bengal</option><option>Other</option></select></div>
+            <div class="fg"><label>District <span class="r">*</span></label><input type="text" placeholder="District name" data-voice-en="District. Type the name of your district." data-voice-hi="जिला। अपने जिले का नाम लिखें।"></div>
+            <div class="fg"><label>PIN Code <span class="r">*</span></label><input type="text" placeholder="6-digit PIN" maxlength="6" data-voice-en="PIN Code. Enter your 6 digit postal PIN code. You can find it on any letter or envelope delivered to your area." data-voice-hi="पिन कोड। 6 अंकों का पिन कोड दर्ज करें। यह किसी भी पत्र के लिफाफे पर लिखा होता है।"></div>
+          </div>
+          <div class="fg" style="margin-bottom:14px"><label>Full Address <span class="r">*</span></label><textarea id="address" rows="2" placeholder="House No., Street, Village / Town..." style="resize:vertical" data-voice-en="Full Address. Type your complete address — house number, street name, village or town name." data-voice-hi="पूरा पता। अपना पूरा पता लिखें — मकान नंबर, गली का नाम, गांव या शहर का नाम।"></textarea></div>
+
+          <div class="sec">Section C — Academic Details</div>
+          <div class="row c2">
+            <div class="fg"><label>Name of School / College <span class="r">*</span></label><input type="text" placeholder="Full name of institution" data-voice-en="School or College Name. Type the full name of your school or college." data-voice-hi="स्कूल या कॉलेज का नाम। अपने स्कूल या कॉलेज का पूरा नाम लिखें।"></div>
+            <div class="fg"><label>Class / Course Studying <span class="r">*</span></label><select data-voice-en="Class or Course. Select the class or course you are currently studying in." data-voice-hi="कक्षा या कोर्स। आप अभी जिस कक्षा या कोर्स में पढ़ रहे हैं, उसे चुनें।"><option value="">Select</option><option>Class 9</option><option>Class 10</option><option>Class 11</option><option>Class 12</option><option>Graduation</option><option>Engineering</option><option>Medical</option><option>Polytechnic / ITI</option><option>Post-Graduation</option></select></div>
+          </div>
+          <div class="row c3">
+            <div class="fg"><label>Previous Year Marks (%) <span class="r">*</span></label><input type="number" min="0" max="100" placeholder="e.g. 78" data-voice-en="Previous Year Marks. Enter your marks percentage from last year's exam. For example, type 78 for 78 percent." data-voice-hi="पिछले वर्ष के अंक। पिछले साल की परीक्षा में आपके कितने प्रतिशत अंक आए, वह लिखें।"></div>
+            <div class="fg"><label>Annual Family Income (₹) <span class="r">*</span></label><input type="number" placeholder="e.g. 120000" data-voice-en="Annual Family Income. Enter your family's total yearly income in rupees. For example, if monthly income is 10 thousand, yearly is 1 lakh 20 thousand." data-voice-hi="वार्षिक पारिवारिक आय। परिवार की साल भर की कुल कमाई रुपयों में लिखें।"></div>
+            <div class="fg"><label>Father's / Guardian's Occupation</label><select data-voice-en="Father's Occupation. Select what your father or guardian does for work." data-voice-hi="पिता का व्यवसाय। आपके पिता या अभिभावक क्या काम करते हैं, वह चुनें।"><option value="">Select</option><option>Farmer</option><option>Daily Wage Worker</option><option>Government Employee</option><option>Private Job</option><option>Self-employed</option><option>Unemployed</option></select></div>
+          </div>
+
+          <div class="sec">Section D — Upload Documents</div>
+          <div class="notice" style="background:#e3f2fd;border-color:#90caf9;border-left-color:#1565c0;color:#0d2b5e;font-size:12px;padding:8px 12px;">
+            📁 <strong>Upload a file</strong> from your phone/computer &nbsp;|&nbsp; 📷 <strong>Take Photo</strong> using camera — works on mobile phones too
+          </div>
+          <div class="row c2">
+            <div class="fg"><label>Passport Size Photo <span class="r">*</span></label><div id="uw-sch-1"></div></div>
+            <div class="fg"><label>Mark Sheet (Previous Year) <span class="r">*</span></label><div id="uw-sch-2"></div></div>
+            <div class="fg"><label>Income Certificate <span class="r">*</span></label><div id="uw-sch-3"></div></div>
+          </div>
+
+          <div class="sec">Declaration</div>
+          <div class="check"><input type="checkbox" id="d1"><label for="d1">I hereby declare that all the information furnished above is true and correct. I understand that any false information will lead to cancellation of the scholarship.</label></div>
+
+          <div class="foot">
+            <div class="captcha-box">
+              <label style="font-size:12px;font-weight:600">CAPTCHA:</label>
+              <div class="cap" id="cap1">G7K2P</div>
+              <input class="cap-inp" type="text" placeholder="Enter code" data-voice-en="CAPTCHA. Type the letters and numbers shown in the box above." data-voice-hi="कैप्चा। ऊपर दिखाए गए अक्षर और अंक यहाँ लिखें।">
+              <span onclick="rc('cap1')" style="cursor:pointer;color:var(--blue);font-size:12px;">🔄 Refresh</span>
+            </div>
+            <button type="button" class="btn-rst" onclick="this.closest('form').reset()">Reset</button>
+            <button type="submit" id="submit" class="btn-sub">Submit Application →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>© 2024 National Scholarship Portal | Ministry of Education, Government of India | NIC | Helpline: <strong style="color:#fff">1800-11-6666</strong></footer>
+
+<!-- VOICE ASSISTANT BAR -->
+<div class="voice-bar" id="voiceBar">
+  <span class="vb-icon" id="vbIcon">🎙️</span>
+  <span class="vb-text" id="vbText">Voice Assistant ready — tap any field for help</span>
+  <select class="vb-lang" id="vbLang" onchange="setLang(this.value)">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+  </select>
+  <button class="vb-btn" id="vbReadBtn" onclick="readWholeForm()">▶ Read Form</button>
+  <button class="vb-btn" onclick="stopVoice()" style="background:rgba(255,80,80,.3);border-color:rgba(255,80,80,.5);">■ Stop</button>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="tick">✅</div>
+    <h3>Application Submitted!</h3>
+    <p>Your scholarship application has been received.</p>
+    <div class="ref" id="reference"></div>
+    <p style="font-size:12px;color:#888">SMS sent to your registered mobile number.</p>
+    <button class="cls" onclick="document.getElementById('modal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+/* ===================== VOICE AGENT ===================== */
+let vLang = 'en';
+let speaking = false;
+
+function setLang(l){ vLang = l; speak(l==='hi' ? 'हिंदी भाषा चुनी गई।' : 'English language selected.'); }
+
+function speak(text){
+  if(!window.speechSynthesis) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = vLang === 'hi' ? 'hi-IN' : 'en-IN';
+  u.rate = 0.88;
+  u.pitch = 1;
+  document.getElementById('vbText').textContent = text;
+  document.getElementById('vbIcon').classList.add('speaking');
+  u.onend = () => { document.getElementById('vbIcon').classList.remove('speaking'); speaking = false; };
+  u.onerror = () => { document.getElementById('vbIcon').classList.remove('speaking'); speaking = false; };
+  speaking = true;
+  window.speechSynthesis.speak(u);
+}
+
+function stopVoice(){
+  window.speechSynthesis.cancel();
+  document.getElementById('vbIcon').classList.remove('speaking');
+  document.getElementById('vbText').textContent = 'Voice stopped.';
+  speaking = false;
+}
+
+function readWholeForm(){
+  const fields = document.querySelectorAll('[data-voice-en]');
+  const texts = [];
+  fields.forEach(f => {
+    const t = vLang==='hi' ? (f.getAttribute('data-voice-hi')||f.getAttribute('data-voice-en')) : f.getAttribute('data-voice-en');
+    if(t) texts.push(t);
+  });
+  const full = texts.join(' ... ');
+  speak(full);
+}
+
+// Auto-speak on focus
+document.addEventListener('focusin', function(e){
+  const el = e.target;
+  const attr = vLang==='hi' ? 'data-voice-hi' : 'data-voice-en';
+  const msg = el.getAttribute(attr) || el.getAttribute('data-voice-en');
+  if(msg){ speak(msg); }
+});
+
+// Speak intro on load
+window.addEventListener('load', function(){
+  setTimeout(()=>{
+    speak(vLang==='hi'
+      ? 'नमस्ते! आवाज़ सहायक चालू है। किसी भी खाने पर टच करें — मैं आपको बताऊंगा क्या भरना है।'
+      : 'Hello! Voice Assistant is ready. Touch any field and I will tell you what to fill in it.');
+  }, 800);
+});
+
+/* ===================== UPLOAD WIDGET ===================== */
+function makeUploadWidget(containerId, hint, voiceEn, voiceHi) {
+  const id = containerId.replace(/[^a-z0-9]/gi,'');
+  const c = document.getElementById(containerId);
+  if (!c) return;
+  c.innerHTML = `<div class="uw">
+    <div class="uw-tabs">
+      <button type="button" class="on" onclick="uwTab('${id}','file',this);speak('Upload file tab selected. Choose a photo or PDF file from your phone.')">📁 Upload File</button>
+      <button type="button" onclick="uwTab('${id}','cam',this);speak('Camera tab selected. Press the button below to open your camera and take a photo.')">📷 Take Photo</button>
+    </div>
+    <div class="uw-pane on" id="${id}-file">
+      <input type="file" accept=".pdf,.jpg,.jpeg,.png" onfocus="speak('${(voiceEn||hint).replace(/'/g,'&#39;')}')">
+      <span class="sub-hint">${hint}</span>
+    </div>
+    <div class="uw-pane" id="${id}-cam">
+      <button type="button" class="cam-btn" onclick="uwCam('${id}')">📷 Click to Open Camera</button>
+      <div class="cam-prev" id="${id}-prev">
+        <img id="${id}-img" src="" alt="Captured photo">
+        <span>✅ Photo taken successfully</span>
+      </div>
+      <input type="file" accept="image/*" capture="environment" id="${id}-cam-input" style="opacity:0;position:absolute;width:1px;height:1px;" onchange="uwPreview('${id}',this)">
+    </div>
+  </div>`;
+}
+
+function uwTab(id,pane,btn){
+  document.getElementById(id+'-file').classList.toggle('on',pane==='file');
+  document.getElementById(id+'-cam').classList.toggle('on',pane==='cam');
+  btn.closest('.uw-tabs').querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function uwCam(id){document.getElementById(id+'-cam-input').click();}
+function uwPreview(id,input){
+  if(!input.files||!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{
+    document.getElementById(id+'-img').src=e.target.result;
+    document.getElementById(id+'-prev').style.display='block';
+    speak(vLang==='hi' ? 'फ़ोटो सफलतापूर्वक ली गई। बढ़िया!' : 'Photo captured successfully. Well done!');
+  };
+  r.readAsDataURL(input.files[0]);
+}
+
+makeUploadWidget('uw-sch-1','JPG / PNG. Max: 100 KB.','Passport size photo. Upload a clear photo of your face, or take one using the camera.','पासपोर्ट साइज़ फ़ोटो। अपने चेहरे की साफ़ फ़ोटो अपलोड करें या कैमरे से लें।');
+makeUploadWidget('uw-sch-2','PDF / JPG. Max: 200 KB.','Mark Sheet. Upload your previous year mark sheet as a photo or PDF file.','मार्कशीट। पिछले साल की मार्कशीट की फ़ोटो या PDF अपलोड करें।');
+makeUploadWidget('uw-sch-3','PDF / JPG. Max: 200 KB.','Income Certificate. Upload the income certificate issued by your Tahsildar or Block office.','आय प्रमाण पत्र। तहसीलदार या ब्लॉक ऑफिस द्वारा जारी आय प्रमाण पत्र अपलोड करें।');
+
+/* ===================== CAPTCHA + SUBMIT ===================== */
+const caps=['A2B7K','G7K2P','K4M9T','R3N8X','J5T1W','P9Q3M'];
+function rc(id){document.getElementById(id).textContent=caps[Math.floor(Math.random()*caps.length)];}
+function doSubmit(e){
+  e.preventDefault();
+  const r='SCH-2024-'+Math.floor(1000+Math.random()*9000);
+  document.getElementById('reference').textContent='Reference: '+r;
+  document.getElementById('modal').classList.add('show');
+  speak(vLang==='hi'
+    ? `आवेदन सफलतापूर्वक जमा हो गया। आपका संदर्भ नंबर है ${r}। इसे लिख कर रख लें।`
+    : `Application submitted successfully. Your reference number is ${r}. Please note it down.`);
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+</script>
+</body>
+</html>

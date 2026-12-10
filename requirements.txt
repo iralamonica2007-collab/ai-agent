@@ -1,0 +1,12 @@
+google-adk
+litellm
+requests
+python-dotenv
+pytest
+h2
+playwright
+httpx
+edge-tts
+# FastAPI uses a library called opentelemetry. Its newest version (1.46) has a bug that crashes FastAPI,
+# so we install a version below 1.46. Remove this line when FastAPI fixes it.
+opentelemetry-api<1.46

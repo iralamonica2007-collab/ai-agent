@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ration Card Application | Food & Civil Supplies Dept.</title>
+<style>
+:root{--blue:#003087;--orange:#FF671F;--green:#046A38;--red2:#c62828;--border:#c8d6e5;--red:#d32f2f;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#e8eff7;font-size:14px;color:#1a1a2e;padding-bottom:80px;}
+.top-bar{background:#1b4332;color:#aab8d0;font-size:11px;padding:5px 20px;display:flex;gap:20px;}
+.header{background:#fff;border-bottom:4px solid var(--orange);padding:12px 24px;display:flex;align-items:center;gap:14px;}
+.emblem{width:56px;height:56px;background:radial-gradient(circle,#f4c430,#c8990a);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;}
+.header h1{font-size:18px;color:var(--blue);font-weight:700;}
+.header h2{font-size:13px;color:var(--green);font-weight:600;}
+.header p{font-size:11px;color:#666;}
+.nav{background:var(--blue);display:flex;}
+.nav a{color:#fff;text-decoration:none;padding:10px 18px;font-size:12px;border-right:1px solid rgba(255,255,255,.15);}
+.nav a:hover,.nav a.active{background:var(--orange);}
+.ticker{background:#1b4332;color:#a5d6a7;padding:5px 20px;font-size:12px;overflow:hidden;}
+.ticker span{display:inline-block;animation:tick 24s linear infinite;}
+@keyframes tick{from{transform:translateX(100vw);}to{transform:translateX(-100%);}}
+.breadcrumb{background:#fff;padding:6px 24px;font-size:11px;color:#666;border-bottom:1px solid #ddd;}
+.breadcrumb a{color:var(--blue);text-decoration:none;}
+.page{display:flex;}
+.sidebar{width:220px;min-width:220px;background:#fff;border-right:1px solid var(--border);padding:14px 0;}
+.sidebar h3{font-size:11px;font-weight:700;color:var(--blue);padding:6px 14px 4px;text-transform:uppercase;letter-spacing:.5px;}
+.sidebar ul{list-style:none;}
+.sidebar ul li a{display:block;padding:8px 14px;font-size:13px;color:#333;text-decoration:none;border-left:3px solid transparent;}
+.sidebar ul li a:hover{background:#e8f5e9;border-left-color:var(--green);}
+.sidebar ul li a.active{background:#e8f5e9;border-left-color:var(--orange);color:#1b5e20;font-weight:600;}
+.main{flex:1;padding:22px 28px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.1);overflow:hidden;}
+.card-head{background:linear-gradient(135deg,#1b4332,#0a2a1a);color:#fff;padding:16px 20px;display:flex;align-items:center;gap:12px;}
+.card-head .ico{font-size:30px;}
+.card-head h2{font-size:16px;font-weight:700;}
+.card-head p{font-size:11px;opacity:.85;}
+.card-body{padding:22px;}
+.notice{background:#e8f5e9;border:1px solid #a5d6a7;border-left:4px solid var(--green);padding:10px 14px;border-radius:3px;font-size:12px;color:#1b5e20;margin-bottom:18px;line-height:1.6;}
+.sec{background:#e8f5e9;border-left:4px solid var(--green);padding:7px 12px;font-size:12px;font-weight:700;color:#1b5e20;text-transform:uppercase;letter-spacing:.5px;margin:18px 0 12px;}
+.row{display:grid;gap:14px;margin-bottom:14px;}
+.row.c2{grid-template-columns:1fr 1fr;}
+.row.c3{grid-template-columns:1fr 1fr 1fr;}
+.fg{display:flex;flex-direction:column;gap:4px;}
+.fg label{font-size:12px;font-weight:600;color:#333;}
+.fg label .r{color:var(--red);}
+.fg input[type=text],.fg input[type=number],.fg input[type=tel],.fg input[type=date],.fg select,.fg textarea{border:1px solid #c0cfe0;border-radius:3px;padding:8px 10px;font-size:13px;color:#222;background:#fafcff;outline:none;width:100%;}
+.fg input:focus,.fg select:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(4,106,56,.1);}
+.fg .hint{font-size:11px;color:#777;}
+.check{display:flex;align-items:flex-start;gap:8px;padding:8px 0;}
+.check input{margin-top:2px;width:15px;height:15px;}
+.check label{font-size:12px;line-height:1.5;}
+.member-box{border:1px solid #c3e6cb;border-radius:4px;padding:12px;margin-bottom:10px;background:#f9fff9;}
+.member-title{font-size:12px;font-weight:700;color:#1b5e20;margin-bottom:8px;}
+/* UPLOAD WIDGET */
+.uw{border:1px solid #c0cfe0;border-radius:4px;overflow:hidden;background:#fafcff;}
+.uw-tabs{display:flex;border-bottom:1px solid #c0cfe0;}
+.uw-tabs button{flex:1;padding:8px 4px;font-size:12px;font-weight:600;border:none;background:#f0f4f8;color:#555;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.uw-tabs button.on{background:#fff;color:var(--blue);border-bottom:2px solid var(--blue);}
+.uw-tabs button:first-child{border-right:1px solid #c0cfe0;}
+.uw-pane{display:none;padding:10px;}
+.uw-pane.on{display:block;}
+.uw-pane input[type=file]{width:100%;font-size:12px;color:#333;}
+.uw-pane .sub-hint{font-size:11px;color:#777;margin-top:4px;display:block;}
+.cam-btn{display:flex;align-items:center;gap:8px;background:var(--blue);color:#fff;border:none;border-radius:3px;padding:9px 14px;font-size:13px;font-weight:600;cursor:pointer;width:100%;justify-content:center;}
+.cam-prev{margin-top:8px;display:none;}
+.cam-prev img{width:100%;max-height:150px;object-fit:cover;border-radius:3px;border:1px solid #c0cfe0;}
+.cam-prev span{font-size:11px;color:#2e7d32;display:block;margin-top:4px;}
+.foot{background:#f0f4f8;border-top:1px solid var(--border);padding:14px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.btn-sub{background:var(--orange);color:#fff;border:none;border-radius:3px;padding:10px 28px;font-size:14px;font-weight:700;cursor:pointer;}
+.btn-sub:hover{background:#e55c10;}
+.btn-rst{background:#fff;color:#555;border:1px solid #bbb;border-radius:3px;padding:10px 20px;font-size:13px;cursor:pointer;}
+.btn-add{background:#fff;border:1px dashed var(--green);color:var(--green);padding:8px 18px;border-radius:3px;font-size:13px;cursor:pointer;margin-bottom:14px;}
+.captcha-box{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cap{background:#e8e8e8;border:1px solid #ccc;padding:6px 14px;font-size:16px;font-weight:700;letter-spacing:6px;color:#333;font-family:monospace;border-radius:3px;user-select:none;}
+.cap-inp{width:100px;border:1px solid #ccc;padding:7px;border-radius:3px;font-size:13px;}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;}
+.modal-bg.show{display:flex;}
+.modal{background:#fff;border-radius:6px;padding:30px;max-width:380px;width:90%;text-align:center;}
+.modal .tick{font-size:48px;}
+.modal h3{font-size:18px;color:#2e7d32;margin:10px 0 6px;}
+.modal p{font-size:13px;color:#555;margin-bottom:4px;}
+.modal .ref{font-size:15px;font-weight:700;color:var(--blue);background:#eaf0fb;padding:8px 16px;border-radius:4px;display:inline-block;margin:10px 0;}
+.modal .cls{background:var(--blue);color:#fff;border:none;padding:9px 24px;border-radius:3px;font-size:14px;cursor:pointer;margin-top:10px;}
+footer{background:#1b4332;color:#9ab;font-size:11px;padding:12px 24px;text-align:center;border-top:3px solid var(--orange);}
+.voice-bar{position:fixed;bottom:0;left:0;right:0;background:#1a237e;color:#fff;z-index:900;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 -3px 12px rgba(0,0,0,.3);}
+.voice-bar .vb-icon{font-size:22px;}
+.voice-bar .vb-icon.speaking{animation:pulse 0.6s infinite alternate;}
+@keyframes pulse{from{opacity:1;transform:scale(1);}to{opacity:.5;transform:scale(1.2);}}
+.voice-bar .vb-text{flex:1;font-size:13px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.vb-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.vb-lang{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:4px;padding:5px 8px;font-size:12px;cursor:pointer;}
+@media(max-width:650px){.sidebar{display:none;}.row.c2,.row.c3{grid-template-columns:1fr;}.voice-bar .vb-text{font-size:12px;}}
+</style>
+</head>
+<body>
+<div style="background:#b71c1c;color:#fff;text-align:center;padding:6px;font-size:12px;font-weight:700">DEMO FORM - not a real government website. Do not enter real data.</div>
+
+<div class="top-bar"><span>🇮🇳 Government of India / भारत सरकार</span><span>|</span><span>Department of Food & Civil Supplies</span></div>
+<div class="header">
+  <div class="emblem">🌾</div>
+  <div>
+    <h1>Department of Food, Civil Supplies & Consumer Affairs</h1>
+    <h2>Ministry of Consumer Affairs, Food & Public Distribution | Govt. of India</h2>
+    <p>राशन कार्ड आवेदन | New Ration Card Application Portal</p>
+  </div>
+</div>
+<div class="ticker"><span>📢 Apply for new ration card online &nbsp;|&nbsp; 🌾 PM Garib Kalyan Anna Yojana — Free grain for all NFSA beneficiaries &nbsp;|&nbsp; 🔄 Ration card corrections & additions now available online &nbsp;|&nbsp; 📞 Helpline: 1967 (Toll Free)</span></div>
+<nav class="nav">
+  <a href="#" class="active">New Application</a>
+  <a href="#">Add Member</a>
+  <a href="#">Card Correction</a>
+  <a href="#">Track Status</a>
+  <a href="#">Surrender Card</a>
+  <a href="#">Contact</a>
+</nav>
+<div class="breadcrumb"><a href="#">Home</a> › <a href="#">Ration Card</a> › New Application</div>
+
+<div class="page">
+  <div class="sidebar">
+    <h3>Ration Card Types</h3>
+    <ul>
+      <li><a href="#">AAY (Antyodaya)</a></li>
+      <li><a href="#" class="active">PHH / BPL Card</a></li>
+      <li><a href="#">APL Card</a></li>
+      <li><a href="#">Duplicate Card</a></li>
+    </ul>
+    <h3 style="margin-top:12px;">Quick Links</h3>
+    <ul>
+      <li><a href="#">Fair Price Shops</a></li>
+      <li><a href="#">Grain Allotment</a></li>
+      <li><a href="#">Grievance Portal</a></li>
+      <li><a href="#">NFSA Beneficiary List</a></li>
+    </ul>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="card-head">
+        <span class="ico">🌾</span>
+        <div><h2>New Ration Card Application Form</h2><p>PHH / BPL / AAY — Subsidised food grain under National Food Security Act (NFSA)</p></div>
+      </div>
+      <div class="card-body">
+        <div class="notice"><strong>Note:</strong> Families not currently holding any ration card in this state are eligible to apply. Duplicate or fraudulent applications are punishable under NFSA and Indian Penal Code.</div>
+
+        <form id="form" onsubmit="doSubmit(event)">
+          <div class="sec">Section A — Head of Family Details</div>
+          <div class="row c3">
+            <div class="fg"><label>Full Name <span class="r">*</span></label><input id="name" type="text" placeholder="As per official records" required data-voice-en="Full Name. Enter your complete name as written in official documents." data-voice-hi="पूरा नाम। सरकारी दस्तावेज़ के अनुसार पूरा नाम लिखें।"></div>
+            <div class="fg"><label>Date of Birth <span class="r">*</span></label><input id="dob" type="text" placeholder="DD/MM/YYYY" data-voice-en="Date of Birth. Select your date of birth from the calendar." data-voice-hi="जन्म तिथि। कैलेंडर से जन्म तिथि चुनें।"></div>
+            <div class="fg"><label>Gender <span class="r">*</span></label><select data-voice-en="Gender. Select Male, Female, or Transgender." data-voice-hi="लिंग। पुरुष, महिला, या ट्रांसजेंडर चुनें।"><option value="">Select</option><option>Male</option><option>Female</option><option>Transgender</option></select></div>
+          </div>
+          <div class="row c3">
+            <div class="fg"><label>Mobile Number <span class="r">*</span></label><input type="tel" placeholder="10-digit mobile" maxlength="10" data-voice-en="Mobile Number. Enter your 10 digit mobile number." data-voice-hi="मोबाइल नंबर। 10 अंकों का मोबाइल नंबर दर्ज करें।"></div>
+            <div class="fg"><label>Religion</label><select data-voice-en="Religion. Select your religion from the list." data-voice-hi="धर्म। सूची में से अपना धर्म चुनें।"><option value="">Select</option><option>Hindu</option><option>Muslim</option><option>Christian</option><option>Sikh</option><option>Buddhist</option><option>Jain</option><option>Other</option></select></div>
+            <div class="fg"><label>Category</label><select data-voice-en="Category. Select your social category." data-voice-hi="श्रेणी। अपनी सामाजिक श्रेणी चुनें।"><option value="">Select</option><option>SC</option><option>ST</option><option>OBC</option><option>General</option><option>Minority</option></select></div>
+          </div>
+          <div class="row c3">
+            <div class="fg"><label>Annual Family Income (₹)</label><input type="number" placeholder="e.g. 36000" min="0" data-voice-en="Annual Family Income. Enter your family's total yearly income in rupees." data-voice-hi="वार्षिक पारिवारिक आय। परिवार की साल भर की कुल आय रुपयों में लिखें।"></div>
+            <div class="fg"><label>Occupation</label><select data-voice-en="Occupation. Select your type of work." data-voice-hi="व्यवसाय। अपना काम चुनें।"><option value="">Select</option><option>Agriculture</option><option>Daily Wage</option><option>Domestic Worker</option><option>MNREGA</option><option>Small Business</option><option>Unemployed</option><option>Other</option></select></div>
+            <div class="fg"><label>Card Type Applied For <span class="r">*</span></label><select data-voice-en="Card Type. Select the type of ration card you are applying for — Antyodaya for the poorest families, BPL for below poverty line, or PHH for priority households." data-voice-hi="कार्ड का प्रकार। अंत्योदय, BPL, या PHH में से वह चुनें जिसके लिए आप आवेदन कर रहे हैं।"><option value="">Select</option><option>AAY (Antyodaya Anna Yojana)</option><option>PHH (Priority Household)</option><option>BPL (Below Poverty Line)</option></select></div>
+          </div>
+
+          <div class="row c2"><div class="fg"><label>Aadhaar Number (last 4 digits only) <span class="r">*</span></label><input type="text" id="aadhaar_last4" maxlength="4" pattern="[0-9]{4}" placeholder="Last 4 digits" required data-voice-en="Aadhaar. Enter only the last 4 digits of your Aadhaar number. Never enter the full number." data-voice-hi="आधार। अपने आधार नंबर के केवल अंतिम 4 अंक लिखें। पूरा नंबर कभी न लिखें।"></div></div>
+
+          <div class="sec">Section B — Residential Address</div>
+          <div class="row c3">
+            <div class="fg"><label>State <span class="r">*</span></label><select data-voice-en="State. Select the state where you live." data-voice-hi="राज्य। अपना राज्य चुनें।"><option value="">Select State</option><option>Andhra Pradesh</option><option>Bihar</option><option>Gujarat</option><option>Karnataka</option><option>Kerala</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Rajasthan</option><option>Tamil Nadu</option><option>Uttar Pradesh</option><option>West Bengal</option><option>Other</option></select></div>
+            <div class="fg"><label>District <span class="r">*</span></label><input type="text" placeholder="District name" data-voice-en="District. Enter your district name." data-voice-hi="जिला। अपना जिला नाम लिखें।"></div>
+            <div class="fg"><label>Taluka / Block</label><input type="text" placeholder="Taluka or Block" data-voice-en="Taluka or Block. Enter the name of your taluka or block." data-voice-hi="तालुका या ब्लॉक। अपना तालुका या ब्लॉक नाम लिखें।"></div>
+          </div>
+          <div class="row c3">
+            <div class="fg"><label>Village / Town <span class="r">*</span></label><input type="text" placeholder="Village or Town" data-voice-en="Village or Town. Enter the name of your village or town." data-voice-hi="गांव या शहर। अपने गांव या शहर का नाम लिखें।"></div>
+            <div class="fg"><label>PIN Code <span class="r">*</span></label><input type="text" placeholder="6-digit PIN" maxlength="6" data-voice-en="PIN Code. Enter the 6 digit PIN code of your area." data-voice-hi="पिन कोड। 6 अंकों का पिन कोड दर्ज करें।"></div>
+            <div class="fg"><label>Area Type</label><select data-voice-en="Area Type. Select whether your area is Rural, Urban, or Semi-Urban." data-voice-hi="क्षेत्र का प्रकार। ग्रामीण, शहरी, या अर्ध-शहरी चुनें।"><option value="">Select</option><option>Rural</option><option>Urban</option><option>Semi-Urban</option></select></div>
+          </div>
+          <div class="fg" style="margin-bottom:14px"><label>Full Address <span class="r">*</span></label><textarea id="address" rows="2" placeholder="House No., Street, Landmark..." required style="resize:vertical" data-voice-en="Full Address. Enter your complete home address — house number, street, and landmark." data-voice-hi="पूरा पता। मकान नंबर, गली और आसपास की पहचान वाली जगह लिखें।"></textarea></div>
+
+          <div class="sec">Section C — Preferred Fair Price Shop</div>
+          <div class="row c2">
+            <div class="fg"><label>Preferred FPS / Shop Name</label><input type="text" placeholder="Fair Price Shop name (optional)"></div>
+            <div class="fg"><label>FPS Code (if known)</label><input type="text" placeholder="Fair Price Shop code"></div>
+          </div>
+
+          <div class="sec">Section D — Family Members</div>
+          <div class="notice" style="font-size:12px;padding:8px 12px;">Add all members to be included in the ration card.</div>
+          <div id="members">
+            <div class="member-box">
+              <div class="member-title">Member 1</div>
+              <div class="row c3">
+                <div class="fg"><label>Name <span class="r">*</span></label><input type="text" placeholder="Full name"></div>
+                <div class="fg"><label>Relation to Head <span class="r">*</span></label><select><option value="">Select</option><option>Spouse</option><option>Son</option><option>Daughter</option><option>Father</option><option>Mother</option><option>Brother</option><option>Sister</option><option>Other</option></select></div>
+                <div class="fg"><label>Age <span class="r">*</span></label><input type="number" min="0" max="120" placeholder="Age in years"></div>
+              </div>
+              <div class="row c2">
+                <div class="fg"><label>Gender</label><select><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+                <div class="fg"><label>Date of Birth</label><input type="date"></div>
+              </div>
+            </div>
+          </div>
+          <button type="button" class="btn-add" onclick="addMember()">+ Add Another Family Member</button>
+
+          <div class="sec">Section E — Upload Documents</div>
+          <div class="notice" style="background:#e3f2fd;border-color:#90caf9;border-left-color:#1565c0;color:#0d2b5e;font-size:12px;padding:8px 12px;">
+            📁 <strong>Upload a file</strong> from your phone/computer &nbsp;|&nbsp; 📷 <strong>Take Photo</strong> using your camera — works on mobile phones too
+          </div>
+          <div class="row c2">
+            <div class="fg"><label>Address Proof <span class="r">*</span></label><div id="uw-rat-1"></div><span class="hint">Electricity bill / Rent agreement / Bank passbook</span></div>
+            <div class="fg"><label>Family Photo <span class="r">*</span></label><div id="uw-rat-2"></div></div>
+          </div>
+          <div class="row c2">
+            <div class="fg"><label>Income Certificate <span class="r">*</span></label><div id="uw-rat-3"></div><span class="hint">Issued by Tahsildar / BDO</span></div>
+            <div class="fg"><label>Head of Family Photo <span class="r">*</span></label><div id="uw-rat-4"></div></div>
+          </div>
+
+          <div class="sec">Declaration</div>
+          <div class="check"><input type="checkbox" id="d1"><label for="d1">I hereby declare that our family does not hold any other ration card in this or any other state. All details provided are true and correct. I understand that providing false information will lead to cancellation of the ration card and legal action under NFSA 2013 and applicable laws.</label></div>
+
+          <div class="foot">
+            <div class="captcha-box">
+              <label style="font-size:12px;font-weight:600">CAPTCHA:</label>
+              <div class="cap" id="cap1">K4M9T</div>
+              <input class="cap-inp" type="text" placeholder="Enter code">
+              <span onclick="rc('cap1')" style="cursor:pointer;color:var(--blue);font-size:12px;">🔄 Refresh</span>
+            </div>
+            <button type="button" class="btn-rst" onclick="this.closest('form').reset()">Reset</button>
+            <button type="submit" id="submit" class="btn-sub">Submit Application →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE BAR -->
+<div class="voice-bar" id="voiceBar">
+  <span class="vb-icon" id="vbIcon">🎙️</span>
+  <span class="vb-text" id="vbText">Voice Assistant ready — tap any field for help</span>
+  <select class="vb-lang" id="vbLang" onchange="setLang(this.value)">
+    <option value="en">English</option>
+    <option value="hi">हिंदी</option>
+  </select>
+  <button class="vb-btn" onclick="readWholeForm()">▶ Read Form</button>
+  <button class="vb-btn" onclick="stopVoice()" style="background:rgba(255,80,80,.3);border-color:rgba(255,80,80,.5);">■ Stop</button>
+</div>
+<footer>© 2024 Department of Food, Civil Supplies & Consumer Affairs | Ministry of Consumer Affairs, Food & Public Distribution, Govt. of India | Helpline: <strong style="color:#fff">1967</strong></footer>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="tick">✅</div>
+    <h3>Application Submitted!</h3>
+    <p>Your ration card application has been received.</p>
+    <div class="ref" id="reference"></div>
+    <p style="font-size:12px;color:#888">A field officer will verify your address within 15 working days.</p>
+    <button class="cls" onclick="document.getElementById('modal').classList.remove('show')">Close</button>
+  </div>
+</div>
+
+<script>
+let vLang='en';
+function setLang(l){vLang=l;speak(l==='hi'?'हिंदी भाषा चुनी गई।':'English language selected.');}
+function speak(text){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=vLang==='hi'?'hi-IN':'en-IN';u.rate=0.88;
+  document.getElementById('vbText').textContent=text;
+  document.getElementById('vbIcon').classList.add('speaking');
+  u.onend=()=>document.getElementById('vbIcon').classList.remove('speaking');
+  u.onerror=()=>document.getElementById('vbIcon').classList.remove('speaking');
+  window.speechSynthesis.speak(u);
+}
+function stopVoice(){window.speechSynthesis.cancel();document.getElementById('vbIcon').classList.remove('speaking');document.getElementById('vbText').textContent='Voice stopped.';}
+function readWholeForm(){
+  const fields=document.querySelectorAll('[data-voice-en]');
+  const texts=[];
+  fields.forEach(f=>{const t=vLang==='hi'?(f.getAttribute('data-voice-hi')||f.getAttribute('data-voice-en')):f.getAttribute('data-voice-en');if(t)texts.push(t);});
+  speak(texts.join(' ... '));
+}
+document.addEventListener('focusin',function(e){
+  const el=e.target;
+  const msg=(vLang==='hi'?el.getAttribute('data-voice-hi'):null)||el.getAttribute('data-voice-en');
+  if(msg)speak(msg);
+});
+window.addEventListener('load',function(){
+  setTimeout(()=>speak(vLang==='hi'?'नमस्ते! आवाज़ सहायक चालू है। किसी भी खाने पर टच करें।':'Hello! Voice Assistant is ready. Touch any field and I will tell you what to fill.'),800);
+});
+function makeUploadWidget(containerId,hint,voiceEn){
+  const id=containerId.replace(/[^a-z0-9]/gi,'');
+  const c=document.getElementById(containerId);if(!c)return;
+  c.innerHTML=`<div class="uw">
+    <div class="uw-tabs">
+      <button type="button" class="on" onclick="uwTab('${id}','file',this);speak('Upload file tab. Choose a photo or PDF.')">📁 Upload File</button>
+      <button type="button" onclick="uwTab('${id}','cam',this);speak('Camera tab. Press the button to take a photo.')">📷 Take Photo</button>
+    </div>
+    <div class="uw-pane on" id="${id}-file">
+      <input type="file" accept=".pdf,.jpg,.jpeg,.png" onfocus="speak('${(voiceEn||hint).replace(/'/g,"\\'")}')">
+      <span class="sub-hint">${hint}</span>
+    </div>
+    <div class="uw-pane" id="${id}-cam">
+      <button type="button" class="cam-btn" onclick="uwCam('${id}')">📷 Click to Open Camera</button>
+      <div class="cam-prev" id="${id}-prev"><img id="${id}-img" src="" alt="Captured"><span>✅ Photo taken successfully</span></div>
+      <input type="file" accept="image/*" capture="environment" id="${id}-cam-input" style="opacity:0;position:absolute;width:1px;height:1px;" onchange="uwPreview('${id}',this)">
+    </div>
+  </div>`;
+}
+function uwTab(id,pane,btn){
+  document.getElementById(id+'-file').classList.toggle('on',pane==='file');
+  document.getElementById(id+'-cam').classList.toggle('on',pane==='cam');
+  btn.closest('.uw-tabs').querySelectorAll('button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function uwCam(id){document.getElementById(id+'-cam-input').click();}
+function uwPreview(id,input){
+  if(!input.files||!input.files[0])return;
+  const r=new FileReader();
+  r.onload=e=>{document.getElementById(id+'-img').src=e.target.result;document.getElementById(id+'-prev').style.display='block';speak(vLang==='hi'?'फ़ोटो सफलतापूर्वक ली गई।':'Photo captured successfully!');};
+  r.readAsDataURL(input.files[0]);
+}
+makeUploadWidget('uw-rat-1','PDF/JPG. Max 200KB.','Address Proof. Upload your electricity bill, rent agreement, or bank passbook as address proof.');
+makeUploadWidget('uw-rat-2','JPG/PNG. Max 300KB.','Family Photo. Upload a photo of all family members together.');
+makeUploadWidget('uw-rat-3','PDF/JPG. Max 200KB.','Income Certificate. Upload the income certificate issued by your Tahsildar or Block office.');
+makeUploadWidget('uw-rat-4','JPG/PNG. Max 100KB.','Head of Family Photo. Upload a passport size photo of the head of family.');
+const caps=['A2B7K','G7K2P','K4M9T','R3N8X','J5T1W','P9Q3M'];
+function rc(id){document.getElementById(id).textContent=caps[Math.floor(Math.random()*caps.length)];}
+function doSubmit(e){
+  e.preventDefault();
+  const r='RAT-2024-'+Math.floor(1000+Math.random()*9000);
+  document.getElementById('reference').textContent='Reference: '+r;
+  document.getElementById('modal').classList.add('show');
+  speak(vLang==='hi'?`आवेदन जमा हो गया। संदर्भ नंबर है ${r}`:`Application submitted. Reference number ${r}`);
+}
+document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+let mc=1;
+function addMember(){
+  mc++;
+  const d=document.createElement('div');d.className='member-box';
+  d.innerHTML=`<div class="member-title">Member ${mc}</div>
+    <div class="row c3">
+      <div class="fg"><label>Name</label><input type="text" placeholder="Full name"></div>
+      <div class="fg"><label>Relation</label><select><option>Select</option><option>Spouse</option><option>Son</option><option>Daughter</option><option>Father</option><option>Mother</option><option>Other</option></select></div>
+      <div class="fg"><label>Age</label><input type="number" min="0" max="120" placeholder="Age"></div>
+    </div>
+    <div class="row c2">
+      <div class="fg"><label>Gender</label><select><option>Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+      <div class="fg"><label>Date of Birth</label><input type="date"></div>
+    </div>`;
+  document.getElementById('members').appendChild(d);
+}
+</script>
+</body>
+</html>

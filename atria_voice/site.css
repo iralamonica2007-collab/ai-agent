@@ -1,0 +1,46 @@
+/* FILE: atria_voice/site.css  (Raju). The calm, light look shared by the sign-in and profile pages. */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Hind:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;600;700&display=swap');
+:root{
+  --ink:#14102e; --muted:#6a6684; --line:#e5e1f0; --bg:#fbfaff; --white:#fff;
+  --violet:#5b3fd9; --violet-soft:#efebff; --gold:#ffb020; --seal:#d92d4a; --ok:#18794e;
+  --ui:'Hind','Noto Sans Kannada','Segoe UI',system-ui,sans-serif;
+  --brand:'Baloo 2','Noto Sans Kannada','Hind',system-ui,sans-serif;
+  --ease:cubic-bezier(.2,.7,.2,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid rgba(91,63,217,.55);outline-offset:2px}
+a{color:inherit}
+[hidden],.hide{display:none!important}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:52px;padding:0 24px;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;font:600 1rem var(--ui);cursor:pointer;text-decoration:none;transition:background .2s,transform .2s var(--ease),border-color .2s}
+.btn:hover{background:#2a2250}
+.btn:active{transform:scale(.985)}
+.btn.line{background:var(--white);color:var(--ink);border-color:var(--line)}
+.btn.line:hover{border-color:var(--ink);background:var(--white)}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn svg{width:20px;height:20px;flex:none}
+
+.fl{position:relative;margin-bottom:14px}
+.fl input,.fl select{width:100%;height:58px;padding:24px 16px 8px;border:1.5px solid var(--line);border-radius:12px;background:var(--white);font-size:1rem;transition:border-color .15s}
+.fl select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 22px) 26px,calc(100% - 16px) 26px;background-size:6px 6px;background-repeat:no-repeat}
+.fl label{position:absolute;left:17px;top:18px;color:var(--muted);pointer-events:none;transition:all .16s var(--ease);transform-origin:left top}
+.fl input:focus,.fl select:focus{outline:2px solid var(--violet);outline-offset:-1.5px;border-color:var(--violet)}
+.fl input:focus+label,.fl input:not(:placeholder-shown)+label,.fl select+label{top:9px;font-size:.74rem;color:var(--violet);font-weight:600}
+.fl input:disabled{background:#f4f2fa;color:var(--muted)}
+.fl.bad input{border-color:var(--seal);animation:nudge .35s}
+@keyframes nudge{25%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
+.msg{min-height:22px;margin:2px 0 12px;font-size:.93rem;color:var(--seal)}
+.msg.good{color:var(--ok)}
+
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;color:inherit}
+.logo svg{width:36px;height:36px;transform:rotate(-8deg)}
+.logo circle{fill:none;stroke:currentColor;stroke-width:3.4}.logo rect{fill:var(--gold);transform-box:fill-box;transform-origin:center}
+.logo b{display:block;font:800 21px/1 var(--brand)}
+.logo small{display:block;font:500 11.5px var(--ui);opacity:.7;margin-top:2px}
+.logo.live rect{animation:eq .6s ease-in-out infinite alternate}
+.logo.live rect:nth-child(3){animation-delay:.1s}.logo.live rect:nth-child(4){animation-delay:.2s}.logo.live rect:nth-child(5){animation-delay:.3s}
+@keyframes eq{from{transform:scaleY(.4)}to{transform:scaleY(1.2)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

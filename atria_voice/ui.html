@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FormMitra: fill any form by voice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Hind:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#0d0922; --night2:#1b1245; --violet:#6c47ee; --violet-d:#4b2e9b; --gold:#ffb020; --gold-soft:#ffd27a;
+  --paper:#f5f2fa; --ink:#1a1633; --mute:#5f5a78; --line:#d7d0ec; --seal:#e5384f; --ok:#1c6b3f;
+  --display:'Baloo 2','Noto Sans Kannada','Hind',system-ui,sans-serif;
+  --body:'Hind','Noto Sans Kannada','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--body);background:var(--night);color:var(--ink);font-size:18px;line-height:1.55;overflow-x:hidden}
+button{font-family:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+a{color:inherit}
+
+/* ---------- top bar ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;align-items:center;gap:16px;padding:16px 40px;transition:background .3s,backdrop-filter .3s}
+.nav.solid{background:rgba(13,9,34,.72);backdrop-filter:blur(14px)}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.seal{width:44px;height:44px;transform:rotate(-8deg)}
+.seal circle{fill:none;stroke:var(--gold);stroke-width:3.5}.seal rect{fill:var(--gold);transform-box:fill-box;transform-origin:center}
+.brand{font-family:var(--display);font-weight:800;font-size:25px;line-height:1}
+.brand small{display:block;font-weight:600;font-size:13px;color:var(--gold-soft);margin-top:2px}
+.nav ul{display:flex;gap:30px;list-style:none;margin-left:auto}
+.nav .pill{padding:11px 20px}
+.me{position:relative}.me[hidden]{display:none}
+.me-btn{width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:var(--gold);color:#1a1200;font:800 1.3rem var(--display);cursor:pointer}
+.menu{position:absolute;right:0;top:56px;min-width:210px;padding:12px;border-radius:16px;background:#1b1245;border:1.5px solid rgba(255,255,255,.2);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+.menu[hidden]{display:none}.menu p{padding:6px 10px 10px;color:#cfc8ef;font-size:.92rem;overflow-wrap:anywhere;border-bottom:1px solid rgba(255,255,255,.15);margin-bottom:6px}
+.menu a,.menu button{display:block;width:100%;text-align:left;padding:10px;border:0;background:none;color:#fff;font:600 1rem var(--body);text-decoration:none;border-radius:10px;cursor:pointer}
+.menu a:hover,.menu button:hover{background:rgba(255,255,255,.1)}
+.nav ul a{color:#e9e5ff;text-decoration:none;font-weight:500;font-size:1rem;padding:6px 0;border-bottom:2px solid transparent}
+.nav ul a:hover{border-color:var(--gold)}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:12px 24px;border-radius:14px;font:800 1.05rem var(--display);text-decoration:none;border:2px solid transparent;cursor:pointer}
+.pill.gold{background:var(--gold);color:#1a1200;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.pill.gold:hover{background:#ffc04d}
+.pill.glass{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(8px)}
+.pill.glass:hover{background:rgba(255,255,255,.16)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;text-align:center;padding:130px 24px 90px;overflow:hidden;
+  background:linear-gradient(165deg,#1d1257 0%,#120a33 52%,#26125e 100%)}
+.bgs{position:absolute;inset:0;background:#120a33}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.1s}
+.bg.on{opacity:1;animation:kb 18s ease-out forwards}
+@keyframes kb{from{transform:scale(1.02)}to{transform:scale(1.13)}}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,5,24,.7) 0%,rgba(8,5,24,.28) 38%,rgba(8,5,24,.72) 100%)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 35%,rgba(8,5,24,.7) 100%);pointer-events:none}
+.slides{position:relative;z-index:2;max-width:1100px;width:100%;min-height:520px;display:grid}
+.slide{grid-area:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.slide.on{opacity:1;visibility:visible}
+.badge{display:inline-block;padding:9px 22px;border:1.5px solid rgba(255,176,32,.7);border-radius:99px;background:rgba(0,0,0,.28);backdrop-filter:blur(6px);color:var(--gold-soft);font:600 .95rem var(--body);letter-spacing:.04em}
+.slide h1{font-family:var(--display);font-weight:800;font-size:clamp(2.9rem,7.4vw,6rem);line-height:1.04;letter-spacing:-.02em;color:#fff;margin-top:26px;text-shadow:0 2px 24px rgba(8,5,24,.6)}
+.slide h1 em{font-style:normal;color:var(--gold)}
+.slide p{margin-top:24px;font-size:clamp(1.05rem,1.8vw,1.35rem);color:#f0edff;max-width:40em;text-shadow:0 1px 14px rgba(8,5,24,.95),0 0 3px rgba(8,5,24,.9)}
+.cta{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:38px}
+.slide.on .badge,.slide.on h1 span,.slide.on p,.slide.on .cta{animation:rise .8s both}
+.slide.on h1 span:nth-child(1){animation-delay:.1s}.slide.on h1 span:nth-child(2){animation-delay:.28s}
+.slide.on p{animation-delay:.45s}.slide.on .cta{animation-delay:.6s}
+.slide h1 span{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+.arrow{position:absolute;top:50%;z-index:3;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.07);backdrop-filter:blur(6px);color:#fff;font-size:1.4rem;cursor:pointer;display:grid;place-items:center}
+.arrow:hover{background:rgba(255,255,255,.18)}.arrow.l{left:36px}.arrow.r{right:36px}
+.dots{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:3;display:flex;gap:12px}
+.dots button{width:34px;height:6px;border-radius:99px;border:0;background:rgba(255,255,255,.3);cursor:pointer;position:relative;overflow:hidden}
+.dots button.on{background:rgba(255,255,255,.3)}
+.dots button.on::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:fill 6.5s linear}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tab{position:fixed;right:0;top:46%;z-index:40;writing-mode:vertical-rl;background:var(--gold);color:#1a1200;font:800 1rem var(--display);letter-spacing:.16em;padding:22px 12px;border-radius:12px 0 0 12px;text-decoration:none;box-shadow:-4px 6px 16px rgba(0,0,0,.35)}
+.tab:hover{padding-right:20px}
+
+/* ---------- opener ---------- */
+section{position:relative}
+.band{padding:110px 24px}
+.wrap{max-width:1120px;margin:0 auto}
+h2.big{font-family:var(--display);font-weight:800;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.08;letter-spacing:-.015em}
+.opener{background:linear-gradient(180deg,#0d0922 0%,#1b1245 100%);color:#fff;overflow:hidden}
+.open-grid{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
+.open-grid p.lede{margin-top:18px;color:#cfc8ef;font-size:1.15rem;max-width:30em}
+.glass{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.22);border-radius:24px;padding:32px;backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.4)}
+.glass label.t,.glass .lab{display:block;font-weight:600;margin-bottom:8px;color:#fff}
+.url{width:100%;padding:18px;font:500 1.2rem var(--body);color:#fff;background:rgba(5,3,20,.55);border:2px solid rgba(255,255,255,.3);border-radius:14px;transition:border-color .15s,box-shadow .15s}
+.url::placeholder{color:#a9a1d1}
+.url:focus{outline:none;border-color:var(--gold);background:rgba(5,3,20,.8)}
+.tick-row{display:flex;gap:12px;flex-wrap:wrap}
+.tick{flex:1;min-width:120px;display:flex;align-items:center;gap:12px;padding:12px 16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.3);border-radius:14px;cursor:pointer;font:700 1.1rem var(--display);color:#fff;text-align:left}
+.tick i{width:24px;height:24px;flex:none;border:2.5px solid rgba(255,255,255,.7);border-radius:6px;display:grid;place-items:center}
+.tick[aria-pressed=true]{background:rgba(255,176,32,.16);border-color:var(--gold)}
+.tick[aria-pressed=true] i{background:var(--gold);border-color:var(--gold)}
+.tick[aria-pressed=true] i::after{content:"";width:6px;height:12px;border:solid #1a1200;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.gov{display:flex;gap:12px;align-items:center;cursor:pointer;font-size:1rem;color:#e9e5ff}
+.gov input{width:22px;height:22px;accent-color:var(--gold);flex:none}
+.stack>*+*{margin-top:22px}
+.go{width:100%;padding:19px;border:0;border-radius:16px;background:var(--gold);color:#1a1200;font:800 1.45rem var(--display);cursor:pointer;box-shadow:0 8px 22px rgba(0,0,0,.4);transition:transform .15s,box-shadow .15s}
+.go:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.go:disabled{cursor:progress;opacity:.7;transform:none}
+.status{display:none;gap:14px;align-items:flex-start;padding:15px 18px;border-radius:14px;font-size:1.05rem;border:1.5px solid}
+.status.show{display:flex}
+.status b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 .95rem var(--display)}
+.status.ok{border-color:#4ade80;background:rgba(74,222,128,.12);color:#d6ffe4}.status.ok b{background:#22a05a}
+.status.bad{border-color:#ff7c8d;background:rgba(255,100,120,.13);color:#ffe0e4}.status.bad b{background:var(--seal)}
+.status.wait{border-color:var(--gold);background:rgba(255,176,32,.12);color:#fff1d2}.status.wait b{background:#8a5a00}
+.recent{font-size:.95rem;color:#b9b1de}
+.recent button{border:0;background:none;color:var(--gold-soft);font:600 .95rem var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-right:14px}
+
+/* ---------- how it works ---------- */
+.how{background:var(--paper)}
+.how h2{max-width:14ch}
+.how-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center;margin-top:44px}
+.steps{list-style:none}
+.steps li{display:grid;grid-template-columns:60px 1fr;gap:18px;padding:22px 0;border-top:2px dashed var(--line);font-size:1.12rem}
+.steps li:first-child{border-top:0;padding-top:0}
+.steps span{width:60px;height:60px;border-radius:50%;background:var(--gold);border:3px solid var(--ink);display:grid;place-items:center;font:800 1.6rem var(--display)}
+.demo{background:var(--night);border-radius:26px;padding:26px;color:#fff;box-shadow:0 30px 70px rgba(27,18,69,.4);transform-style:preserve-3d;transition:transform .2s}
+.demo .bar{display:flex;gap:8px;margin-bottom:18px}.demo .bar i{width:12px;height:12px;border-radius:50%;background:#43397a}
+.demo .cap{font-size:.9rem;color:#b9b1de;margin-bottom:16px}
+.fld{margin-bottom:16px}.fld small{display:block;color:#b9b1de;font-size:.9rem;margin-bottom:5px}
+.fld div{height:50px;border-radius:12px;background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);padding:0 16px;display:flex;align-items:center;justify-content:space-between;font:600 1.15rem var(--body)}
+.fld.act div{border-color:var(--gold);background:rgba(255,176,32,.1)}
+.fld em{font-style:normal;color:#4ade80;opacity:0;transition:opacity .3s}.fld.done em{opacity:1}
+.mic{display:flex;align-items:center;gap:14px;margin-top:20px;padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06)}
+.mic .wv{display:flex;align-items:center;gap:4px;height:34px;flex:1}
+.mic .wv i{width:5px;border-radius:3px;background:var(--gold);height:6px;transition:height .12s}
+.mic span{font-size:.95rem;color:#d9d4f4;min-width:7.5em;text-align:right}
+
+/* ---------- languages ---------- */
+.langs{background:linear-gradient(180deg,#1b1245,#0d0922);color:#fff}
+.lang-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:44px}
+.lc{padding:34px 28px 30px;border-radius:24px;border:1.5px solid rgba(255,255,255,.2);background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));transition:transform .25s,border-color .25s,box-shadow .25s}
+.lc:hover{transform:translateY(-8px);border-color:var(--gold);box-shadow:0 20px 40px rgba(0,0,0,.45)}
+.lc b{display:block;font:800 clamp(2.4rem,5vw,3.6rem)/1.1 var(--display);color:var(--gold)}
+.lc span{display:block;margin-top:10px;color:#d9d4f4;font-size:1.05rem}
+.langs p.lede{margin-top:16px;color:#cfc8ef;max-width:40em;font-size:1.1rem}
+
+/* ---------- safety ---------- */
+.safe{background:var(--paper)}
+.safe ul{list-style:none;margin-top:30px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.safe li{display:flex;gap:16px;align-items:center;padding:22px;background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:6px 6px 0 var(--violet-d);font-size:1.1rem;font-weight:500}
+.safe li b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--seal);color:#fff;display:grid;place-items:center;font:800 1.05rem var(--display)}
+footer{background:var(--night);color:#a9a1d1;text-align:center;padding:36px 24px;font-size:.95rem}
+footer a{color:var(--gold-soft)}
+.about{background:linear-gradient(180deg,#1b1245,#0d0922);color:#fff}
+.about-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:56px;align-items:start}
+.about p{margin-top:20px;font-size:1.15rem;color:#d9d4f4;max-width:36em}
+.team{background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.2);border-radius:24px;padding:28px}
+.team h3{font:800 1.5rem var(--display);margin-bottom:12px}.team ul{list-style:none}
+.team li{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}.team li:first-child{border-top:0}
+.team li b{flex:none;width:48px;height:48px;border-radius:50%;background:var(--gold);color:#1a1200;display:grid;place-items:center;font:800 1.3rem var(--display)}
+.team li span{font-weight:600;font-size:1.1rem}.team small{display:block;font-weight:400;color:#cfc8ef;font-size:.95rem}
+
+/* ---------- motion ---------- */
+.rv{opacity:0;transform:translateY(34px);transition:opacity .7s,transform .7s}.rv.in{opacity:1;transform:none}
+.working .seal rect{animation:bar .7s ease-in-out infinite alternate}
+.working .seal rect:nth-child(2){animation-delay:.1s}.working .seal rect:nth-child(3){animation-delay:.2s}.working .seal rect:nth-child(4){animation-delay:.3s}
+@keyframes bar{from{transform:scaleY(.35)}to{transform:scaleY(1.15)}}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}.slide.on *,.slide.on{animation:none!important}.dots button.on::after{animation:none;transform:none}
+  .rv{opacity:1;transform:none;transition:none}.working .seal rect{animation:none}.lc,.go,.demo{transition:none}
+}
+@media (max-width:960px){
+  .nav{padding:12px 16px}.nav ul{display:none}.nav .logo{margin-right:auto}.nav #signin{padding:10px 14px}.nav .pill.gold{display:none}
+  .open-grid,.how-grid{grid-template-columns:1fr;gap:40px}
+  .lang-cards,.safe ul,.about-grid{grid-template-columns:1fr}.arrow{display:none}.band{padding:80px 20px}
+  .tab{top:auto;bottom:90px}
+}
+@media (max-width:520px){body{font-size:17px}.glass{padding:22px}.slides{min-height:560px}}
+</style>
+</head>
+<body>
+<script>if(!/^https?:$/.test(location.protocol)){document.documentElement.innerHTML='<body style="font:18px Segoe UI,Arial;padding:48px;max-width:640px;margin:auto;color:#14102e"><h1 style="font-size:28px;margin-bottom:12px">Open FormMitra at its own address</h1><p>This page was opened outside the program, so it cannot reach it. Double-click <b>start_voice_assistant.bat</b>, then open <a href="http://localhost:8765">http://localhost:8765</a> in your browser.</p></body>'}</script>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#top" aria-label="FormMitra home">
+    <svg class="seal" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><rect x="12" y="20" width="4.5" height="12" rx="2.2"/><rect x="19.5" y="13" width="4.5" height="26" rx="2.2"/><rect x="27" y="17" width="4.5" height="18" rx="2.2"/><rect x="34.5" y="22" width="4.5" height="8" rx="2.2"/></svg>
+    <span class="brand">FormMitra<small>ಮಿತ್ರ &nbsp;मित्र</small></span>
+  </a>
+  <ul>
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#languages">Languages</a></li>
+    <li><a href="#safety">Safety</a></li>
+    <li><a href="#about">About us</a></li>
+  </ul>
+  <a class="pill glass" id="signin" href="/login">Sign in</a>
+  <div class="me" id="me" hidden>
+    <button class="me-btn" id="meBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-label="Your account"></button>
+    <div class="menu" id="menu" role="menu" hidden><p id="meName"></p><a href="/profile" role="menuitem">Your profile</a><button type="button" id="meOut" role="menuitem">Sign out</button></div>
+  </div>
+  <a class="pill gold" href="#open">Open a website</a>
+</header>
+<a class="tab" href="#open">TRY IT NOW</a>
+
+<section class="hero" id="top" aria-roledescription="carousel" aria-label="FormMitra in three languages">
+  <div class="bgs" id="bgs" aria-hidden="true"></div>
+  <button class="arrow l" id="prev" aria-label="Previous language">‹</button>
+  <button class="arrow r" id="next" aria-label="Next language">›</button>
+  <div class="slides" id="slides"></div>
+  <div class="dots" id="dots"></div>
+</section>
+
+<section class="band opener" id="open">
+  <div class="wrap open-grid">
+    <div>
+      <h2 class="big" id="openH"></h2>
+      <p class="lede" id="lede"></p>
+    </div>
+    <form class="glass stack" id="form" autocomplete="off">
+      <div><label class="t" for="url" id="lUrl"></label><input class="url" id="url" type="text" inputmode="url" placeholder="https://example.gov.in/apply"></div>
+      <div><span class="lab" id="lLang"></span>
+        <div class="tick-row" role="group" aria-labelledby="lLang">
+          <button type="button" class="tick" data-l="en" aria-pressed="true"><i></i>English</button>
+          <button type="button" class="tick" data-l="hi" aria-pressed="false"><i></i>हिन्दी</button>
+          <button type="button" class="tick" data-l="kn" aria-pressed="false"><i></i>ಕನ್ನಡ</button>
+        </div></div>
+      <label class="gov"><input id="gov" type="checkbox" autocomplete="off"><span id="lGov"></span></label>
+      <button class="go" id="go" type="submit"></button>
+      <div class="status" id="status" role="status" aria-live="polite"><b id="mark"></b><span id="smsg"></span></div>
+      <div class="recent" id="recent"></div>
+    </form>
+  </div>
+</section>
+
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2 class="big rv" id="howH"></h2>
+    <div class="how-grid">
+      <ol class="steps rv">
+        <li><span>1</span><p id="s1"></p></li>
+        <li><span>2</span><p id="s2"></p></li>
+        <li><span>3</span><p id="s3"></p></li>
+      </ol>
+      <div class="demo rv" id="demo" aria-label="Example of a form being filled by voice">
+        <div class="bar"><i></i><i></i><i></i></div>
+        <p class="cap" id="demoCap"></p>
+        <div class="fld" data-k="0"><small>Name</small><div><span class="v"></span><em>✓</em></div></div>
+        <div class="fld" data-k="1"><small>Mobile</small><div><span class="v"></span><em>✓</em></div></div>
+        <div class="fld" data-k="2"><small>State</small><div><span class="v"></span><em>✓</em></div></div>
+        <div class="mic"><div class="wv" id="wv"></div><span id="say">Listening</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band langs" id="languages">
+  <div class="wrap">
+    <h2 class="big rv" id="langH"></h2>
+    <p class="lede rv" id="langP"></p>
+    <div class="lang-cards">
+      <div class="lc rv"><b>English</b><span>Questions spoken aloud</span></div>
+      <div class="lc rv"><b>हिन्दी</b><span>सवाल बोलकर पूछे जाते हैं</span></div>
+      <div class="lc rv"><b>ಕನ್ನಡ</b><span>ಪ್ರಶ್ನೆಗಳನ್ನು ಹೇಳಿ ಕೇಳಲಾಗುತ್ತದೆ</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band safe" id="safety">
+  <div class="wrap">
+    <h2 class="big rv" id="hLeft"></h2>
+    <ul>
+      <li class="rv"><b>✕</b><span id="n1"></span></li>
+      <li class="rv"><b>✕</b><span id="n2"></span></li>
+      <li class="rv"><b>✕</b><span id="n3"></span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="band about" id="about">
+  <div class="wrap about-grid">
+    <div>
+      <h2 class="big rv">Built so nobody is left out of a form.</h2>
+      <p class="rv">Government and college forms are written in English, ask for exact details, and time out. For a farmer, a grandmother or anyone new to typing, that is a wall.</p>
+      <p class="rv">FormMitra is a friend that sits beside you. It reads each question aloud in English, Hindi or Kannada, listens to your answer, and types it in. You stay in charge: it never presses submit, never ticks a box, and never touches your passwords or Aadhaar.</p>
+    </div>
+    <div class="team rv" aria-label="The team">
+      <h3>Team 4</h3>
+      <ul>
+        <li><b>R</b><span>Raju<small>Voice assistant, form filler and this website</small></span></li>
+        <li><b>M</b><span>Monica<small>AI and voice: Aadhaar photo reader, speech</small></span></li>
+        <li><b>J</b><span>Jyoshna<small>Backend and database</small></span></li>
+        <li><b>T</b><span>Thammiksha<small>Website screens and languages</small></span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer>FormMitra, a Team 4 project. Check every answer before you submit. &nbsp;<a href="#about">About us</a> &nbsp;<a href="/login">Sign in</a></footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- words ---------- */
+const SLIDES = {
+ en:{badge:'Voice assistant for online forms', a:'Say it once.', b:'We fill the form.', p:'Any website, any form. Speak in English, Hindi or Kannada and FormMitra types your answers in.', c1:'Open a website', c2:'See how it works'},
+ hi:{badge:'ऑनलाइन फॉर्म के लिए आवाज़ सहायक', a:'एक बार बोलिए।', b:'फॉर्म हम भरेंगे।', p:'कोई भी वेबसाइट, कोई भी फॉर्म। हिंदी, अंग्रेज़ी या कन्नड़ में बोलिए, FormMitra आपके जवाब भर देगा।', c1:'वेबसाइट खोलें', c2:'यह कैसे काम करता है'},
+ kn:{badge:'ಆನ್‌ಲೈನ್ ಫಾರ್ಮ್‌ಗಳಿಗೆ ಧ್ವನಿ ಸಹಾಯಕ', a:'ಒಮ್ಮೆ ಹೇಳಿ.', b:'ಫಾರ್ಮ್ ನಾವು ತುಂಬುತ್ತೇವೆ.', p:'ಯಾವುದೇ ವೆಬ್‌ಸೈಟ್, ಯಾವುದೇ ಫಾರ್ಮ್. ಕನ್ನಡ, ಹಿಂದಿ ಅಥವಾ ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ, FormMitra ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ತುಂಬುತ್ತದೆ.', c1:'ವೆಬ್‌ಸೈಟ್ ತೆರೆಯಿರಿ', c2:'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ'}
+};
+const T = {
+ en:{openH:'Paste a link. We open it and start.', lede:'FormMitra opens the website in Chrome, asks each question aloud and types your answers in.', url:'Website link', lang:'Assistant language', gov:'Government websites only (.gov.in, .nic.in)', go:'Open and start',
+  howH:'How it works', s1:'Paste a link and press Open.', s2:'Allow the microphone and keep the small Microphone window open.', s3:'Press Start in the panel on the website, then answer by speaking.', demo:'Example: a form being filled by voice',
+  langH:'Speaks your language', langP:'Questions are spoken in English, Hindi or Kannada. Say names, emails and places in English, and say yes or no in your own language.',
+  left:'What FormMitra leaves to you', n1:'Pressing submit', n2:'Ticking any box', n3:'Passwords, card numbers, OTPs and Aadhaar',
+  wait:'Opening. The first time takes about 10 seconds.', ok:'Opened. Press Start in the panel on the website.', empty:'Paste a website link first.', off:'FormMitra is not running. Start it again, then reload this page.', recent:'Recent'},
+ hi:{openH:'लिंक डालिए। हम खोलकर शुरू करेंगे।', lede:'FormMitra वेबसाइट को Chrome में खोलता है, हर सवाल बोलकर पूछता है और आपके जवाब भर देता है।', url:'वेबसाइट का लिंक', lang:'सहायक की भाषा', gov:'सिर्फ़ सरकारी वेबसाइट (.gov.in, .nic.in)', go:'खोलें और शुरू करें',
+  howH:'यह कैसे काम करता है', s1:'लिंक डालें और खोलें दबाएं।', s2:'माइक्रोफ़ोन की अनुमति दें और छोटी Microphone विंडो खुली रखें।', s3:'वेबसाइट के पैनल में शुरू दबाएं, फिर बोलकर जवाब दें।', demo:'उदाहरण: आवाज़ से फॉर्म भरना',
+  langH:'आपकी भाषा में बोलता है', langP:'सवाल अंग्रेज़ी, हिंदी या कन्नड़ में बोले जाते हैं। नाम, ईमेल और जगहें अंग्रेज़ी में बोलें, और हाँ या नहीं अपनी भाषा में।',
+  left:'FormMitra आप पर छोड़ता है', n1:'सबमिट दबाना', n2:'कोई भी बॉक्स चुनना', n3:'पासवर्ड, कार्ड नंबर, OTP और आधार',
+  wait:'खुल रहा है। पहली बार करीब 10 सेकंड लगते हैं।', ok:'खुल गया। वेबसाइट के पैनल में शुरू दबाएं।', empty:'पहले वेबसाइट का लिंक डालें।', off:'FormMitra चालू नहीं है। इसे फिर शुरू करके यह पेज रीलोड करें।', recent:'हाल के'},
+ kn:{openH:'ಲಿಂಕ್ ಹಾಕಿ. ನಾವು ತೆರೆದು ಆರಂಭಿಸುತ್ತೇವೆ.', lede:'FormMitra ವೆಬ್‌ಸೈಟ್ ಅನ್ನು Chrome ನಲ್ಲಿ ತೆರೆದು, ಪ್ರತಿ ಪ್ರಶ್ನೆಯನ್ನು ಹೇಳಿ ಕೇಳಿ, ನಿಮ್ಮ ಉತ್ತರಗಳನ್ನು ತುಂಬುತ್ತದೆ.', url:'ವೆಬ್‌ಸೈಟ್ ಲಿಂಕ್', lang:'ಸಹಾಯಕನ ಭಾಷೆ', gov:'ಸರ್ಕಾರಿ ವೆಬ್‌ಸೈಟ್‌ಗಳು ಮಾತ್ರ (.gov.in, .nic.in)', go:'ತೆರೆದು ಆರಂಭಿಸಿ',
+  howH:'ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ', s1:'ಲಿಂಕ್ ಹಾಕಿ, ತೆರೆಯಿರಿ ಒತ್ತಿ.', s2:'ಮೈಕ್ರೊಫೋನ್‌ಗೆ ಅನುಮತಿ ನೀಡಿ, ಸಣ್ಣ Microphone ವಿಂಡೋ ತೆರೆದಿಡಿ.', s3:'ವೆಬ್‌ಸೈಟ್‌ನ ಪ್ಯಾನೆಲ್‌ನಲ್ಲಿ ಆರಂಭಿಸಿ ಒತ್ತಿ, ನಂತರ ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ.', demo:'ಉದಾಹರಣೆ: ಧ್ವನಿಯಿಂದ ಫಾರ್ಮ್ ತುಂಬುವುದು',
+  langH:'ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಮಾತನಾಡುತ್ತದೆ', langP:'ಪ್ರಶ್ನೆಗಳನ್ನು ಇಂಗ್ಲಿಷ್, ಹಿಂದಿ ಅಥವಾ ಕನ್ನಡದಲ್ಲಿ ಹೇಳಲಾಗುತ್ತದೆ. ಹೆಸರು, ಇಮೇಲ್, ಸ್ಥಳಗಳನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಹೇಳಿ; ಹೌದು ಅಥವಾ ಇಲ್ಲ ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ.',
+  left:'FormMitra ನಿಮಗೆ ಬಿಡುವುದು', n1:'ಸಬ್ಮಿಟ್ ಒತ್ತುವುದು', n2:'ಯಾವುದೇ ಪೆಟ್ಟಿಗೆ ಆರಿಸುವುದು', n3:'ಪಾಸ್‌ವರ್ಡ್, ಕಾರ್ಡ್ ಸಂಖ್ಯೆ, OTP ಮತ್ತು ಆಧಾರ್',
+  wait:'ತೆರೆಯುತ್ತಿದೆ. ಮೊದಲ ಬಾರಿ ಸುಮಾರು 10 ಸೆಕೆಂಡ್ ಬೇಕು.', ok:'ತೆರೆಯಿತು. ವೆಬ್‌ಸೈಟ್‌ನ ಪ್ಯಾನೆಲ್‌ನಲ್ಲಿ ಆರಂಭಿಸಿ ಒತ್ತಿ.', empty:'ಮೊದಲು ವೆಬ್‌ಸೈಟ್ ಲಿಂಕ್ ಹಾಕಿ.', off:'FormMitra ಚಾಲನೆಯಲ್ಲಿಲ್ಲ. ಮತ್ತೆ ಆರಂಭಿಸಿ, ಈ ಪುಟವನ್ನು ರೀಲೋಡ್ ಮಾಡಿ.', recent:'ಇತ್ತೀಚಿನ'}
+};
+const ORDER = ['en', 'hi', 'kn'];
+let lang = 'en', recent = [], ME = null;
+try { recent = JSON.parse(localStorage.getItem('recentLinks') || '[]'); } catch (e) {}
+
+/* ---------- hero slides ---------- */
+const slidesEl = $('slides'), dotsEl = $('dots');
+ORDER.forEach((l, i) => {
+  const s = SLIDES[l], el = document.createElement('div'); el.className = 'slide'; el.lang = l;
+  el.innerHTML = '<span class="badge"></span><h1><span></span><span><em></em></span></h1><p></p><div class="cta"><a class="pill gold" href="#open"></a><a class="pill glass" href="#how"></a></div>';
+  el.querySelector('.badge').textContent = s.badge; el.querySelector('h1 span').textContent = s.a; el.querySelector('em').textContent = s.b; el.querySelector('p').textContent = s.p;
+  const [c1, c2] = el.querySelectorAll('.cta a'); c1.textContent = s.c1; c2.textContent = s.c2;
+  slidesEl.appendChild(el);
+  const d = document.createElement('button'); d.setAttribute('aria-label', 'Show ' + l); d.onclick = () => show(i, true); dotsEl.appendChild(d);
+});
+// Photo slides: put hero-1.jpg, hero-2.jpg, hero-3.jpg in the img folder. Until then each slide shows its own dark colour.
+const FALLBACK = ['#1d1257,#0d0922', '#3a1450,#150a2b', '#0f2a4a,#0a1226'], bgsEl = $('bgs');
+ORDER.forEach((l, i) => { const b = document.createElement('div'); b.className = 'bg'; b.style.backgroundImage = 'url(/img/hero-' + (i + 1) + '.jpg),linear-gradient(150deg,' + FALLBACK[i] + ')'; bgsEl.appendChild(b); });
+let cur = 0, timer;
+function show(i, user) {
+  cur = (i + ORDER.length) % ORDER.length;
+  [...slidesEl.children].forEach((s, k) => s.classList.toggle('on', k === cur));
+  [...bgsEl.children].forEach((b, k) => { b.classList.remove('on'); if (k === cur) { void b.offsetWidth; b.classList.add('on'); } });
+  [...dotsEl.children].forEach((d, k) => { d.classList.remove('on'); void d.offsetWidth; d.classList.toggle('on', k === cur); });
+  clearTimeout(timer); if (!reduce) timer = setTimeout(() => show(cur + 1), 6500);
+}
+$('prev').onclick = () => show(cur - 1, true); $('next').onclick = () => show(cur + 1, true);
+$('top').addEventListener('mouseenter', () => clearTimeout(timer)); $('top').addEventListener('mouseleave', () => { if (!reduce) { clearTimeout(timer); timer = setTimeout(() => show(cur + 1), 3000); } });
+show(0);
+
+/* ---------- page behaviour ---------- */
+const nav = $('nav'); addEventListener('scroll', () => nav.classList.toggle('solid', scrollY > 60), {passive: true});
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .15});
+document.querySelectorAll('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 3) * 90 + 'ms'; io.observe(el); });
+const demo = $('demo'); demo.addEventListener('pointermove', e => { if (reduce) return; const b = demo.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5; demo.style.transform = 'perspective(900px) rotateY(' + x * 8 + 'deg) rotateX(' + -y * 8 + 'deg)'; });
+demo.addEventListener('pointerleave', () => demo.style.transform = '');
+
+/* ---------- the example form fills itself ---------- */
+const wv = $('wv'); for (let i = 0; i < 26; i++) wv.appendChild(document.createElement('i'));
+const DEMO = [['Asha Rao', 'Listening'], ['98765 43210', 'Listening'], ['Karnataka', 'Listening']];
+const flds = [...document.querySelectorAll('.fld')]; let talk = false;
+setInterval(() => wv.childNodes.forEach((b, i) => b.style.height = talk ? 6 + Math.abs(Math.sin(Date.now() / 140 + i * .7)) * 26 * Math.random() + 'px' : '6px'), 110);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function playDemo() {
+  if (reduce) { flds.forEach((f, i) => { f.querySelector('.v').textContent = DEMO[i][0]; f.classList.add('done'); }); $('say').textContent = 'Done'; return; }
+  for (;;) {
+    flds.forEach(f => { f.classList.remove('done', 'act'); f.querySelector('.v').textContent = ''; });
+    for (let i = 0; i < flds.length; i++) {
+      flds[i].classList.add('act'); $('say').textContent = 'Listening'; talk = true; await wait(1300); talk = false; $('say').textContent = 'Typing';
+      for (const ch of DEMO[i][0]) { flds[i].querySelector('.v').textContent += ch; await wait(70); }
+      flds[i].classList.remove('act'); flds[i].classList.add('done'); await wait(500);
+    }
+    $('say').textContent = 'You check and submit'; await wait(3000);
+  }
+}
+new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); playDemo(); } }, {threshold: .35}).observe(demo);
+
+/* ---------- the working part: open a website ---------- */
+function paint() {
+  const t = T[lang]; document.documentElement.lang = lang;
+  [['openH','openH'],['lede','lede'],['lUrl','url'],['lLang','lang'],['lGov','gov'],['go','go'],['howH','howH'],['s1','s1'],['s2','s2'],['s3','s3'],['demoCap','demo'],['langH','langH'],['langP','langP'],['hLeft','left'],['n1','n1'],['n2','n2'],['n3','n3']].forEach(([id, k]) => $(id).textContent = t[k]);
+  document.querySelectorAll('.tick').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+  drawRecent();
+}
+function say(kind, text) { $('status').className = 'status show ' + kind; $('mark').textContent = kind === 'ok' ? '✓' : kind === 'bad' ? '!' : '…'; $('smsg').textContent = text; }
+function drawRecent() {
+  const box = $('recent'); box.replaceChildren(); if (!recent.length) return;
+  box.append(T[lang].recent + ': ');
+  recent.forEach(u => { const b = document.createElement('button'); b.type = 'button'; b.textContent = u.replace(/^https?:\/\//, '').slice(0, 36); b.onclick = () => { $('url').value = u; $('url').focus(); }; box.appendChild(b); });
+}
+document.querySelectorAll('.tick').forEach(b => b.onclick = () => { lang = b.dataset.l; paint(); });
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!ME) { location.href = '/login?next=' + encodeURIComponent('/#open'); return; } // opening websites needs an account, or a guest visit
+  const t = T[lang], url = $('url').value.trim();
+  if (!url) { say('bad', t.empty); $('url').focus(); return; }
+  $('go').disabled = true; document.body.classList.add('working'); say('wait', t.wait);
+  try {
+    const r = await fetch('/api/open', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url, lang, govOnly: $('gov').checked})});
+    const d = await r.json();
+    if (d.ok) { say('ok', t.ok); recent = [d.url, ...recent.filter(x => x !== d.url)].slice(0, 4); try { localStorage.setItem('recentLinks', JSON.stringify(recent)); } catch (e2) {} drawRecent(); }
+    else say('bad', d.error || t.off);
+  } catch (e3) { say('bad', t.off); }
+  $('go').disabled = false; document.body.classList.remove('working');
+});
+$('gov').checked = false; // Edge and Chrome restore a ticked box after a reload; start unticked every time
+paint();
+
+/* ---------- who is signed in ---------- */
+function showMe() {
+  $('signin').hidden = !!ME; $('me').hidden = !ME;
+  if (ME) { $('meBtn').textContent = (ME.name || '?').trim()[0].toUpperCase(); $('meName').textContent = ME.name + (ME.isGuest ? ' (guest)' : ''); }
+}
+fetch('/api/me').then(r => r.json()).then(d => { ME = d.user; showMe(); if (ME) { lang = ME.lang; paint(); } }).catch(() => {});
+$('meBtn').onclick = () => { const o = $('menu').hidden; $('menu').hidden = !o; $('meBtn').setAttribute('aria-expanded', o); };
+document.addEventListener('click', e => { if (!e.target.closest('#me')) { $('menu').hidden = true; $('meBtn').setAttribute('aria-expanded', false); } });
+$('meOut').onclick = async () => { try { await fetch('/api/signout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}); } catch (e) {} ME = null; $('menu').hidden = true; showMe(); };
+</script>
+</body>
+</html>
