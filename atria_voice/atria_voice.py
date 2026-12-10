@@ -44,7 +44,7 @@ window.listenOnce = (code) => new Promise(res => {
   r.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(' '); last = Date.now(); s.textContent = '🎤 ' + heard; };
   r.onerror = e => { error = e.error; if (e.error === 'not-allowed' || e.error === 'audio-capture' || e.error === 'network') finish(); };
   r.onend = finish;
-  const timer = setInterval(() => { const now = Date.now(); if ((last && now - last > 1700) || now - started > 12000) finish(); }, 250); // 1.7 s of silence ends the answer
+  const timer = setInterval(() => { const now = Date.now(); if ((last && now - last > 1300) || now - started > 12000) finish(); }, 250); // 1.3 s of silence ends the answer
   s.textContent = '🎤 Listening... speak now';
   try { r.start(); } catch (e) { res({error: 'start-failed'}); }
 });
