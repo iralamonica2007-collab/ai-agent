@@ -213,7 +213,7 @@
     const choice = ['drop', 'nselect', 'radio'].includes(step.kind), options = optionsOf(step);
     try {
       const d = await Promise.race([window.__think({lang, site: location.hostname, said, field: {label: stepName(step), kind: choice ? 'choice' : step.kind, options: choice && options && options.length <= 12 ? options : undefined},
-        done: allSteps.filter(filled).map(stepName), left: allSteps.filter(s => s !== step && !filled(s)).map(stepName)}), sleep(9000).then(() => null)]); // never wait long for it
+        talk, done: allSteps.filter(filled).map(stepName), left: allSteps.filter(s => s !== step && !filled(s)).map(stepName)}), sleep(9000).then(() => null)]); // never wait long for it
       return d && typeof d === 'object' ? d : null;
     } catch (e) { return null; }
   }
@@ -233,7 +233,7 @@
   }
 
   // ---- speech ----
-  let lang = 'en', running = false, ctl = null, rec = null, allSteps = [];
+  let lang = 'en', running = false, ctl = null, rec = null, allSteps = [], talk = []; // talk = the last few things said to the brain and its replies, so it remembers the chat
   const T = () => TXT[lang];
   const hasVoice = () => lang === 'en' || !!window.__speak || speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith(lang));
   async function say(text) {
@@ -315,15 +315,15 @@
         const d = await think(step, said);
         if (d && d.intent === 'skip') { cap(said, T().skipped); return; }
         if (d && d.intent === 'home') { running = false; location.href = location.origin + '/'; return; }
-        if (d && d.intent === 'repeat') continue; // the question is asked again in full
-        if (d && (d.intent === 'help' || d.intent === 'chat')) { cap(said, d.say); await say(d.say); continue; } // answer them, then ask again
+        if (d && d.intent === 'repeat') { if (d.say && (/\?/.test(said) || /[^\u0000-\u024f\s]/.test(said))) { talk.push([said, d.say]); talk = talk.slice(-4); cap(said, d.say); await say(d.say); } continue; } // the question is asked again in full
+        if (d && (d.intent === 'help' || d.intent === 'chat')) { talk.push([said, d.say]); talk = talk.slice(-4); cap(said, d.say); await say(d.say); continue; } // answer them, then ask again
         // A plain text answer must really come from what was said ("my name is Asha" -> "Asha"). Email, phone and dates are rewritten, so those cannot be checked this way.
-        const asking = step.kind === 'text' && /^\s*(where|what|how|why|when|who|which|can|could|should|help|is|do|does|will)\b|\?/i.test(said); // a question is never a name
+        const asking = step.kind === 'text' && (/^\s*(where|what|how|why|when|who|which|can|could|should|help|is|do|does|will)\b|\?/i.test(said) || /[^\u0000-\u024f\s]/.test(said)); // a question is never a name
         if (d && d.intent === 'answer' && asking) { const m = d.say || T().noCatch; cap(said, m); await say(m); continue; }
         const grounded = step.kind !== 'text' || (compact(d && d.value).length > 0 && compact(said).includes(compact(d && d.value)));
         if (d && d.intent === 'answer' && grounded) { said = d.value; brained = true; }
       }
-      if (shown === null && (!choice || brained)) { ambiguous = []; shown = await applyAnswer(step, said, spell); }
+      if (shown === null && (!choice || brained) && !(step.kind === 'text' && !brained && /[^\u0000-\u024f\s]/.test(said))) { ambiguous = []; shown = await applyAnswer(step, said, spell); } // Kannada / Hindi script is never typed into a name box
       if (shown === null) {
         const list = !choice ? [] : ambiguous.length ? ambiguous : step.kind === 'drop' ? lastList : step.names || [];
         if (choice && list.length && list.length <= 10) { // say what the choices are, never just "not found"
