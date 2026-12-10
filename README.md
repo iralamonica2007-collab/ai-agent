@@ -1,80 +1,184 @@
-# FormMitra: Form Filling AI Agent (Team 4)
+<div align="center">
 
-FormMitra helps people who find online forms hard (older people, rural users, anyone who does not read English well)
-fill them **by speaking, in English, Hindi or Kannada**. It asks each question aloud, listens, writes the answer into
-the form and reads it back. The person checks every answer and presses Submit themselves.
+# FormMitra
+### Form Filling AI Agent · ಫಾರ್ಮ್ ಮಿತ್ರ · फ़ॉर्म मित्र
 
-## What we built
-- **Voice form filling** in 3 languages: questions are spoken aloud, answers are heard, typed in and read back.
-- **Aadhaar photo reader**: the person uploads a photo of their Aadhaar card and the details are read from it.
-- **AI chat agent** that asks only the details still missing, one by one.
-- **Guided web app**: choose a language and a form, fill the details, review every answer, get a receipt.
-- **Any-website voice assistant**: paste a form link (government sites, Atria University) and it fills that form by voice.
-- **Safety built in**: fake links are blocked, a full Aadhaar number is never saved or typed, passwords, OTP, card and
-  captcha boxes are never touched, and nothing is submitted without the person's yes.
-- **Tests and an evaluation** with 50 fake users to prove it works.
+**Fill any government form just by speaking, in English, Hindi or Kannada.**
 
-## Who did what
+![Python](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-backend-009688?logo=fastapi&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![NVIDIA](https://img.shields.io/badge/NVIDIA-Nemotron-76B900?logo=nvidia&logoColor=white)
+![ElevenLabs](https://img.shields.io/badge/ElevenLabs-voice-000000)
+![Playwright](https://img.shields.io/badge/Playwright-automation-2EAD33?logo=playwright&logoColor=white)
 
-### Monica: AI and voice (`agent/`, `voice-extension/`, `tests/test_agent.py`)
-- `agent/voice.py`: speech to text and text to speech with **ElevenLabs** (Kannada, Hindi, English).
-- `agent/aadhaar_reader.py`: reads name, date of birth, gender and address from an Aadhaar photo with
-  **NVIDIA Nemotron** (vision model). Only the last 4 Aadhaar digits are kept.
-- `agent/form_filling_agent/agent.py`: the chat agent (Google ADK + NVIDIA Nemotron) that asks the missing details
-  one by one, with a guardrail that checks every answer before it is saved.
-- `voice-extension/`: a Chrome/Edge extension that adds a voice bar to government (.gov.in / .nic.in) form pages.
-  Install: `chrome://extensions` > Developer mode > Load unpacked > choose the `voice-extension` folder.
-- `tests/test_agent.py`: tests for the agent and voice code.
+*Team 4 · College project*
 
-### Jyoshna: backend and database (`main.py`, `functions.py`)
-- **FastAPI** backend with the app's endpoints: sign up and log in, start a form, voice, Aadhaar upload, save answers,
-  confirm, submit, speak, chat with the agent, and "my applications".
-- **SQLite database** (SQLAlchemy) for users, form sessions, answers, every yes/no consent and a safety log.
-- Secure login (argon2 hashed passwords, JWT login tokens), guest access with a secret guest token, Aadhaar masking,
-  and a link check that only accepts official https .gov.in / .nic.in websites.
+</div>
 
-### Thammiksha: website (`frontend/`)
-- **React** web app for the guided flow: language choice, form choice, details, Aadhaar upload, review answers,
-  receipt and "my forms".
-- Every screen in English, Hindi and Kannada (`translations.jsx`), connected to the backend (`api.js`).
+---
 
-### Raju: form filling, demo forms, testing and the voice website
-- `form_filler.py`: opens the form in a browser (Playwright) and types the approved answers.
-- `sample_forms/`: 4 demo government forms (scholarship, pension, health card, ration card) with built-in voice.
-- `tests/test_backend.py`, `tests/test_form_filler.py` and `evals/run_evals.py` (50 fake users: field accuracy,
-  Aadhaar leak rate, forms submitted, guest data deleted).
-- `atria_voice/`: the FormMitra website at http://localhost:8765. Paste any form link and the voice assistant fills it,
-  with sign up, sign in and profile. It uses Monica's Nemotron model (`brain.py`) to understand what the person says,
-  and works even on sites that block the microphone (like Atria) by listening from a separate small window.
+## Table of contents
+- [The problem](#the-problem)
+- [Our solution](#our-solution)
+- [Key features](#key-features)
+- [How it works](#how-it-works)
+- [Tech stack](#tech-stack)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Testing and evaluation](#testing-and-evaluation)
+- [Safety and privacy](#safety-and-privacy)
+- [Team and contributions](#team-and-contributions)
 
-## How to run
+---
 
-### Set up once
+## The problem
+Government services in India are moving online, but their forms are long, mostly in English, and full of fields that are
+confusing for **elderly people, rural users and anyone who is not comfortable reading or typing**. Many depend on
+others to fill forms for them, which costs time and money and exposes personal data such as Aadhaar numbers.
+
+## Our solution
+**FormMitra** ("form friend") is an AI assistant that fills forms **by voice**. It reads each question aloud in the
+person's language, listens to the answer, types it into the form and reads it back. It can also read the details
+straight from an **Aadhaar card photo**. The person stays in control: they check every answer and press **Submit**
+themselves. FormMitra never submits on its own.
+
+## Key features
+| | Feature | Description |
+|---|---|---|
+| 🗣️ | **Voice form filling** | Questions spoken aloud, answers heard, typed in and read back, in English, Hindi and Kannada |
+| 🪪 | **Aadhaar photo reader** | Reads name, date of birth, gender and address from a photo of the card |
+| 🤖 | **AI chat agent** | Asks only the details that are still missing, one at a time |
+| 🧭 | **Guided web app** | Language → form → details → review → receipt, with a list of past applications |
+| 🌐 | **Any-website assistant** | Paste a real form link (government sites, Atria University) and fill it by voice |
+| 🛡️ | **Safety first** | Blocks fake links, masks Aadhaar, skips passwords/OTP/card/captcha, needs a "yes" for every answer |
+| ✅ | **Tested** | Automated tests plus a 50-user evaluation of accuracy, privacy and completion |
+
+## How it works
+```mermaid
+flowchart LR
+    U[👤 User speaks] --> F[React website]
+    F --> B[FastAPI backend]
+    B --> V[ElevenLabs<br/>speech ↔ text]
+    B --> A[NVIDIA Nemotron<br/>Aadhaar reader + chat agent]
+    B --> D[(SQLite database)]
+    B --> P[Playwright form filler]
+    P --> G[Government form]
+    G --> U2[👤 User checks and submits]
 ```
+
+1. The user picks a language and a form, then answers by voice, by typing, or by uploading an Aadhaar photo.
+2. The backend turns speech into text (**ElevenLabs**) and lets the AI agent (**NVIDIA Nemotron**) understand it.
+3. Every answer is checked by safety rules and shown to the user for a **yes** before it is saved.
+4. The form filler (**Playwright**) types the approved answers into the form. The user reviews and submits.
+
+## Tech stack
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite |
+| Backend | Python, FastAPI, Uvicorn |
+| Database | SQLite with SQLAlchemy |
+| AI models | NVIDIA Nemotron via NVIDIA NIM (vision model for Aadhaar, `nemotron-3.5-lightning` for the agent), Google ADK + LiteLLM |
+| Voice | ElevenLabs (`scribe_v2` speech-to-text, `eleven_v3` text-to-speech), Microsoft Edge TTS, browser Web Speech API |
+| Automation | Playwright |
+| Security | Argon2 password hashing, JWT login tokens, guest tokens |
+| Testing | pytest, custom 50-user evaluation |
+
+## Project structure
+```
+ai-agent/
+├── agent/                    # AI and voice (Monica)
+│   ├── voice.py              #   ElevenLabs speech-to-text / text-to-speech
+│   ├── aadhaar_reader.py     #   Aadhaar photo reader (NVIDIA Nemotron vision)
+│   └── form_filling_agent/   #   Chat agent with answer guardrail (Google ADK + Nemotron)
+├── voice-extension/          # Chrome/Edge extension: voice bar on .gov.in / .nic.in forms (Monica)
+├── main.py                   # FastAPI backend and endpoints (Jyoshna)
+├── functions.py              # Database, login, Aadhaar masking, safety log (Jyoshna)
+├── frontend/                 # React website (Thammiksha)
+├── form_filler.py            # Types approved answers into a form with Playwright (Raju)
+├── sample_forms/             # 4 demo government forms with built-in voice (Raju)
+├── atria_voice/              # FormMitra any-website voice assistant, port 8765 (Raju)
+├── tests/                    # Backend, agent and form filler tests
+├── evals/                    # 50-user evaluation
+├── requirements.txt
+└── .env.example              # Names of the keys to fill in (never commit .env)
+```
+
+## Getting started
+
+### Prerequisites
+- Python 3.13, Node.js, Google Chrome and a microphone
+- An **NVIDIA API key** (build.nvidia.com) and an **ElevenLabs API key** (elevenlabs.io). The free plans are enough.
+
+### Installation
+```bash
+git clone https://github.com/iralamonica2007-collab/ai-agent.git
+cd ai-agent
 pip install -r requirements.txt
-cd frontend && npm install
+cd frontend && npm install && cd ..
 ```
-Copy `.env.example` to `.env` and fill in `JWT_SECRET`, `NVIDIA_API_KEY`, `ELEVENLABS_API_KEY` and `DEMO_MODE=true`.
-**Never commit `.env`.** Use fake data only, never a real person's Aadhaar.
+Copy `.env.example` to `.env` and fill in:
+```
+JWT_SECRET=any-long-random-text
+NVIDIA_API_KEY=your-nvidia-key
+ELEVENLABS_API_KEY=your-elevenlabs-key
+DEMO_MODE=true
+```
 
-### 1. Guided flow (3 terminals)
-- Demo forms: `python -m http.server 8001 --directory sample_forms`
-- Backend (port 8000), from the project folder: `python -m uvicorn main:app --port 8000`
-- Website (port 5173), from the `frontend` folder: `npm run dev`
+### Option 1: Guided web app (3 terminals)
+```bash
+python -m http.server 8001 --directory sample_forms   # demo forms
+python -m uvicorn main:app --port 8000                # backend
+cd frontend && npm run dev                            # website
+```
+Open **http://localhost:5173**, choose a language and a form, fill the details, then **Confirm** and **Submit**.
 
-Open http://localhost:5173, choose a language and a form, enter the details, then Confirm and Submit.
+### Option 2: Any website by voice
+```bash
+python atria_voice/server.py        # or double-click start_voice_assistant.bat
+```
+Open **http://localhost:8765**, paste a form link, choose a language and press **Open and start**.
+Two Chrome windows open: the form and a small **Microphone** window. Keep the microphone window open while you speak.
 
-### 2. Any website by voice
-`python atria_voice/server.py` (or double-click `start_voice_assistant.bat`), then open http://localhost:8765.
-Needs Google Chrome and a microphone. Paste a website link, pick a language and press **Open and start**. Two Chrome
-windows open: the website and a small Microphone window (keep it open; it does the listening).
+### Option 3: Browser extension
+Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose the `voice-extension` folder.
+A 🎙 button appears on government (.gov.in / .nic.in) form pages.
 
-### Tests
-`python -m pytest` runs the backend, agent and form filler tests.
-For the 50-user evaluation, start the demo forms first, then run `python -m evals.run_evals`.
+## Testing and evaluation
+```bash
+python -m pytest              # backend, agent and form filler tests
+python -m evals.run_evals     # 50-user evaluation (start the demo forms first)
+```
+The evaluation runs 50 fake users through the whole app and reports:
 
-## Safety rules the code follows
-- A full Aadhaar number is masked before it is saved and is never typed into a form (only the last 4 digits).
-- Only the person says yes to each answer; the assistant never presses Submit.
-- Passwords, OTP, card and captcha boxes are skipped and left to the person.
-- Only official https .gov.in / .nic.in links are accepted by the backend; fake links are rejected.
+| Metric | Goal |
+|---|---|
+| Field accuracy (answers typed exactly right) | 100% |
+| Aadhaar leak rate | 0% |
+| Forms submitted with a reference number | 50 / 50 |
+| Guest data deleted after submit | 50 / 50 |
+
+## Safety and privacy
+- **Aadhaar protection:** a full Aadhaar number is masked before it is saved and is never typed into a form; only the
+  last 4 digits are kept.
+- **User consent:** every answer needs the user's **yes**, and every yes/no is recorded. The assistant never presses Submit.
+- **Sensitive fields skipped:** passwords, OTP, PIN, card numbers and captcha are always left to the user.
+- **Fake link protection:** the backend accepts only official **https .gov.in / .nic.in** websites.
+- **Guest privacy:** guest data is deleted as soon as the form is finished.
+- **Secrets stay local:** API keys live in `.env`, which is never committed. Only fake test data is used.
+
+## Team and contributions
+| Member | Role | Contribution |
+|---|---|---|
+| **Monica Irala** | AI & Voice | ElevenLabs speech-to-text and text-to-speech; NVIDIA Nemotron Aadhaar photo reader; chat agent with answer guardrail (Google ADK); voice browser extension; agent tests |
+| **K Jyoshna** | Backend & Database | FastAPI backend and all endpoints; SQLite database (users, sessions, answers, consent, safety log); Argon2 + JWT login; guest tokens; Aadhaar masking; link check |
+| **Elluri Thammiksha** | Frontend | React website for the full guided flow (language, form, details, Aadhaar upload, review, receipt, my forms) in English, Hindi and Kannada, connected to the backend |
+| **Nanda Kishore Raju** | Automation, Testing & Voice Website | Playwright form filler; 4 demo government forms with built-in voice; backend and form filler tests; 50-user evaluation; FormMitra any-website voice assistant (`atria_voice`) using the Nemotron model |
+
+---
+
+<div align="center">
+
+**FormMitra: if you can speak, you can apply.**
+
+</div>
