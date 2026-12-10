@@ -27,13 +27,15 @@ HERE = Path(__file__).parent
 PAGES = {"/": "ui.html", "/index.html": "ui.html", "/login": "login.html", "/profile": "profile.html", "/site.css": "site.css"}
 KINDS = {".html": "text/html", ".css": "text/css", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 def load_env():  # lets anyone turn Google sign-in on by editing a .env file, without a command line
-    try:
-        for line in (HERE / ".env").read_text(encoding="utf-8").splitlines():
+    for file in (HERE / ".env", HERE.parent / ".env"):  # this folder first, then the project's root .env (where NVIDIA_API_KEY lives)
+        try:
+            lines = file.read_text(encoding="utf-8").splitlines()
+        except FileNotFoundError:
+            continue
+        for line in lines:
             if "=" in line and not line.lstrip().startswith("#"):
                 key, value = line.split("=", 1)
                 os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
-    except FileNotFoundError:
-        pass
 
 
 load_env()

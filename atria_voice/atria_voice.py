@@ -16,6 +16,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 from links import check_url
+import brain  # Monica's Nemotron model: understands what the person means
 import edge_tts  # Hindi and Kannada voices: this PC has none, so they come from Microsoft's online voices
 from playwright.async_api import async_playwright
 
@@ -32,13 +33,20 @@ window.playB64 = b64 => new Promise(res => { const a = new Audio('data:audio/mpe
 window.listenOnce = (code) => new Promise(res => {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!R) return res({error: 'no-speech-api'});
-  const r = new R(); r.lang = code || 'en-IN'; let got = null, err = null;
-  r.onresult = e => { got = e.results[0][0].transcript; };
-  r.onerror = e => { err = e.error; };
-  r.onend = () => { s.textContent = got ? 'Heard: ' + got : 'Microphone window. Keep it open.'; res(got !== null ? {text: got} : {error: err || 'no-speech'}); };
+  // continuous: a pause in the middle of an answer ("MS by research in ... digital transformation") must not end it.
+  const r = new R(); r.lang = code || 'en-IN'; r.continuous = true; r.interimResults = true;
+  let heard = '', error = null, last = 0, done = false; const started = Date.now();
+  const finish = () => {
+    if (done) return; done = true; clearInterval(timer); try { r.stop(); } catch (e) {}
+    const text = heard.trim(); s.textContent = text ? 'Heard: ' + text : 'Microphone window. Keep it open.';
+    res(text ? {text} : {error: error || 'no-speech'});
+  };
+  r.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(' '); last = Date.now(); s.textContent = '🎤 ' + heard; };
+  r.onerror = e => { error = e.error; if (e.error === 'not-allowed' || e.error === 'audio-capture' || e.error === 'network') finish(); };
+  r.onend = finish;
+  const timer = setInterval(() => { const now = Date.now(); if ((last && now - last > 1700) || now - started > 12000) finish(); }, 250); // 1.7 s of silence ends the answer
   s.textContent = '🎤 Listening... speak now';
   try { r.start(); } catch (e) { res({error: 'start-failed'}); }
-  setTimeout(() => { try { r.stop(); } catch (e) {} }, 9000);
 });
 </script>"""
 
@@ -126,6 +134,8 @@ class VoiceAgent:
         await context.expose_function("__speak", self._speak)
         await context.expose_function("__prefetch", self._prefetch)
         await context.expose_function("__initLang", self._language)
+        if brain.available():  # no NVIDIA key = no brain: the overlay then keeps using its fixed questions
+            await context.expose_function("__think", lambda payload: asyncio.to_thread(brain.think, payload))
         await context.add_init_script(path=str(OVERLAY))
         self.page = await context.new_page()
 

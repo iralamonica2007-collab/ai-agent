@@ -17,6 +17,7 @@
       greet: 'Hello. I will ask you a few questions and fill the form. Answer by speaking.',
       noHear: 'I did not hear you. Please try again, or type the answer.', noCatch: 'I did not catch that. Please say it again.', spell: 'Please spell it letter by letter.', noMatch: 'I could not find that option. Please say it again.',
       sure: v => `${v}. Is that correct?`, keep: (c, n) => `Country ${c}. Nationality ${n}.`,
+      skipped: 'Okay, I will leave that one for you.', options: l => `The options are: ${l}. Say the number or the name.`, which: l => `Did you mean: ${l}. Say the number.`, notDone: l => `I could not fill: ${l}. Please fill them yourself, and check everything. I have not ticked any box and I will not press the submit button.`,
       noForm: 'I could not find any form boxes on this page. Open the page that has the form and press Start again.', left: l => `Please fill these yourself: ${l}.`,
       noVoice: 'No Hindi/Kannada voice is installed on this PC, so I can only show the questions in writing. Add the voice in Windows Settings > Time & language > Speech.',
       done: 'All the details are filled in. Please check them. I have not ticked any box and I will not press the submit button. Please do that yourself.',
@@ -27,6 +28,7 @@
       greet: 'नमस्ते। मैं आपसे कुछ सवाल पूछकर फॉर्म भरूंगा। बोलकर जवाब दें।',
       noHear: 'मुझे सुनाई नहीं दिया। फिर से बोलें या टाइप करें।', noCatch: 'मैं समझ नहीं पाया। कृपया फिर से बोलें।', spell: 'कृपया अक्षर-अक्षर बोलकर बताइए।', noMatch: 'यह विकल्प नहीं मिला। कृपया फिर से बोलें।',
       sure: v => `${v}। सही है?`, keep: (c, n) => `देश ${c}। राष्ट्रीयता ${n}।`,
+      skipped: 'ठीक है, इसे आप खुद भर लें।', options: l => `विकल्प ये हैं: ${l}। नंबर या नाम बोलें।`, which: l => `क्या आपका मतलब: ${l}। नंबर बोलें।`, notDone: l => `मैं ये नहीं भर पाया: ${l}। कृपया इन्हें खुद भरें और सब कुछ जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा।`,
       noForm: 'इस पेज पर मुझे कोई फॉर्म नहीं मिला। फॉर्म वाला पेज खोलें और फिर शुरू दबाएं।', left: l => `ये आप खुद भरें: ${l}।`,
       noVoice: 'इस पीसी में हिंदी आवाज़ नहीं है, इसलिए मैं सवाल सिर्फ़ लिखकर दिखाऊंगा। Windows Settings > Time & language > Speech में आवाज़ जोड़ें।',
       done: 'सारी जानकारी भर दी गई है। कृपया जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा। यह आप खुद करें।',
@@ -37,6 +39,7 @@
       greet: 'ನಮಸ್ಕಾರ. ನಾನು ಕೆಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ ಫಾರ್ಮ್ ತುಂಬುತ್ತೇನೆ. ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ.',
       noHear: 'ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.', noCatch: 'ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.', spell: 'ದಯವಿಟ್ಟು ಅಕ್ಷರ ಅಕ್ಷರವಾಗಿ ಹೇಳಿ.', noMatch: 'ಆ ಆಯ್ಕೆ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.',
       sure: v => `${v}. ಸರಿಯೇ?`, keep: (c, n) => `ದೇಶ ${c}. ರಾಷ್ಟ್ರೀಯತೆ ${n}.`,
+      skipped: 'ಸರಿ, ಇದನ್ನು ನೀವೇ ತುಂಬಿ.', options: l => `ಆಯ್ಕೆಗಳು: ${l}. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.`, which: l => `ನೀವು ಹೇಳಿದ್ದು: ${l}. ಸಂಖ್ಯೆ ಹೇಳಿ.`, notDone: l => `ನನಗೆ ಇವನ್ನು ತುಂಬಲಾಗಲಿಲ್ಲ: ${l}. ದಯವಿಟ್ಟು ಇವನ್ನು ನೀವೇ ತುಂಬಿ, ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ.`,
       noForm: 'ಈ ಪುಟದಲ್ಲಿ ನನಗೆ ಯಾವುದೇ ಫಾರ್ಮ್ ಸಿಗಲಿಲ್ಲ. ಫಾರ್ಮ್ ಇರುವ ಪುಟ ತೆರೆದು ಮತ್ತೆ ಆರಂಭಿಸಿ ಒತ್ತಿ.', left: l => `ಇವನ್ನು ನೀವೇ ತುಂಬಿ: ${l}.`,
       noVoice: 'ಈ ಪಿಸಿಯಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಾನು ಪ್ರಶ್ನೆಗಳನ್ನು ಬರಹದಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸುತ್ತೇನೆ. Windows Settings > Time & language > Speech ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿಸಿ.',
       done: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಮತ್ತು ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ. ಅದನ್ನು ನೀವೇ ಮಾಡಿ.',
@@ -159,35 +162,66 @@
     return t.split('@').map(part => spellJoin(part, true)).join('@');
   }
   // Pick the dropdown option that best matches what was said. Returns the option text, or null.
-  function bestOption(texts, said, alias) {
-    const s = norm(said); if (!s) return null;
-    for (const [re, to] of alias || []) if (re.test(said)) { const t = texts.find(x => norm(x) === norm(to)); if (t) return t; }
-    let best = null, score = 0; const words = new Set(s.split(' '));
-    for (const t of texts) {
-      const n = norm(t); let sc = 0;
-      if (n === s) sc = 100; else if (n.includes(s) || (s.includes(n) && n.length >= 3)) sc = 50 + Math.min(n.length, 20);
-      else sc = n.split(' ').filter(w => w.length > 2 && words.has(w)).length * 10;
-      if (sc > score) { score = sc; best = t; }
-    }
-    return score > 0 ? best : null;
+  const compact = t => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const NUMS = {one: 1, two: 2, to: 2, too: 2, three: 3, four: 4, for: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10};
+  function numberIn(t) { // "2", "two", "option two" -> 2, so a person can answer with the number that was read out
+    const m = String(t).toLowerCase().match(/^\W*(?:option|number|no|choice)?\W*(\d{1,2}|one|two|to|too|three|four|for|five|six|seven|eight|nine|ten)\W*$/);
+    return m ? (/^\d/.test(m[1]) ? +m[1] : NUMS[m[1]]) : 0;
   }
+  const numbered = list => list.map((x, k) => (k + 1) + ', ' + x).join('. ');
+  const same = (a, b) => a === b || (a.length >= 4 && b.startsWith(a)) || (b.length >= 4 && a.startsWith(b)); // science / sciences
+  // Which options fit what was said? One = sure. Several = ask which. None = read the options out.
+  function matchOptions(texts, said, alias) {
+    for (const [re, to] of alias || []) if (re.test(said)) { const t = texts.find(x => norm(x) === norm(to)); if (t) return [t]; }
+    const heard = String(said).replace(/\bph\.?\s?d\b|doctorate/gi, 'ph d'), s = norm(heard), cs = compact(heard); if (!s) return [];
+    const words = s.split(' ').filter(w => w.length > 2); let top = 0; const scored = [];
+    for (const t of texts) {
+      const n = norm(t), cn = compact(t); let sc = 0;
+      if (n === s) sc = 100;
+      else if (cs.length >= 3 && (cn.includes(cs) || (cs.includes(cn) && cn.length >= 3))) sc = 50 + Math.min(cn.length, 20);
+      else sc = n.split(' ').filter(w => w.length > 2 && words.some(u => same(w, u))).length * 10;
+      scored.push([t, sc]); top = Math.max(top, sc);
+    }
+    return top > 0 ? scored.filter(x => x[1] === top).map(x => x[0]) : [];
+  }
+  const bestOption = (texts, said, alias) => matchOptions(texts, said, alias)[0] || null;
+  let lastList = [], ambiguous = [], pending = []; // pending = the numbered list the person was just read
   async function pickDropdown(name, said, alias) {
     const wrap = input(name).parentElement, btn = wrap.querySelector('button[aria-haspopup="listbox"]');
     if (!await until(() => !btn.disabled)) return null; // city / specialization unlock only after the one before
     btn.click();
     const items = await until(() => { const l = [...wrap.querySelectorAll('div.cursor-pointer')]; return l.length ? l : null; }, 4000);
     if (!items) return null;
-    const pick = bestOption(items.map(i => i.innerText.trim()), said, alias);
+    const texts = items.map(i => i.innerText.trim()); lastList = texts; ambiguous = [];
+    const n = numberIn(said), ties = n && pending.length && n <= pending.length ? [pending[n - 1]] : matchOptions(texts, said, alias);
+    const pick = ties.length === 1 ? ties[0] : null; if (ties.length > 1) ambiguous = ties; // several fit: do not guess
     const el = pick && items.find(i => i.innerText.trim() === pick);
     if (el) el.click(); else if (btn.getAttribute('aria-expanded') === 'true') btn.click();
     if (!el || !await until(() => input(name).value, 2000)) return null; // the page must show it chosen
-    return pick;
+    pending = []; return pick;
+  }
+  async function peekOptions(name) { // open a small dropdown, read its choices, close it again
+    const wrap = input(name).parentElement, btn = wrap.querySelector('button[aria-haspopup="listbox"]');
+    if (!btn || !await until(() => !btn.disabled, 3000)) return [];
+    btn.click(); const items = await until(() => { const l = [...wrap.querySelectorAll('div.cursor-pointer')]; return l.length ? l : null; }, 3000);
+    const texts = items ? items.map(i => i.innerText.trim()) : [];
+    if (btn.getAttribute('aria-expanded') === 'true') btn.click(); await sleep(250); return texts;
+  }
+  const stepName = st => st.label || LABELS[st.k] || st.k;
+  const optionsOf = step => step.kind === 'drop' ? (pending.length ? pending : lastList) : step.names;
+  async function think(step, said) { // asks the brain (python side); null = no brain / no answer -> the fixed rules go on
+    const choice = ['drop', 'nselect', 'radio'].includes(step.kind), options = optionsOf(step);
+    try {
+      const d = await Promise.race([window.__think({lang, site: location.hostname, said, field: {label: stepName(step), kind: choice ? 'choice' : step.kind, options: choice && options && options.length <= 12 ? options : undefined},
+        done: allSteps.filter(filled).map(stepName), left: allSteps.filter(s => s !== step && !filled(s)).map(stepName)}), sleep(9000).then(() => null)]); // never wait long for it
+      return d && typeof d === 'object' ? d : null;
+    } catch (e) { return null; }
   }
   async function applyAnswer(step, said, spell) { // returns the text now shown in the box, or null
     const el = step.el || input(step.k);
     if (step.kind === 'drop') return pickDropdown(step.k, said, step.alias);
-    if (step.kind === 'nselect') { const pick = bestOption(step.names, said); if (!pick) return null; const o = [...el.options].find(x => x.text.trim() === pick); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, o.value); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return pick; }
-    if (step.kind === 'radio') { const i = step.names.indexOf(bestOption(step.names, said)); if (i < 0) return null; step.group[i].click(); return step.names[i]; }
+    if (step.kind === 'nselect') { const num = numberIn(said), pick = num && pending.length && num <= pending.length ? pending[num - 1] : bestOption(step.names, said); if (!pick) return null; const o = [...el.options].find(x => x.text.trim() === pick); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, o.value); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return pick; }
+    if (step.kind === 'radio') { const num = numberIn(said), i = step.names.indexOf(num && pending.length && num <= pending.length ? pending[num - 1] : bestOption(step.names, said)); if (i < 0) return null; step.group[i].click(); return step.names[i]; }
     if (step.kind === 'date') { const d = toDate(said); if (!d) return null; setInput(el, d); return d; }
     if (step.kind === 'time') { const d = toTime(said); if (!d) return null; setInput(el, d); return d; }
     if (step.kind === 'num') { const v = toDigits(said) || said.replace(/[^\d.]/g, ''); if (!v) return null; setInput(el, v); return v; }
@@ -199,7 +233,7 @@
   }
 
   // ---- speech ----
-  let lang = 'en', running = false, ctl = null, rec = null;
+  let lang = 'en', running = false, ctl = null, rec = null, allSteps = [];
   const T = () => TXT[lang];
   const hasVoice = () => lang === 'en' || !!window.__speak || speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith(lang));
   async function say(text) {
@@ -259,7 +293,12 @@
     let misses = 0, short = false, spell = false;
     for (let tries = 0; running && tries < 8; tries++) {
       const q = step.ask[lang];
-      if (short) short = false; else { cap(q, step.hint ? step.hint[lang] : ''); await say(q); } // after a miss, only the short message was spoken
+      if (short) short = false;
+      else { // small dropdowns (programme, specialization): read the real choices out, so nobody has to guess
+        let opts = '';
+        if (step.kind === 'drop' && (step.k === 'programme' || step.k === 'specialization')) { const l = await peekOptions(step.k); if (l.length && l.length <= 8) { pending = l; opts = T().options(numbered(l)); } }
+        cap(q, opts || (step.hint ? step.hint[lang] : '')); await say(opts ? q + ' ' + opts : q);
+      } // after a miss, only the short message was spoken
       if (!running) return;
       let said = null;
       if (canListen() && misses < 2) {
@@ -269,8 +308,29 @@
       if (said === 'next') return; if (said === 'again') { misses = 0; tries--; continue; }
       if (!said) { misses++; if (misses < 2) { cap(T().noHear); await say(T().noHear); short = true; } continue; } // after 2 misses: wait for typing + Next
       misses = 0;
-      const shown = await applyAnswer(step, said, spell);
-      if (shown === null) { const m = ['drop', 'nselect', 'radio'].includes(step.kind) ? T().noMatch : T().noCatch; cap(said, m); await say(m); short = true; continue; }
+      const choice = ['drop', 'nselect', 'radio'].includes(step.kind);
+      ambiguous = [];
+      let shown = choice ? await applyAnswer(step, said, spell) : null, brained = false; // dropdowns: our own matcher first, it knows the real options
+      if (shown === null && window.__think && !spell && !(choice && ambiguous.length) && !(typeof said === 'string' && said.length > 200)) { // the brain: what did they mean?
+        const d = await think(step, said);
+        if (d && d.intent === 'skip') { cap(said, T().skipped); return; }
+        if (d && d.intent === 'home') { running = false; location.href = location.origin + '/'; return; }
+        if (d && d.intent === 'repeat') continue; // the question is asked again in full
+        if (d && (d.intent === 'help' || d.intent === 'chat')) { cap(said, d.say); await say(d.say); continue; } // answer them, then ask again
+        // A plain text answer must really come from what was said ("my name is Asha" -> "Asha"). Email, phone and dates are rewritten, so those cannot be checked this way.
+        const asking = step.kind === 'text' && /^\s*(where|what|how|why|when|who|which|can|could|should|help|is|do|does|will)\b|\?/i.test(said); // a question is never a name
+        if (d && d.intent === 'answer' && asking) { const m = d.say || T().noCatch; cap(said, m); await say(m); continue; }
+        const grounded = step.kind !== 'text' || (compact(d && d.value).length > 0 && compact(said).includes(compact(d && d.value)));
+        if (d && d.intent === 'answer' && grounded) { said = d.value; brained = true; }
+      }
+      if (shown === null && (!choice || brained)) { ambiguous = []; shown = await applyAnswer(step, said, spell); }
+      if (shown === null) {
+        const list = !choice ? [] : ambiguous.length ? ambiguous : step.kind === 'drop' ? lastList : step.names || [];
+        if (choice && list.length && list.length <= 10) { // say what the choices are, never just "not found"
+          pending = list; const m = (ambiguous.length ? T().which : T().options)(numbered(list)); cap(said, m); await say(m); short = true; continue;
+        }
+        const m = choice ? T().noMatch : T().noCatch; cap(said, m); await say(m); short = true; continue;
+      }
       if (!(step.confirm || ['firstName', 'lastName', 'mobile', 'email'].includes(step.k))) { cap(shown); return; } // easy-to-mishear answers are confirmed; the rest show in the box, say Repeat to redo
       const sure = T().sure(shown); cap(shown, sure); await say(sure); if (!running) return;
       const yn = await heardOrButton(SPEECH[lang]); if (!running) return;
@@ -280,9 +340,11 @@
       return;
     }
   }
+  const LABELS = {firstName: 'First name', lastName: 'Last name', mobile: 'Mobile number', email: 'Email', state: 'State', city: 'City', programme: 'Programme', specialization: 'Specialization'};
+  const filled = st => st.kind === 'radio' ? st.group.some(r => r.checked) : !!(st.el ? st.el.value : (input(st.k) || {}).value);
   async function run() {
     running = true; ui();
-    const {steps, skipped} = buildSteps();
+    const {steps, skipped} = buildSteps(); allSteps = steps;
     if (!steps.length) { const m = T().noForm; cap(m); await say(m); running = false; $('go').textContent = T().start; return; }
     if (!hasVoice()) { cap(T().noVoice); await sleep(4500); } // shown, not spoken
     if (window.__prefetch && lang !== 'en') window.__prefetch(steps.map(st => st.ask[lang]), lang); // make the voices now, not when each question comes
@@ -293,7 +355,8 @@
     if (!running) return;
     const box = document.getElementById('consent-checkbox');
     if (box) { box.scrollIntoView({block: 'center', behavior: 'smooth'}); box.style.outline = '4px solid #fab932'; }
-    const m = T().done + (skipped.length ? ' ' + T().left(skipped.slice(0, 6).join(', ')) : '');
+    const missing = steps.filter(st => !filled(st)).map(stepName);
+    const m = (missing.length ? T().notDone(missing.join(', ')) : T().done) + (skipped.length ? ' ' + T().left(skipped.slice(0, 6).join(', ')) : '');
     cap(m); await say(m); running = false; $('go').textContent = T().start; // keep the last message on the panel
   }
 
@@ -305,7 +368,7 @@
     else if (b.id === 'next') { try { rec && rec.abort(); } catch (e2) {} ctl && ctl('next'); }
   });
 
-  window.__atriaVoice = {STEPS, TXT, buildSteps, toDate, toTime, norm, bestOption, toDigits, toEmail, spellJoin, looksSpelled, setInput, pickDropdown, applyAnswer, input};
+  window.__atriaVoice = {STEPS, TXT, buildSteps, toDate, toTime, matchOptions, numberIn, norm, bestOption, toDigits, toEmail, spellJoin, looksSpelled, setInput, pickDropdown, applyAnswer, input};
   if (window.__initLang) window.__initLang().then(l => { lang = l; ui(); }).catch(() => {}); // the language chosen on the start page
   const mount = () => { if (!host.isConnected && document.body) { document.documentElement.appendChild(host); ui(); } };
   new MutationObserver(mount).observe(document, {childList: true, subtree: true});

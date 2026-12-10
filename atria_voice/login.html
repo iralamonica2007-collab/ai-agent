@@ -260,7 +260,14 @@ $('fPhoneA').onsubmit = async e => {
     work($('bSend'), false); $('fPhoneA').classList.add('hide'); $('phoneB').classList.remove('hide'); code.children[0].focus();
     $('demo').innerHTML = d.demoCode ? 'Demo mode: no SMS service is connected, so the code is shown here instead of being texted: <b></b>' : 'We sent a code to your phone.';
     if (d.demoCode) $('demo').querySelector('b').textContent = d.demoCode;
-  } catch (x) { work($('bSend'), false); bad($('phNum').parentElement, $('ePhA'), x.message); }
+  } catch (x) {
+    work($('bSend'), false); bad($('phNum').parentElement, $('ePhA'), x.message);
+    if (/sign up/i.test(x.message)) { // no account for this number: offer the way forward instead of a dead end
+      const go = document.createElement('button'); go.type = 'button'; go.className = 'link'; go.style.marginLeft = '6px'; go.textContent = 'Create an account with this number';
+      go.onclick = () => { showView('vMain'); setMode('up'); $('upPhone').value = $('phNum').value; $('upName').focus(); };
+      $('ePhA').appendChild(go);
+    }
+  }
 };
 async function verify() {
   $('ePhB').textContent = ''; const c = [...code.children].map(i => i.value).join('');
