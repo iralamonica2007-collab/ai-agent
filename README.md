@@ -15,9 +15,15 @@ or a full Aadhaar number.
 | `atria_voice/` | The FormMitra website: paste any website link and the voice assistant fills its form. Sign up, sign in, profile | Raju |
 
 ## Two ways to use it
-1. **Guided flow** (React site, backend and demo forms). Steps are in [docs/RUN.md](docs/RUN.md).
+1. **Guided flow** (React site, backend and demo forms). Run these in 3 terminals:
+   - Demo forms: `python -m http.server 8001 --directory sample_forms`
+   - Backend (port 8000), from the project folder: `python -m uvicorn main:app --port 8000`
+   - Website (port 5173), from the `frontend` folder: `npm run dev`
+
+   Open http://localhost:5173, choose a language and a form, enter the details, then Confirm and Submit.
 2. **Any website by voice** (the FormMitra site): `python atria_voice/server.py`, then open http://localhost:8765.
-   Needs Google Chrome and a microphone. Details are in [atria_voice/README.md](atria_voice/README.md).
+   Needs Google Chrome and a microphone. Paste a website link, pick a language and press Open and start. Two Chrome
+   windows open: the website and a small Microphone window (keep it open; it does the listening).
 
 ## Set up once
 ```
