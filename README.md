@@ -62,7 +62,7 @@ FormMitra can be used in two ways:
 | 🪪 | **Aadhaar photo reader** | Reads name, date of birth, gender and address from a photo; the photo is never saved |
 | 🤖 | **AI form agent** | Asks only the details the chosen form still needs, one at a time |
 | 🧭 | **Guided web app** | Language → form → details → review → receipt with a real reference number |
-| 🌐 | **Any-website assistant** | Fills real form pages by voice, even on sites that block the microphone |
+| 🌐 | **Any-website assistant** | Fills real form pages by voice, even on sites that block the microphone; keeps what the user typed and chats like a friend |
 | 🧩 | **Browser extension** | Adds a voice bar to government (`.gov.in` / `.nic.in`) form pages |
 | 🔐 | **Accounts or guest** | Sign up / log in, or continue as a guest whose data is deleted after submission |
 | 🛡️ | **Guardrails** | Fake-link blocking, Aadhaar masking, consent for every answer, full safety log |
@@ -196,9 +196,9 @@ A React 19 + Vite single-page app that walks the user through the guided flow:
 | `server.py` | Landing page, sign up / sign in, profile and "Open and start"; local-only, HttpOnly cookie sessions |
 | `auth.py` | Accounts: email + password (scrypt hash), phone code, Google, guest; profile and history |
 | `links.py` | Turns typed text into a safe link or a plain error message |
-| `atria_voice.py` | Opens the site in Chrome and injects the assistant; a separate microphone window works around sites that block the mic (such as Atria) |
-| `overlay.js` | The voice panel on the real page: asks, listens, fills boxes and dropdowns; never ticks consent or presses Submit |
-| `brain.py` | Uses the Nemotron model to understand a spoken sentence (answer, skip, repeat, go home); falls back to fixed rules offline |
+| `atria_voice.py` | Opens the site in Chrome and injects the assistant; a separate microphone window works around sites that block the mic (such as Atria) and ends an answer after 1.3 seconds of silence |
+| `overlay.js` | The voice panel on the real page: asks, listens, fills boxes and dropdowns. Keeps boxes that are already filled, accepts answers the user types, and keeps its place when the language changes. Never ticks consent or presses Submit |
+| `brain.py` | Uses the Nemotron model to understand a spoken sentence (answer, skip, repeat, go home), answers questions and small talk, and remembers the last 4 exchanges; health, money and legal worries are pointed to a doctor, bank or trusted person. Falls back to fixed rules offline |
 
 ---
 
@@ -329,7 +329,7 @@ The evaluation uses no real keys and no internet, and every person in it is fake
   unrequested details and full Aadhaar numbers (`agent/form_filling_agent/agent.py`).
 - Wrote the **agent tests** (`tests/test_agent.py`).
 - Built the **FormMitra Voice browser extension** for government form pages (`voice-extension/`).
-- Her Nemotron model also powers the "brain" of the any-website assistant (`atria_voice/brain.py`).
+- The same Nemotron model also powers the "brain" of the any-website assistant (`atria_voice/brain.py`).
 
 ### K Jyoshna: Backend and Database
 - Built the **FastAPI backend** with 14 endpoints for login, form sessions, voice, Aadhaar upload, answers, consent,
@@ -338,6 +338,7 @@ The evaluation uses no real keys and no internet, and every person in it is fake
 - Implemented **security**: Argon2 password hashing, JWT tokens, hashed guest tokens and session ownership checks.
 - Implemented **privacy and safety**: Aadhaar masking, the official-link check, consent records, the guardrail log and
   guest data deletion.
+- Added the **my applications** endpoint, so logged-in users can see all their forms and status.
 - Connected Monica's AI modules and the form filler to the API, and documented every function and endpoint.
 
 ### Elluri Thammiksha: Frontend
@@ -353,6 +354,8 @@ The evaluation uses no real keys and no internet, and every person in it is fake
   the applications route so every test passes, and cleaned up the repository.
 - Built the **FormMitra any-website voice assistant** with accounts, a Nemotron-powered brain and a microphone window
   that works on sites that block the mic (`atria_voice/`, `start_voice_assistant.bat`).
+- Made the assistant **smarter and faster**: friendly chat with memory, keeping typed answers, resuming a half-filled
+  form, switching language mid-form, and quicker replies to plain answers.
 
 ---
 
