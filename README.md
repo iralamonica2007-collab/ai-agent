@@ -32,7 +32,6 @@
 9. [Testing and evaluation](#9-testing-and-evaluation)
 10. [Safety, privacy and guardrails](#10-safety-privacy-and-guardrails)
 11. [Team and contributions](#11-team-and-contributions)
-12. [Development timeline](#12-development-timeline)
 
 ---
 
@@ -52,8 +51,7 @@ every answer needs their **yes**, sensitive fields are never touched, and a full
 FormMitra can be used in two ways:
 - **Guided web app:** a step-by-step React website backed by a FastAPI server, which fills and submits our demo
   government forms after the user approves every answer.
-- **Any-website voice assistant:** paste the link of a real form (for example a `.gov.in` site or Atria University's
-  application page) and the assistant fills that page by voice. The user presses Submit themselves.
+- **Any-website voice assistant:** paste the link of a real form and the assistant fills that page by voice. The user presses Submit themselves.
 
 ---
 
@@ -315,14 +313,12 @@ The evaluation uses no real keys and no internet, and every person in it is fake
 
 ## 11. Team and contributions
 
-| Member | GitHub | Role | Commits on `main`* |
-|---|---|---|---|
-| **Monica Irala** | `iralamonica2007-collab` | AI and Voice Engineer · Repository owner | 11 |
-| **K Jyoshna** | `jyoshna17-lab` | Backend and Database Engineer | 9 |
-| **Elluri Thammiksha** | `ThammikshaElluri` | Frontend Engineer | 2 |
-| **Raju** | `nandakishoreraju16-lab` | Automation, Testing and Integration Engineer | 7 |
-
-<sub>*Commits written by the member, not counting merge commits.</sub>
+| Member | GitHub | Role |
+|---|---|---|
+| **Monica Irala** | `iralamonica2007-collab` | AI and Voice Engineer · Repository owner |
+| **K Jyoshna** | `jyoshna17-lab` | Backend and Database Engineer |
+| **Elluri Thammiksha** | `ThammikshaElluri` | Frontend Engineer |
+| **Raju** | `nandakishoreraju16-lab` | Automation, Testing and Integration Engineer |
 
 ### Monica Irala: AI and Voice
 - Set up the repository, `.gitignore` and project structure.
@@ -357,17 +353,6 @@ The evaluation uses no real keys and no internet, and every person in it is fake
   the applications route so every test passes, and cleaned up the repository.
 - Built the **FormMitra any-website voice assistant** with accounts, a Nemotron-powered brain and a microphone window
   that works on sites that block the mic (`atria_voice/`, `start_voice_assistant.bat`).
-
----
-
-## 12. Development timeline
-| Date | Milestone |
-|---|---|
-| 3 Dec 2026 | Repository set up; React app created; AI and voice module (Aadhaar reader, ElevenLabs, ADK agent); FastAPI backend and database |
-| 4 Dec 2026 | Text-to-speech in Kannada and Hindi; backend APIs and security features; function documentation |
-| 5 Dec 2026 | Backend functions and endpoints completed |
-| 7 Dec 2026 | Form filler, demo forms, tests and evaluation; agent chat endpoint; branches merged into the backend |
-| 10 Dec 2026 | React app moved to `frontend/`; integration merged into `main` (PR #1); voice extension (PR #2); repository cleanup (PR #3); Nemotron voice brain (PR #4) |
 
 ---
 
