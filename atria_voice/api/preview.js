@@ -66,6 +66,12 @@ module.exports = async (req, res) => {
     setGuest(res, g);
     return send({ok: true, user: asUser(g)});
   }
+  if (path.endsWith('/api/open')) { // the assistant needs the person's own Chrome and microphone: the page shows how to run it
+    if (!guest) return send({ok: false, error: 'Please sign in first.'});
+    let link; try { link = new URL(/^[a-z]+:\/\//i.test(String(body.url || '').trim()) ? String(body.url).trim() : 'https://' + String(body.url || '').trim()); } catch (e) { link = null; }
+    if (!link || !['http:', 'https:'].includes(link.protocol) || !link.hostname.includes('.')) return send({ok: false, error: 'That is not a website link. Example: https://example.gov.in/apply'});
+    return send({ok: false, needsApp: true, url: link.href});
+  }
   return send({ok: false, error: WHERE});
 };
 
