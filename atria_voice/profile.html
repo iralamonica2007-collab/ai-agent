@@ -55,6 +55,8 @@ h2{font:700 1.3rem/1.2 var(--ui);letter-spacing:-.015em;margin-bottom:18px}
       <div><dt>Email</dt><dd id="dEmail"></dd></div>
       <div><dt>Mobile</dt><dd id="dPhone"></dd></div>
       <div><dt>Assistant language</dt><dd id="dLang"></dd></div>
+      <div id="rGender" hidden><dt>Gender</dt><dd id="dGender"></dd></div>
+      <div id="rAge" hidden><dt>Age</dt><dd id="dAge"></dd></div>
       <div><dt>Member since</dt><dd id="dSince"></dd></div>
     </dl>
   </aside>
@@ -105,6 +107,7 @@ function paint(u) {
   $('avatar').textContent = (u.name || '?').trim()[0].toUpperCase(); $('name').textContent = u.name; $('method').textContent = METHOD[u.method];
   $('dEmail').textContent = u.email || 'not added'; $('dPhone').textContent = u.phone ? u.phone.replace(/(\d{5})(\d{5})/, '$1 $2') : 'not added'; $('dLang').textContent = LANG[u.lang];
   $('dSince').textContent = new Date(u.created * 1000).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'});
+  $('rGender').hidden = !u.gender; $('dGender').textContent = u.gender || ''; $('rAge').hidden = !u.age; $('dAge').textContent = u.age || '';
   $('fName').value = u.name; $('fPhone').value = u.phone || ''; $('fLang').value = u.lang;
   const g = u.isGuest; $('guestNote').hidden = !g; $('fName').disabled = g; $('fPhone').disabled = g;
 }
