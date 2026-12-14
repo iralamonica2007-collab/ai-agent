@@ -46,6 +46,11 @@ def init():
         CREATE TABLE IF NOT EXISTS history(
             id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, url TEXT NOT NULL, opened INTEGER NOT NULL);
         """)
+        for column in ("gender TEXT", "age INTEGER"):  # added later: older databases get the new columns once
+            try:
+                c.execute("ALTER TABLE users ADD COLUMN " + column)
+            except sqlite3.OperationalError:
+                pass  # the column is already there
 
 
 # ---------- small checks ----------
@@ -55,6 +60,22 @@ def clean_name(name):
     if not 2 <= len(name) <= 60:
         raise AuthError("Enter your name (2 to 60 letters).")
     return name
+
+
+GENDERS = ("female", "male", "other", "prefer not to say")
+
+
+def clean_guest(gender, age):
+    gender = str(gender or "").strip().lower()
+    if gender not in GENDERS:
+        raise AuthError("Choose your gender.")
+    try:
+        age = int(str(age or "").strip())
+    except ValueError:
+        raise AuthError("Enter your age in numbers.")
+    if not 5 <= age <= 120:
+        raise AuthError("Enter an age between 5 and 120.")
+    return gender, age
 
 
 def clean_email(email):
@@ -130,7 +151,8 @@ def end_session(token):
 def public(user):
     method = "guest" if user["is_guest"] else "google" if user["google_sub"] else "email" if user["pw"] else "phone"
     return {"id": user["id"], "name": user["name"], "email": user["email"], "phone": user["phone"], "method": method,
-            "isGuest": bool(user["is_guest"]), "lang": user["lang"], "created": user["created"]}
+            "isGuest": bool(user["is_guest"]), "lang": user["lang"], "created": user["created"],
+            "gender": user["gender"] if "gender" in user.keys() else None, "age": user["age"] if "age" in user.keys() else None}
 
 
 # ---------- the ways in ----------
@@ -209,9 +231,12 @@ def google(credential, client_id):
         return c.execute("INSERT INTO users(name, email, google_sub, created) VALUES(?,?,?,?)", (name, email, sub, int(time.time()))).lastrowid
 
 
-def guest():
+def guest(name, gender, age):
+    """A guest gives only a name, gender and age. No email, phone or password; the session lasts a day."""
+    name = clean_name(name)
+    gender, age = clean_guest(gender, age)
     with db() as c:
-        return c.execute("INSERT INTO users(name, is_guest, created) VALUES(?,?,?)", ("Guest %04d" % secrets.randbelow(10000), 1, int(time.time()))).lastrowid
+        return c.execute("INSERT INTO users(name, is_guest, gender, age, created) VALUES(?,?,?,?,?)", (name, 1, gender, age, int(time.time()))).lastrowid
 
 
 # ---------- profile and history ----------

@@ -128,7 +128,7 @@ def make_handler(agent, loop, port):
             if path == "/api/google":
                 return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.google(body.get("credential"), GOOGLE_CLIENT_ID)))
             if path == "/api/guest":
-                return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.guest(), guest=True))
+                return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.guest(body.get("name"), body.get("gender"), body.get("age")), guest=True))
             if path == "/api/signout":
                 auth.end_session(self.token())
                 return self.reply(200, {"ok": True}, cookie="fm_session=; %s; Max-Age=0" % COOKIE_FLAGS)

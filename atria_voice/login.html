@@ -159,6 +159,17 @@ dialog code{background:var(--violet-soft);padding:2px 7px;border-radius:6px;font
       <button class="link" id="phBack" type="button">← Use another way to sign in</button>
     </div>
 
+    <div class="view" id="vGuest">
+      <form id="fGuest" novalidate>
+        <div class="fl"><input id="gName" type="text" autocomplete="name" maxlength="60" placeholder=" "><label for="gName">Your name</label></div>
+        <div class="fl"><select id="gGender"><option value="">Choose</option><option value="female">Female</option><option value="male">Male</option><option value="other">Other</option><option value="prefer not to say">Prefer not to say</option></select><label for="gGender">Gender</label></div>
+        <div class="fl"><input id="gAge" type="number" inputmode="numeric" min="5" max="120" placeholder=" "><label for="gAge">Age</label></div>
+        <div class="msg" id="eGuest" role="alert"></div>
+        <button class="btn go" id="bGuestGo" type="submit"><span class="t">Continue as guest</span></button>
+      </form>
+      <button class="link" id="gBack" type="button">← Use another way to sign in</button>
+    </div>
+
     <p class="fine"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>We never ask for your Aadhaar number.</p>
   </div>
 </main>
@@ -207,9 +218,10 @@ function setMode(m) {
   moveBar(); const f = up ? $('fUp') : $('fIn'); f.style.animation = 'none'; void f.offsetWidth; f.style.animation = 'in .38s var(--ease)';
 }
 function showView(id) {
-  ['vMain', 'vPhone'].forEach(v => $(v).classList.toggle('on', v === id));
-  const ph = id === 'vPhone'; $('tabs').classList.toggle('hide', ph);
-  if (ph) { $('title').textContent = 'Sign in with a code'; $('sub').textContent = 'We send a 6 digit code to the number you signed up with.'; }
+  ['vMain', 'vPhone', 'vGuest'].forEach(v => $(v).classList.toggle('on', v === id));
+  const ph = id === 'vPhone'; $('tabs').classList.toggle('hide', id !== 'vMain');
+  if (id === 'vGuest') { $('title').textContent = 'Continue as a guest'; $('sub').textContent = 'Just your name, gender and age. No email or password.'; }
+  else if (ph) { $('title').textContent = 'Sign in with a code'; $('sub').textContent = 'We send a 6 digit code to the number you signed up with.'; }
   else setMode(mode);
 }
 tabs.in.onclick = () => setMode('in'); tabs.up.onclick = () => setMode('up');
@@ -279,7 +291,13 @@ async function verify() {
 $('bVerify').onclick = verify;
 
 /* ---------- guest ---------- */
-$('bGuest').onclick = async () => { try { await api('/api/guest'); location.href = next; } catch (x) { bad(null, mode === 'up' ? $('eUp') : $('eIn'), x.message); } };
+$('bGuest').onclick = () => { showView('vGuest'); $('gName').focus(); };
+$('gBack').onclick = () => showView('vMain');
+$('fGuest').onsubmit = async e => {
+  e.preventDefault(); const b = $('bGuestGo'); work(b, true);
+  try { await api('/api/guest', {name: $('gName').value, gender: $('gGender').value, age: $('gAge').value}); success(b, () => location.href = next); }
+  catch (x) { work(b, false); bad($('gName').parentElement, $('eGuest'), x.message); }
+};
 
 /* ---------- Google ---------- */
 fetch('/api/config').then(r => r.json()).then(cfg => {
@@ -294,6 +312,12 @@ fetch('/api/config').then(r => r.json()).then(cfg => {
 
 /* already signed in? go straight on */
 fetch('/api/me').then(r => r.json()).then(d => { if (d.user) location.replace(next); }).catch(() => {});
+</script>
+<script>/* online preview only: the stand-in server says preview:true; the real server never does */
+fetch('/api/config').then(r => r.json()).then(c => { if (!c.preview) return; const b = document.createElement('div'); b.setAttribute('role', 'note');
+  b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:10px 16px;background:#1f1a3d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-align:center';
+  b.innerHTML = 'Online preview. Sign-in and the voice assistant run on your computer: <a style="color:#fab932" href="https://github.com/iralamonica2007-collab/ai-agent">download FormMitra</a> and double-click start_voice_assistant.bat.';
+  document.body.appendChild(b); }).catch(() => {});
 </script>
 </body>
 </html>

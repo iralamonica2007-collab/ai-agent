@@ -150,3 +150,31 @@ def test_brain_echoed_value_is_never_an_answer():
 def test_brain_named_option_counts_as_an_answer():
     assert brain.think(CHOICE, say('{"intent":"skip","value":"B"}'))["intent"] == "answer"
     assert brain.think(CHOICE, say('```json\n{"intent":"answer","value":"B"}\n```'))["value"] == "B"
+
+
+# ---------- guest: only name, gender and age ----------
+
+def test_guest_needs_only_name_gender_and_age(fresh_db):
+    uid = auth.guest("Asha Rao", "Female", "34")
+    with auth.db() as c:
+        user = c.execute("SELECT * FROM users WHERE id = ?", (uid,)).fetchone()
+    info = auth.public(user)
+    assert info["isGuest"] and info["name"] == "Asha Rao" and info["gender"] == "female" and info["age"] == 34
+    assert info["email"] is None and info["phone"] is None and user["pw"] is None
+
+
+@pytest.mark.parametrize("name, gender, age", [("", "female", "30"), ("Asha", "", "30"), ("Asha", "robot", "30"), ("Asha", "male", "abc"), ("Asha", "male", "2"), ("Asha", "male", "300")])
+def test_guest_details_are_checked(fresh_db, name, gender, age):
+    with pytest.raises(auth.AuthError):
+        auth.guest(name, gender, age)
+
+
+def test_old_database_gets_the_new_guest_columns(tmp_path, monkeypatch):
+    import sqlite3
+    old = tmp_path / "old.db"
+    with sqlite3.connect(old) as c:  # a database made before gender and age existed
+        c.execute("CREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, phone TEXT UNIQUE, pw TEXT, google_sub TEXT, is_guest INTEGER NOT NULL DEFAULT 0, lang TEXT NOT NULL DEFAULT 'en', created INTEGER NOT NULL)")
+    monkeypatch.setattr(auth, "DB", old)
+    auth.init()
+    auth.init()  # running twice must not fail
+    assert auth.guest("Asha Rao", "female", 34)
