@@ -15,8 +15,14 @@ load_dotenv()  # reads the .env file
 ph = PasswordHasher()
 
 # Database connection and login settings used by the functions below
-DB_PATH = "ai_agent.db"
-engine = create_engine(f"sqlite:///{DB_PATH}")
+def normalize_db_url(url):
+    """The database address. Some hosts still give 'postgres://', which SQLAlchemy no longer accepts."""
+    return "postgresql://" + url[len("postgres://"):] if url.startswith("postgres://") else url
+
+
+# DATABASE_URL = the hosted database (for example Postgres). Without it, a local SQLite file is used, as before.
+DATABASE_URL = normalize_db_url(os.getenv("DATABASE_URL", "sqlite:///ai_agent.db"))
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SECRET_KEY = os.getenv("JWT_SECRET")
 ALGORITHM = "HS256"
@@ -24,6 +30,9 @@ ACCESS_TOKEN_EXPIRY = 60  # mins
 
 if not SECRET_KEY:
     raise Exception("JWT_SECRET is missing. Add it to your .env file.")
+# Outside demo mode (that is, when deployed) the secret must be long and real, not the example from .env.example.
+if os.getenv("DEMO_MODE") != "true" and (SECRET_KEY == "replace-with-a-long-random-secret" or len(SECRET_KEY) < 32):
+    raise Exception('JWT_SECRET is too weak for a deployed site. Make one with: python -c "import secrets; print(secrets.token_urlsafe(48))"')
 
 # Create base class
 Base = declarative_base()
