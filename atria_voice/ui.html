@@ -433,11 +433,5 @@ $('meBtn').onclick = () => { const o = $('menu').hidden; $('menu').hidden = !o; 
 document.addEventListener('click', e => { if (!e.target.closest('#me')) { $('menu').hidden = true; $('meBtn').setAttribute('aria-expanded', false); } });
 $('meOut').onclick = async () => { try { await fetch('/api/signout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'}); } catch (e) {} ME = null; $('menu').hidden = true; showMe(); };
 </script>
-<script>/* online preview only: the stand-in server says preview:true; the real server never does */
-fetch('/api/config').then(r => r.json()).then(c => { if (!c.preview) return; const b = document.createElement('div'); b.setAttribute('role', 'note');
-  b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:10px 16px;background:#1f1a3d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-align:center';
-  b.textContent = 'Online version: sign up, sign in or continue as a guest. The voice assistant itself runs on a computer with FormMitra.';
-  document.body.appendChild(b); }).catch(() => {});
-</script>
 </body>
 </html>
