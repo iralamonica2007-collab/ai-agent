@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 sqlalchemy
+psycopg2-binary  # Postgres driver, used when DATABASE_URL points to a hosted database
 pyjwt
 python-multipart
 python-dotenv
