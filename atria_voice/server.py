@@ -41,11 +41,15 @@ def load_env():  # lets anyone turn Google sign-in on by editing a .env file, wi
 load_env()
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()  # from Google Cloud Console; see the README
 COOKIE_FLAGS = "HttpOnly; SameSite=Strict; Path=/" + ("; Secure" if os.environ.get("COOKIE_SECURE") == "1" else "")  # set COOKIE_SECURE=1 when the site is served over https
-DEMO_OTP = os.environ.get("DEMO_OTP", "1") != "0"  # no SMS service is connected, so the code is shown on screen unless this is 0
+ONLINE = bool(os.environ.get("VERCEL"))  # running as the public website (Vercel), not on someone's computer
+# No SMS service is connected, so the code is shown on screen. Never online: anyone could then sign in as any phone number.
+DEMO_OTP = os.environ.get("DEMO_OTP", "1") != "0" and not ONLINE
 
 
 def make_handler(agent, loop, port):
     own = {"127.0.0.1:%d" % port, "localhost:%d" % port}
+    # online, the site's own addresses (Vercel sets these) plus any extra ones in PUBLIC_HOSTS
+    own |= {h for h in [os.environ.get(k, "") for k in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL")] + os.environ.get("PUBLIC_HOSTS", "").split(",") if h.strip()}
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, code, body, kind="application/json", cookie=None, location=None):
@@ -88,7 +92,7 @@ def make_handler(agent, loop, port):
                 if photo.parent == (HERE / "img").resolve() and photo.suffix.lower() in KINDS and photo.is_file():
                     return self.reply(200, photo.read_bytes(), KINDS[photo.suffix.lower()])
             if path == "/api/config":
-                return self.reply(200, {"googleClientId": GOOGLE_CLIENT_ID or None, "demoCode": DEMO_OTP})
+                return self.reply(200, {"googleClientId": GOOGLE_CLIENT_ID or None, "demoCode": DEMO_OTP, "phone": DEMO_OTP, "preview": ONLINE})
             if path == "/api/me":
                 user = self.user()
                 return self.reply(200, {"user": auth.public(user) if user else None, "history": auth.history(user["id"]) if user else []})
@@ -120,6 +124,8 @@ def make_handler(agent, loop, port):
             if path == "/api/signin":
                 return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.signin(body.get("email"), body.get("password"))))
             if path == "/api/phone/start":
+                if not DEMO_OTP:  # shortcut: no SMS service yet, so phone sign-in is off online. Add an SMS gateway to turn it on.
+                    return self.reply(400, {"ok": False, "error": "Phone sign-in is not available online yet. Use email, or continue as a guest."})
                 phone, code = auth.start_phone(body.get("phone"))
                 print("FormMitra sign-in code for %s: %s   (no SMS service is connected, so it is shown here)" % (phone, code), flush=True)
                 return self.reply(200, {"ok": True, "demoCode": code if DEMO_OTP else None})
@@ -142,6 +148,8 @@ def make_handler(agent, loop, port):
                 return self.reply(200, {"ok": True}, cookie="fm_session=; %s; Max-Age=0" % COOKIE_FLAGS)
             if path == "/api/open":
                 url = check_url(str(body.get("url", "")), bool(body.get("govOnly")))
+                if ONLINE:  # the voice assistant needs the person's own Chrome and microphone; the page explains
+                    return self.reply(200, {"ok": False, "needsApp": True, "url": url})
                 if agent is None:
                     return self.reply(503, {"ok": False, "error": "The voice assistant needs two more packages. Run: pip install playwright edge-tts, then start FormMitra again."})
                 try:

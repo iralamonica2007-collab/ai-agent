@@ -1,8 +1,27 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/ui.html" },
-    { "source": "/login", "destination": "/login.html" },
-    { "source": "/profile", "destination": "/profile.html" },
-    { "source": "/api/(.*)", "destination": "/api/preview" }
+    {
+      "source": "/",
+      "destination": "/ui.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/login.html"
+    },
+    {
+      "source": "/profile",
+      "destination": "/profile.html"
+    },
+    {
+      "source": "/api/(.*)",
+      "destination": "/api/index"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/:file*.(py|txt|md|json)",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

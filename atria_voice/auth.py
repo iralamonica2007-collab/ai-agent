@@ -1,6 +1,6 @@
 # FILE: atria_voice/auth.py  (Raju)
 # What it does : Accounts for the FormMitra website: sign up, sign in, phone code, Google, guest, profile, history.
-# Where it is stored : formmitra.db next to this file (SQLite, never committed).
+# Where it is stored : formmitra.db next to this file (SQLite, never committed), or the hosted Postgres in DATABASE_URL when online.
 # Passwords are never stored, only a salted scrypt hash. A session is a random token; only its hash is stored.
 
 import hashlib
@@ -20,37 +20,92 @@ SESSION_DAYS = 14
 GUEST_HOURS = 24
 OTP_MINUTES = 5
 
-_fails = {}  # key -> times of recent failed tries (in memory, resets when the program restarts)
-_otps = {}   # phone -> {"hash", "expires", "tries"}
+# Online (Vercel) the database is a hosted Postgres; on a computer it is the SQLite file. Same tables, same code.
+DATABASE_URL = (os.environ.get("DATABASE_URL") or os.environ.get("POSTGRES_URL") or "").strip()
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+if DATABASE_URL:
+    import psycopg2
+    import psycopg2.extras
+    INTEGRITY = (sqlite3.IntegrityError, psycopg2.IntegrityError)
+else:
+    INTEGRITY = (sqlite3.IntegrityError,)
 
 
 class AuthError(Exception):
     """A problem the user can fix; the message is safe to show."""
 
 
+class _Result:
+    """What sqlite3 gives back after execute(): rows to read, and the new row's id."""
+
+    def __init__(self, cur, lastrowid):
+        self.cur, self.lastrowid, self.rowcount = cur, lastrowid, cur.rowcount
+
+    def fetchone(self):
+        return self.cur.fetchone()
+
+    def fetchall(self):
+        return self.cur.fetchall()
+
+    def __iter__(self):
+        return iter(self.cur.fetchall())
+
+
+class _Pg:
+    """Postgres with the same small interface as sqlite3: c.execute(sql with ?, args) -> .fetchone() / .fetchall() / .lastrowid."""
+
+    def __init__(self):
+        self.conn = psycopg2.connect(DATABASE_URL, cursor_factory=psycopg2.extras.RealDictCursor, connect_timeout=10)
+
+    def execute(self, sql, args=()):
+        sql = sql.replace("?", "%s")
+        returning = sql.lstrip().upper().startswith("INSERT INTO USERS") or sql.lstrip().upper().startswith("INSERT INTO HISTORY")
+        cur = self.conn.cursor()
+        cur.execute(sql + (" RETURNING id" if returning else ""), tuple(args))
+        return _Result(cur, cur.fetchone()["id"] if returning else None)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, *rest):
+        (self.conn.rollback if kind else self.conn.commit)()
+        self.conn.close()
+
+
 def db():
+    if DATABASE_URL:
+        return _Pg()
     conn = sqlite3.connect(DB)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys=ON")
     return conn
 
 
+ID = "SERIAL PRIMARY KEY" if DATABASE_URL else "INTEGER PRIMARY KEY"
+TABLES = [
+    "CREATE TABLE IF NOT EXISTS users(id %s, name TEXT NOT NULL, email TEXT UNIQUE, phone TEXT UNIQUE, pw TEXT, google_sub TEXT,"
+    " is_guest INTEGER NOT NULL DEFAULT 0, lang TEXT NOT NULL DEFAULT 'en', created BIGINT NOT NULL)" % ID,
+    "CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires BIGINT NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS history(id %s, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, url TEXT NOT NULL, opened BIGINT NOT NULL)" % ID,
+    # wrong tries and phone codes live in the database, so they still count when the website runs on many servers (online)
+    "CREATE TABLE IF NOT EXISTS fails(key TEXT NOT NULL, at DOUBLE PRECISION NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS otps(phone TEXT PRIMARY KEY, hash TEXT NOT NULL, expires DOUBLE PRECISION NOT NULL, tries INTEGER NOT NULL DEFAULT 0)",
+]
+
+
 def init():
     with db() as c:
-        c.executescript("""
-        CREATE TABLE IF NOT EXISTS users(
-            id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, phone TEXT UNIQUE,
-            pw TEXT, google_sub TEXT, is_guest INTEGER NOT NULL DEFAULT 0, lang TEXT NOT NULL DEFAULT 'en', created INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS sessions(
-            token TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS history(
-            id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, url TEXT NOT NULL, opened INTEGER NOT NULL);
-        """)
+        for table in TABLES:
+            c.execute(table)
         for column in ("gender TEXT", "age INTEGER"):  # added later: older databases get the new columns once
-            try:
-                c.execute("ALTER TABLE users ADD COLUMN " + column)
-            except sqlite3.OperationalError:
-                pass  # the column is already there
+            if DATABASE_URL:
+                c.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS " + column)
+            else:
+                try:
+                    c.execute("ALTER TABLE users ADD COLUMN " + column)
+                except sqlite3.OperationalError:
+                    pass  # the column is already there
 
 
 # ---------- small checks ----------
@@ -98,12 +153,14 @@ def clean_phone(phone, required=False):
 
 def too_many(key, limit=5, window=900):
     now = time.time()
-    _fails[key] = [t for t in _fails.get(key, []) if now - t < window]
-    return len(_fails[key]) >= limit
+    with db() as c:
+        c.execute("DELETE FROM fails WHERE at < ?", (now - 3600,))  # nothing older than an hour is ever needed
+        return c.execute("SELECT COUNT(*) AS n FROM fails WHERE key = ? AND at > ?", (key, now - window)).fetchone()["n"] >= limit
 
 
 def failed(key):
-    _fails.setdefault(key, []).append(time.time())
+    with db() as c:
+        c.execute("INSERT INTO fails(key, at) VALUES(?, ?)", (key, time.time()))
 
 
 # ---------- passwords and sessions ----------
@@ -164,7 +221,7 @@ def signup(name, email, phone, password):
     try:
         with db() as c:
             c.execute("INSERT INTO users(name, email, phone, pw, created) VALUES(?,?,?,?,?)", (name, email, phone, hash_pw(password), int(time.time())))
-    except sqlite3.IntegrityError:
+    except INTEGRITY:
         raise AuthError("That email or phone number already has an account. Try signing in.")
 
 
@@ -189,23 +246,28 @@ def start_phone(phone):
             raise AuthError("No account uses this number. Sign up first, then sign in.")
     failed("otp:" + phone)  # counts the request, not a failure
     code = "%06d" % secrets.randbelow(1000000)
-    _otps[phone] = {"hash": _hash_token(phone + code), "expires": time.time() + OTP_MINUTES * 60, "tries": 0}
+    with db() as c:
+        c.execute("DELETE FROM otps WHERE phone = ?", (phone,))
+        c.execute("INSERT INTO otps(phone, hash, expires, tries) VALUES(?, ?, ?, 0)", (phone, _hash_token(phone + code), time.time() + OTP_MINUTES * 60))
     return phone, code  # the caller decides how the code reaches the person (SMS gateway, or shown on screen in demo mode)
 
 
 def verify_phone(phone, code):
     phone = clean_phone(phone, required=True)
-    entry = _otps.get(phone)
+    with db() as c:  # count this try first and save it, so refusing below cannot undo it
+        entry = c.execute("SELECT hash, expires, tries FROM otps WHERE phone = ?", (phone,)).fetchone()
+        if entry:
+            c.execute("UPDATE otps SET tries = tries + 1 WHERE phone = ?", (phone,))
     if not entry or entry["expires"] < time.time():
         raise AuthError("That code has expired. Ask for a new one.")
-    entry["tries"] += 1
-    if entry["tries"] > 5:
-        _otps.pop(phone, None)
+    if entry["tries"] + 1 > 5:
+        with db() as c:
+            c.execute("DELETE FROM otps WHERE phone = ?", (phone,))
         raise AuthError("Too many wrong codes. Ask for a new one.")
     if not hmac.compare_digest(entry["hash"], _hash_token(phone + re.sub(r"\D", "", str(code or "")))):
         raise AuthError("That code is not right.")
-    _otps.pop(phone, None)
     with db() as c:
+        c.execute("DELETE FROM otps WHERE phone = ?", (phone,))  # a code works once
         return c.execute("SELECT id FROM users WHERE phone = ?", (phone,)).fetchone()["id"]
 
 
@@ -251,7 +313,7 @@ def update_profile(user, name, phone, lang):
     try:
         with db() as c:
             c.execute("UPDATE users SET name = ?, phone = ?, lang = ? WHERE id = ?", (name, phone, lang, user["id"]))
-    except sqlite3.IntegrityError:
+    except INTEGRITY:
         raise AuthError("Another account already uses that phone number.")
 
 

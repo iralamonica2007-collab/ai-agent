@@ -1,4 +1,5 @@
-*.py
-*.db
+# never upload these
 .env
+*.db
 __pycache__
+atria_voice.py
