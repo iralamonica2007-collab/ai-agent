@@ -91,6 +91,9 @@ TABLES = [
     # wrong tries and phone codes live in the database, so they still count when the website runs on many servers (online)
     "CREATE TABLE IF NOT EXISTS fails(key TEXT NOT NULL, at DOUBLE PRECISION NOT NULL)",
     "CREATE TABLE IF NOT EXISTS otps(phone TEXT PRIMARY KEY, hash TEXT NOT NULL, expires DOUBLE PRECISION NOT NULL, tries INTEGER NOT NULL DEFAULT 0)",
+    # one-use tickets that let the voice server check a person is signed in here, and small settings (the voice server's address)
+    "CREATE TABLE IF NOT EXISTS tickets(hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires DOUBLE PRECISION NOT NULL)",
+    "CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value TEXT NOT NULL)",
 ]
 
 
@@ -299,6 +302,37 @@ def guest(name, gender, age):
     gender, age = clean_guest(gender, age)
     with db() as c:
         return c.execute("INSERT INTO users(name, is_guest, gender, age, created) VALUES(?,?,?,?,?)", (name, 1, gender, age, int(time.time()))).lastrowid
+
+
+# ---------- the voice server: tickets and its address ----------
+
+def new_ticket(user_id, seconds=120):
+    """A one-use pass for the voice server, valid for 2 minutes. Only its hash is stored."""
+    ticket = secrets.token_urlsafe(24)
+    with db() as c:
+        c.execute("DELETE FROM tickets WHERE expires < ?", (time.time(),))
+        c.execute("INSERT INTO tickets(hash, user_id, expires) VALUES(?, ?, ?)", (_hash_token(ticket), user_id, time.time() + seconds))
+    return ticket
+
+
+def use_ticket(ticket):
+    """The voice server asks: is this ticket real? Answers the person (id, name) once; the ticket is then gone."""
+    with db() as c:
+        row = c.execute("SELECT t.user_id, t.expires, u.name FROM tickets t JOIN users u ON u.id = t.user_id WHERE t.hash = ?", (_hash_token(str(ticket or "")),)).fetchone()
+        c.execute("DELETE FROM tickets WHERE hash = ?", (_hash_token(str(ticket or "")),))
+    return {"id": row["user_id"], "name": row["name"]} if row and row["expires"] > time.time() else None
+
+
+def set_setting(key, value):
+    with db() as c:
+        c.execute("DELETE FROM settings WHERE key = ?", (key,))
+        c.execute("INSERT INTO settings(key, value) VALUES(?, ?)", (key, value))
+
+
+def get_setting(key):
+    with db() as c:
+        row = c.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return row["value"] if row else None
 
 
 # ---------- profile and history ----------

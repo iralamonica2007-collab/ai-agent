@@ -13,6 +13,10 @@
       "destination": "/profile.html"
     },
     {
+      "source": "/voice",
+      "destination": "/voice.html"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index"
     }

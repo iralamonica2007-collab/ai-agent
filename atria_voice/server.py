@@ -7,6 +7,8 @@
 
 import argparse
 import asyncio
+import hmac
+import re
 import json
 import os
 import threading
@@ -14,6 +16,7 @@ import webbrowser
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import parse_qs, urlparse
 
 import auth
 from links import check_url
@@ -24,7 +27,7 @@ except ImportError:
     VoiceAgent = None
 
 HERE = Path(__file__).parent
-PAGES = {"/": "ui.html", "/index.html": "ui.html", "/login": "login.html", "/profile": "profile.html", "/site.css": "site.css"}
+PAGES = {"/": "ui.html", "/index.html": "ui.html", "/login": "login.html", "/profile": "profile.html", "/voice": "voice.html", "/site.css": "site.css"}
 KINDS = {".html": "text/html", ".css": "text/css", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 def load_env():  # lets anyone turn Google sign-in on by editing a .env file, without a command line
     for file in (HERE / ".env", HERE.parent / ".env"):  # this folder first, then the project's root .env (where NVIDIA_API_KEY lives)
@@ -41,7 +44,9 @@ def load_env():  # lets anyone turn Google sign-in on by editing a .env file, wi
 load_env()
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()  # from Google Cloud Console; see the README
 COOKIE_FLAGS = "HttpOnly; SameSite=Strict; Path=/" + ("; Secure" if os.environ.get("COOKIE_SECURE") == "1" else "")  # set COOKIE_SECURE=1 when the site is served over https
-ONLINE = bool(os.environ.get("VERCEL"))  # running as the public website (Vercel), not on someone's computer
+ONLINE = bool(os.environ.get("VERCEL"))
+# where the voice server may live: free https tunnels, or this computer while testing
+LIVE_URL_OK = re.compile(r"^https://[a-z0-9-]+\.(lhr\.life|localhost\.run|trycloudflare\.com)$" + ("" if os.environ.get("VERCEL") else r"|^http://(localhost|127\.0\.0\.1):\d+$"))  # running as the public website (Vercel), not on someone's computer
 # No SMS service is connected, so the code is shown on screen. Never online: anyone could then sign in as any phone number.
 DEMO_OTP = os.environ.get("DEMO_OTP", "1") != "0" and not ONLINE
 
@@ -93,6 +98,9 @@ def make_handler(agent, loop, port):
                     return self.reply(200, photo.read_bytes(), KINDS[photo.suffix.lower()])
             if path == "/api/config":
                 return self.reply(200, {"googleClientId": GOOGLE_CLIENT_ID or None, "demoCode": DEMO_OTP, "phone": DEMO_OTP, "preview": ONLINE})
+            if path == "/api/live/check":  # the voice server asks whether a ticket is real (server to server)
+                who = auth.use_ticket(parse_qs(urlparse(self.path).query).get("ticket", [""])[0])
+                return self.reply(200, {"ok": bool(who), "user": who})
             if path == "/api/me":
                 user = self.user()
                 return self.reply(200, {"user": auth.public(user) if user else None, "history": auth.history(user["id"]) if user else []})
@@ -133,6 +141,15 @@ def make_handler(agent, loop, port):
                 return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.verify_phone(body.get("phone"), body.get("code"))))
             if path == "/api/google":
                 return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.google(body.get("credential"), GOOGLE_CLIENT_ID)))
+            if path == "/api/live/register":  # the voice server tells us its current public address
+                secret = os.environ.get("LIVE_REGISTER_SECRET", "")
+                url = str(body.get("url", "")).strip().rstrip("/")
+                if not secret or not hmac.compare_digest(secret, str(body.get("secret", ""))):
+                    return self.reply(403, {"ok": False, "error": "Not allowed."})
+                if not LIVE_URL_OK.match(url):
+                    return self.reply(400, {"ok": False, "error": "That address is not allowed."})
+                auth.set_setting("live_url", url)
+                return self.reply(200, {"ok": True})
             if path == "/api/guest":
                 return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.guest(body.get("name"), body.get("gender"), body.get("age")), guest=True))
             if path == "/api/signout":
@@ -140,6 +157,11 @@ def make_handler(agent, loop, port):
                 return self.reply(200, {"ok": True}, cookie="fm_session=; %s; Max-Age=0" % COOKIE_FLAGS)
             if not user:  # everything below needs a signed-in person (or a guest)
                 return self.reply(401, {"ok": False, "error": "Please sign in first."})
+            if path == "/api/live/ticket":  # a one-use pass so the voice server knows this person is signed in
+                live = auth.get_setting("live_url") or os.environ.get("LIVE_URL", "")
+                if not live:
+                    return self.reply(503, {"ok": False, "error": "Voice filling is switched off right now. Please try again later."})
+                return self.reply(200, {"ok": True, "ticket": auth.new_ticket(user["id"]), "liveUrl": live})
             if path == "/api/profile":
                 auth.update_profile(user, body.get("name"), body.get("phone"), body.get("lang"))
                 return self.reply(200, {"ok": True, "user": auth.public(auth.user_for(self.token()))})

@@ -406,7 +406,7 @@ $('form').addEventListener('submit', async e => {
     const r = await fetch('/api/open', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({url, lang, govOnly: $('gov').checked})});
     const d = await r.json();
     $('guide').hidden = !d.needsApp;
-    if (d.needsApp) { $('status').hidden = true; $('guideOpen').href = d.url; $('guide').scrollIntoView({block: 'nearest', behavior: 'smooth'}); }
+    if (d.needsApp) { location.href = '/voice?url=' + encodeURIComponent(d.url) + '&lang=' + lang; return; } // online: fill it by voice on our voice page
     else if (d.ok) { $('status').hidden = false; say('ok', t.ok); recent = [d.url, ...recent.filter(x => x !== d.url)].slice(0, 4); try { localStorage.setItem('recentLinks', JSON.stringify(recent)); } catch (e2) {} drawRecent(); }
     else { $('status').hidden = false; say('bad', d.error || t.off); }
   } catch (e3) { say('bad', t.off); }

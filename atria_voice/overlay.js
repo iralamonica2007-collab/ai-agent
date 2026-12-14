@@ -17,7 +17,7 @@
       greet: 'Hello. I will ask you a few questions and fill the form. Answer by speaking.',
       noHear: 'I did not hear you. Please try again, or type the answer.', noCatch: 'I did not catch that. Please say it again.', spell: 'Please spell it letter by letter.', noMatch: 'I could not find that option. Please say it again.',
       sure: v => `${v}. Is that correct?`, keep: (c, n) => `Country ${c}. Nationality ${n}.`,
-      skipped: 'Okay, I will leave that one for you.', leave: 'Do you want to leave this form and go to the website home page? What you typed may be lost. Say yes or no.', privacy: 'Some of what you say is processed by NVIDIA\'s AI service to understand you. Do not say passwords or card numbers.', resume: n => `${n} boxes are already filled. I will keep them and ask only the rest.`, options: l => `The options are: ${l}. Say the number or the name.`, which: l => `Did you mean: ${l}. Say the number.`, notDone: l => `I could not fill: ${l}. Please fill them yourself, and check everything. I have not ticked any box and I will not press the submit button.`,
+      skipped: 'Okay, I will leave that one for you.', doneRemote: 'All the details are filled in. Please check the picture of the form. When you are ready, tick the box and press Submit below.', leave: 'Do you want to leave this form and go to the website home page? What you typed may be lost. Say yes or no.', privacy: 'Some of what you say is processed by NVIDIA\'s AI service to understand you. Do not say passwords or card numbers.', resume: n => `${n} boxes are already filled. I will keep them and ask only the rest.`, options: l => `The options are: ${l}. Say the number or the name.`, which: l => `Did you mean: ${l}. Say the number.`, notDone: l => `I could not fill: ${l}. Please fill them yourself, and check everything. I have not ticked any box and I will not press the submit button.`,
       noForm: 'I could not find any form boxes on this page. Open the page that has the form and press Start again.', left: l => `Please fill these yourself: ${l}.`,
       noVoice: 'No Hindi/Kannada voice is installed on this PC, so I can only show the questions in writing. Add the voice in Windows Settings > Time & language > Speech.',
       done: 'All the details are filled in. Please check them. I have not ticked any box and I will not press the submit button. Please do that yourself.',
@@ -28,7 +28,7 @@
       greet: 'नमस्ते। मैं आपसे कुछ सवाल पूछकर फॉर्म भरूंगा। बोलकर जवाब दें।',
       noHear: 'मुझे सुनाई नहीं दिया। फिर से बोलें या टाइप करें।', noCatch: 'मैं समझ नहीं पाया। कृपया फिर से बोलें।', spell: 'कृपया अक्षर-अक्षर बोलकर बताइए।', noMatch: 'यह विकल्प नहीं मिला। कृपया फिर से बोलें।',
       sure: v => `${v}। सही है?`, keep: (c, n) => `देश ${c}। राष्ट्रीयता ${n}।`,
-      skipped: 'ठीक है, इसे आप खुद भर लें।', leave: 'क्या आप यह फॉर्म छोड़कर वेबसाइट के होम पेज पर जाना चाहते हैं? जो आपने भरा है वह जा सकता है। हाँ या नहीं बोलें।', privacy: 'आप जो बोलते हैं उसका कुछ हिस्सा समझने के लिए NVIDIA की AI सेवा से गुज़रता है। पासवर्ड या कार्ड नंबर न बोलें।', resume: n => `${n} बॉक्स पहले से भरे हैं। मैं उन्हें रखूंगा और बाकी ही पूछूंगा।`, options: l => `विकल्प ये हैं: ${l}। नंबर या नाम बोलें।`, which: l => `क्या आपका मतलब: ${l}। नंबर बोलें।`, notDone: l => `मैं ये नहीं भर पाया: ${l}। कृपया इन्हें खुद भरें और सब कुछ जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा।`,
+      skipped: 'ठीक है, इसे आप खुद भर लें।', doneRemote: 'सारी जानकारी भर दी गई है। फॉर्म की तस्वीर जांच लें। तैयार हों तो नीचे बॉक्स पर टिक करें और सबमिट दबाएं।', leave: 'क्या आप यह फॉर्म छोड़कर वेबसाइट के होम पेज पर जाना चाहते हैं? जो आपने भरा है वह जा सकता है। हाँ या नहीं बोलें।', privacy: 'आप जो बोलते हैं उसका कुछ हिस्सा समझने के लिए NVIDIA की AI सेवा से गुज़रता है। पासवर्ड या कार्ड नंबर न बोलें।', resume: n => `${n} बॉक्स पहले से भरे हैं। मैं उन्हें रखूंगा और बाकी ही पूछूंगा।`, options: l => `विकल्प ये हैं: ${l}। नंबर या नाम बोलें।`, which: l => `क्या आपका मतलब: ${l}। नंबर बोलें।`, notDone: l => `मैं ये नहीं भर पाया: ${l}। कृपया इन्हें खुद भरें और सब कुछ जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा।`,
       noForm: 'इस पेज पर मुझे कोई फॉर्म नहीं मिला। फॉर्म वाला पेज खोलें और फिर शुरू दबाएं।', left: l => `ये आप खुद भरें: ${l}।`,
       noVoice: 'इस पीसी में हिंदी आवाज़ नहीं है, इसलिए मैं सवाल सिर्फ़ लिखकर दिखाऊंगा। Windows Settings > Time & language > Speech में आवाज़ जोड़ें।',
       done: 'सारी जानकारी भर दी गई है। कृपया जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा। यह आप खुद करें।',
@@ -39,7 +39,7 @@
       greet: 'ನಮಸ್ಕಾರ. ನಾನು ಕೆಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ ಫಾರ್ಮ್ ತುಂಬುತ್ತೇನೆ. ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ.',
       noHear: 'ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.', noCatch: 'ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.', spell: 'ದಯವಿಟ್ಟು ಅಕ್ಷರ ಅಕ್ಷರವಾಗಿ ಹೇಳಿ.', noMatch: 'ಆ ಆಯ್ಕೆ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.',
       sure: v => `${v}. ಸರಿಯೇ?`, keep: (c, n) => `ದೇಶ ${c}. ರಾಷ್ಟ್ರೀಯತೆ ${n}.`,
-      skipped: 'ಸರಿ, ಇದನ್ನು ನೀವೇ ತುಂಬಿ.', leave: 'ಈ ಫಾರ್ಮ್ ಬಿಟ್ಟು ವೆಬ್‌ಸೈಟ್‌ನ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಬೇಕೇ? ನೀವು ತುಂಬಿದ್ದು ಹೋಗಬಹುದು. ಹೌದು ಅಥವಾ ಇಲ್ಲ ಹೇಳಿ.', privacy: 'ನೀವು ಹೇಳುವುದರ ಕೆಲವು ಭಾಗ ನಿಮ್ಮನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು NVIDIA ದ AI ಸೇವೆಯ ಮೂಲಕ ಹೋಗುತ್ತದೆ. ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ ಹೇಳಬೇಡಿ.', resume: n => `${n} ಪೆಟ್ಟಿಗೆಗಳು ಈಗಾಗಲೇ ತುಂಬಿವೆ. ಅವನ್ನು ಉಳಿಸಿ ಉಳಿದವನ್ನು ಮಾತ್ರ ಕೇಳುತ್ತೇನೆ.`, options: l => `ಆಯ್ಕೆಗಳು: ${l}. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.`, which: l => `ನೀವು ಹೇಳಿದ್ದು: ${l}. ಸಂಖ್ಯೆ ಹೇಳಿ.`, notDone: l => `ನನಗೆ ಇವನ್ನು ತುಂಬಲಾಗಲಿಲ್ಲ: ${l}. ದಯವಿಟ್ಟು ಇವನ್ನು ನೀವೇ ತುಂಬಿ, ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ.`,
+      skipped: 'ಸರಿ, ಇದನ್ನು ನೀವೇ ತುಂಬಿ.', doneRemote: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ಫಾರ್ಮ್‌ನ ಚಿತ್ರವನ್ನು ಪರಿಶೀಲಿಸಿ. ಸಿದ್ಧರಾದಾಗ ಕೆಳಗೆ ಪೆಟ್ಟಿಗೆಯನ್ನು ಟಿಕ್ ಮಾಡಿ ಸಬ್ಮಿಟ್ ಒತ್ತಿ.', leave: 'ಈ ಫಾರ್ಮ್ ಬಿಟ್ಟು ವೆಬ್‌ಸೈಟ್‌ನ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಬೇಕೇ? ನೀವು ತುಂಬಿದ್ದು ಹೋಗಬಹುದು. ಹೌದು ಅಥವಾ ಇಲ್ಲ ಹೇಳಿ.', privacy: 'ನೀವು ಹೇಳುವುದರ ಕೆಲವು ಭಾಗ ನಿಮ್ಮನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು NVIDIA ದ AI ಸೇವೆಯ ಮೂಲಕ ಹೋಗುತ್ತದೆ. ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ ಹೇಳಬೇಡಿ.', resume: n => `${n} ಪೆಟ್ಟಿಗೆಗಳು ಈಗಾಗಲೇ ತುಂಬಿವೆ. ಅವನ್ನು ಉಳಿಸಿ ಉಳಿದವನ್ನು ಮಾತ್ರ ಕೇಳುತ್ತೇನೆ.`, options: l => `ಆಯ್ಕೆಗಳು: ${l}. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.`, which: l => `ನೀವು ಹೇಳಿದ್ದು: ${l}. ಸಂಖ್ಯೆ ಹೇಳಿ.`, notDone: l => `ನನಗೆ ಇವನ್ನು ತುಂಬಲಾಗಲಿಲ್ಲ: ${l}. ದಯವಿಟ್ಟು ಇವನ್ನು ನೀವೇ ತುಂಬಿ, ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ.`,
       noForm: 'ಈ ಪುಟದಲ್ಲಿ ನನಗೆ ಯಾವುದೇ ಫಾರ್ಮ್ ಸಿಗಲಿಲ್ಲ. ಫಾರ್ಮ್ ಇರುವ ಪುಟ ತೆರೆದು ಮತ್ತೆ ಆರಂಭಿಸಿ ಒತ್ತಿ.', left: l => `ಇವನ್ನು ನೀವೇ ತುಂಬಿ: ${l}.`,
       noVoice: 'ಈ ಪಿಸಿಯಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಾನು ಪ್ರಶ್ನೆಗಳನ್ನು ಬರಹದಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸುತ್ತೇನೆ. Windows Settings > Time & language > Speech ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿಸಿ.',
       done: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಮತ್ತು ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ. ಅದನ್ನು ನೀವೇ ಮಾಡಿ.',
@@ -237,7 +237,7 @@
   const T = () => TXT[lang];
   const hasVoice = () => lang === 'en' || !!window.__speak || speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith(lang));
   async function say(text) {
-    if (lang !== 'en' && window.__speak) { try { await window.__speak(text, lang); return; } catch (e) {} } // Hindi / Kannada: voice from the Python launcher
+    if ((lang !== 'en' || window.__remote) && window.__speak) { try { await window.__speak(text, lang); return; } catch (e) {} } // Hindi / Kannada from the Python launcher; in remote mode every sentence is spoken on the person's own phone
     return new Promise(res => {
       if (!('speechSynthesis' in window) || !hasVoice()) return res(); // no voice for this language: the text stays on the panel
       speechSynthesis.cancel();
@@ -383,7 +383,7 @@
     const box = document.getElementById('consent-checkbox');
     if (box) { box.scrollIntoView({block: 'center', behavior: 'smooth'}); box.style.outline = '4px solid #fab932'; }
     const missing = steps.filter(st => !filled(st)).map(stepName);
-    const m = (missing.length ? T().notDone(missing.join(', ')) : T().done) + (skipped.length ? ' ' + T().left(skipped.slice(0, 6).join(', ')) : '');
+    const m = (missing.length ? T().notDone(missing.join(', ')) : window.__remote ? T().doneRemote : T().done) + (skipped.length ? ' ' + T().left(skipped.slice(0, 6).join(', ')) : '');
     cap(m); await say(m); running = false; $('go').textContent = T().start; // keep the last message on the panel
   }
 
