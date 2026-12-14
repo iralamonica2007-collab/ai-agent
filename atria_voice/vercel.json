@@ -1,8 +1,12 @@
 {
+  "functions": {
+    "api/index.py": { "includeFiles": "{server,auth,links,brain}.py" }
+  },
   "rewrites": [
     { "source": "/", "destination": "/ui.html" },
     { "source": "/login", "destination": "/login.html" },
     { "source": "/profile", "destination": "/profile.html" },
-    { "source": "/api/(.*)", "destination": "/api/preview" }
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/(.*)\\.(py|txt|md)", "destination": "/not-found" }
   ]
 }

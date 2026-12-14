@@ -49,8 +49,6 @@ def test_government_only_rule(monkeypatch):
 @pytest.fixture
 def fresh_db(tmp_path, monkeypatch):
     monkeypatch.setattr(auth, "DB", tmp_path / "test.db")
-    monkeypatch.setattr(auth, "_fails", {})
-    monkeypatch.setattr(auth, "_otps", {})
     auth.init()
 
 

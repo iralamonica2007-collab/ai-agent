@@ -436,7 +436,7 @@ $('meOut').onclick = async () => { try { await fetch('/api/signout', {method: 'P
 <script>/* online preview only: the stand-in server says preview:true; the real server never does */
 fetch('/api/config').then(r => r.json()).then(c => { if (!c.preview) return; const b = document.createElement('div'); b.setAttribute('role', 'note');
   b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:9999;padding:10px 16px;background:#1f1a3d;color:#fff;font:600 14px/1.4 system-ui,sans-serif;text-align:center';
-  b.innerHTML = 'Online preview. Sign-in and the voice assistant run on your computer: <a style="color:#fab932" href="https://github.com/iralamonica2007-collab/ai-agent">download FormMitra</a> and double-click start_voice_assistant.bat.';
+  b.textContent = 'Online version: sign up, sign in or continue as a guest. The voice assistant itself runs on a computer with FormMitra.';
   document.body.appendChild(b); }).catch(() => {});
 </script>
 </body>

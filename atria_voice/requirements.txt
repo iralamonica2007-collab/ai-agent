@@ -1,0 +1,2 @@
+# For the online website (Vercel): the Postgres driver. The voice assistant on a computer uses the root requirements.txt.
+psycopg2-binary
