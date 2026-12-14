@@ -117,6 +117,9 @@ def is_government_url(url):
         return True
     if link.scheme != "https":
         return False
+    # Demo forms hosted online (for example on Vercel) are allowed only if their host is listed in DEMO_FORM_HOSTS (comma separated).
+    if host in [h.strip().lower() for h in os.getenv("DEMO_FORM_HOSTS", "").split(",") if h.strip()]:
+        return True
     return host == "gov.in" or host.endswith(".gov.in") or host == "nic.in" or host.endswith(".nic.in")
 
 

@@ -1,0 +1,12 @@
+.git
+.env
+*.db
+__pycache__
+.pytest_cache
+node_modules
+frontend
+atria_voice
+voice-extension
+tests
+evals
+docs
