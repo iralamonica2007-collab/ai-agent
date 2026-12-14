@@ -17,7 +17,9 @@ from agent.form_filling_agent.agent import root_agent
 
 app = FastAPI()
 # The React website runs on another port (5173), so the browser needs this to call our API
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# Only our own frontend may call this API from a browser. Set ALLOWED_ORIGINS to the real frontend address(es), comma separated, when deploying.
+ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=ORIGINS, allow_methods=["*"], allow_headers=["*"])
 # Initialize Google ADK AI Agent
 
 # Runs Monica's AI agent. A new chat is made on the first message of each form.

@@ -51,12 +51,23 @@ def _parse(text):
     if d.get("intent") not in INTENTS:
         return None
     d = {"intent": d["intent"], "value": str(d.get("value") or "").strip(), "say": str(d.get("say") or "").strip()}
-    if d["value"] and d["intent"] in ("skip", "repeat", "chat"):  # it named the value, so it was an answer (it sometimes mislabels "the energy one" as skip)
-        d["intent"] = "answer"
     if d["intent"] == "answer" and not d["value"]:
         return None
     if d["intent"] in ("help", "chat") and not d["say"]:
         return None
+    return d
+
+
+def _fix(d, options):
+    """The model sometimes labels 'the energy one' as skip but names the option. That is an answer only if the value really is one of the options;
+    otherwise a stray value (an echo of the sentence) is dropped, so it can never be typed into a box."""
+    if d and d["intent"] in ("skip", "repeat", "chat", "help", "home"):
+        if d["value"] in options and d["intent"] != "help":
+            d["intent"] = "answer"
+        else:
+            d["value"] = ""
+            if d["intent"] in ("help", "chat") and not d["say"]:
+                return None
     return d
 
 
@@ -74,7 +85,7 @@ def think(payload, post=_post):
                 
                 "messages": [{"role": "system", "content": SYSTEM}] + [m for said, reply in (payload.get("talk") or [])[-4:] for m in ({"role": "user", "content": str(said)[:300]}, {"role": "assistant", "content": json.dumps({"intent": "chat", "value": "", "say": str(reply)[:400]})})] + [{"role": "user", "content": context}]})
         for _ in range(2):  # the model sometimes answers in words instead of JSON: one more try
-            d = _parse(post(body))
+            d = _fix(_parse(post(body)), [str(o) for o in (f.get("options") or [])])
             if d:
                 return d
         return None
@@ -87,7 +98,10 @@ if __name__ == "__main__":  # python brain.py  -> checks the reply handling with
     P = {"lang": "en", "site": "x.in", "field": {"label": "Specialization", "kind": "drop", "options": ["A", "B"]}, "said": "b please"}
     assert think(P, fake('```json\n{"intent":"answer","value":"B"}\n```'))["value"] == "B"
     assert think(P, fake('{"intent":"skip"}'))["intent"] == "skip"
-    assert think(P, fake('{"intent":"skip","value":"B"}'))["intent"] == "answer"  # real model slip seen in testing
+    assert think(P, fake('{"intent":"skip","value":"B"}'))["intent"] == "answer"  # real model slip seen in testing: it named a real option
+    T = dict(P, field={"label": "First name", "kind": "text"}, said="skip this")  # a text box has no options
+    r = think(T, fake('{"intent":"skip","value":"skip this"}')); assert r["intent"] == "skip" and r["value"] == ""  # an echo is never an answer
+    r = think(T, fake('{"intent":"chat","value":"Asha","say":"Hello"}')); assert r["intent"] == "chat" and r["value"] == ""
     assert think(P, fake('{"intent":"answer","value":""}')) is None  # an answer with nothing in it is not usable
     assert think(P, fake('{"intent":"chat"}')) is None  # talking with nothing to say is not usable
     assert think(P, fake('{"intent":"delete everything","say":"x"}')) is None

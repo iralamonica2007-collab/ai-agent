@@ -40,6 +40,7 @@ def load_env():  # lets anyone turn Google sign-in on by editing a .env file, wi
 
 load_env()
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()  # from Google Cloud Console; see the README
+COOKIE_FLAGS = "HttpOnly; SameSite=Strict; Path=/" + ("; Secure" if os.environ.get("COOKIE_SECURE") == "1" else "")  # set COOKIE_SECURE=1 when the site is served over https
 DEMO_OTP = os.environ.get("DEMO_OTP", "1") != "0"  # no SMS service is connected, so the code is shown on screen unless this is 0
 
 
@@ -74,7 +75,7 @@ def make_handler(agent, loop, port):
 
         def sign_in_cookie(self, user_id, guest=False):
             hours = auth.GUEST_HOURS if guest else auth.SESSION_DAYS * 24
-            return "fm_session=%s; HttpOnly; SameSite=Strict; Path=/; Max-Age=%d" % (auth.new_session(user_id, hours), hours * 3600)
+            return "fm_session=%s; %s; Max-Age=%d" % (auth.new_session(user_id, hours), COOKIE_FLAGS, hours * 3600)
 
         def do_GET(self):
             if not self.own_page_only():
@@ -130,7 +131,7 @@ def make_handler(agent, loop, port):
                 return self.reply(200, {"ok": True}, cookie=self.sign_in_cookie(auth.guest(), guest=True))
             if path == "/api/signout":
                 auth.end_session(self.token())
-                return self.reply(200, {"ok": True}, cookie="fm_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0")
+                return self.reply(200, {"ok": True}, cookie="fm_session=; %s; Max-Age=0" % COOKIE_FLAGS)
             if not user:  # everything below needs a signed-in person (or a guest)
                 return self.reply(401, {"ok": False, "error": "Please sign in first."})
             if path == "/api/profile":
@@ -138,7 +139,7 @@ def make_handler(agent, loop, port):
                 return self.reply(200, {"ok": True, "user": auth.public(auth.user_for(self.token()))})
             if path == "/api/delete-account":
                 auth.delete_user(user["id"])
-                return self.reply(200, {"ok": True}, cookie="fm_session=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0")
+                return self.reply(200, {"ok": True}, cookie="fm_session=; %s; Max-Age=0" % COOKIE_FLAGS)
             if path == "/api/open":
                 url = check_url(str(body.get("url", "")), bool(body.get("govOnly")))
                 if agent is None:

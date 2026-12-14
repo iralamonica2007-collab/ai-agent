@@ -2,6 +2,7 @@
 # What it does : Turns what someone typed into a safe website link, or stops with a plain message. Pure Python, no installs.
 
 import ipaddress
+import socket
 from urllib.parse import urlparse
 
 
@@ -21,6 +22,15 @@ def check_url(text, gov_only=False):
     except ValueError:
         if host == "localhost" or host.endswith((".local", ".internal")):
             raise SystemExit("Private and local addresses are not allowed.")
+        # A public-looking name can point at a private address (a DNS trick). Look where it really goes.
+        # shortcut: checked once here; the browser looks the name up again later, so a name that changes its answer in between could still pass. Upgrade: pin the address.
+        try:
+            for entry in socket.getaddrinfo(host, None):
+                ip = ipaddress.ip_address(entry[4][0].split("%")[0])
+                if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                    raise SystemExit("That website points to a private address, so it is not allowed.")
+        except socket.gaierror:
+            pass  # the name does not resolve here: the browser will say so, nothing private is reached
     if gov_only and not host.endswith((".gov.in", ".nic.in")) and host not in ("gov.in", "nic.in"):
         raise SystemExit("Only government websites (.gov.in or .nic.in) can open while 'Government websites only' is on. Untick it to open any website.")
     return text
