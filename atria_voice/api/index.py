@@ -7,4 +7,6 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import server  # noqa: E402
 
-handler = server.make_handler(None, None, 443)
+
+class handler(server.make_handler(None, None, 443)):  # Vercel looks for a class named handler
+    pass
