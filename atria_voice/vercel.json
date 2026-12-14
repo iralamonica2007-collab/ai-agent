@@ -15,10 +15,13 @@
     {
       "source": "/api/(.*)",
       "destination": "/api/index"
-    },
+    }
+  ],
+  "redirects": [
     {
-      "source": "/(.*)\\.(py|txt|md)",
-      "destination": "/not-found"
+      "source": "/:file*.(py|txt|md|json)",
+      "destination": "/",
+      "permanent": false
     }
   ]
 }
