@@ -46,7 +46,7 @@ GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "").strip()  # from Google
 COOKIE_FLAGS = "HttpOnly; SameSite=Strict; Path=/" + ("; Secure" if os.environ.get("COOKIE_SECURE") == "1" else "")  # set COOKIE_SECURE=1 when the site is served over https
 ONLINE = bool(os.environ.get("VERCEL"))
 # where the voice server may live: free https tunnels, or this computer while testing
-LIVE_URL_OK = re.compile(r"^https://[a-z0-9-]+\.(lhr\.life|localhost\.run|trycloudflare\.com)$" + ("" if os.environ.get("VERCEL") else r"|^http://(localhost|127\.0\.0\.1):\d+$"))  # running as the public website (Vercel), not on someone's computer
+LIVE_URL_OK = re.compile(r"^https://[a-z0-9-]+\.((app\.)?lhr\.life|trycloudflare\.com)$" + ("" if os.environ.get("VERCEL") else r"|^http://(localhost|127\.0\.0\.1):\d+$"))  # running as the public website (Vercel), not on someone's computer
 # No SMS service is connected, so the code is shown on screen. Never online: anyone could then sign in as any phone number.
 DEMO_OTP = os.environ.get("DEMO_OTP", "1") != "0" and not ONLINE
 

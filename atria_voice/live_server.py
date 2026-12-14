@@ -195,7 +195,7 @@ class Live:
 
     async def shot(self, sid):
         s = self.get(sid)
-        return base64.b64encode(await s.page.screenshot(type="jpeg", quality=55)).decode()
+        return base64.b64encode(await s.page.screenshot(type="jpeg", quality=45)).decode()  # small: the free tunnel is slow
 
     async def button(self, sid, name):
         s = self.get(sid)
@@ -338,7 +338,7 @@ def open_tunnel(port):
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True, bufsize=1)
     deadline = time.time() + 40
     for line in proc.stdout:
-        found = re.search(r"https://[a-z0-9-]+\.(lhr\.life|localhost\.run)", line)
+        found = "tunneled" in line and re.search(r"https://[a-z0-9-]+(\.app)?\.lhr\.life", line)  # the line that names this tunnel
         if found:
             threading.Thread(target=lambda: [None for _ in proc.stdout], daemon=True).start()  # keep reading so the tunnel never blocks
             return found.group(0), proc

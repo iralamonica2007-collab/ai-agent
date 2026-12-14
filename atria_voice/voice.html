@@ -147,10 +147,10 @@ async function loop() {
       if (running && p.button === startLabel && !p.events.length) { finished = true; showReview(); }
       for (const ev of p.events) await handle(ev);
     } catch (e) { $('err2').textContent = e.message; await new Promise(r => setTimeout(r, 2000)); }
-    await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 600));
   }
 }
-async function pictures() { while (SID) { try { const s = await live('/live/shot'); $('shot').src = 'data:image/jpeg;base64,' + s.jpeg; $('shot').hidden = false; } catch (e) {} await new Promise(r => setTimeout(r, 2500)); } }
+async function pictures() { while (SID) { try { const s = await live('/live/shot'); $('shot').src = 'data:image/jpeg;base64,' + s.jpeg; $('shot').hidden = false; } catch (e) {} await new Promise(r => setTimeout(r, 4000)); } }
 
 async function showReview() {
   mic(false, 'Done'); $('review').hidden = false;

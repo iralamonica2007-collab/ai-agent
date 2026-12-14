@@ -256,8 +256,8 @@ def test_settings_keep_the_latest_value(fresh_db):
 def test_only_free_tunnel_addresses_can_be_registered():
     import server
     ok = server.LIVE_URL_OK.match
-    assert ok("https://abc123.lhr.life") and ok("https://my-tunnel.trycloudflare.com")
-    for bad in ("http://abc.lhr.life", "https://evil.com", "https://abc.lhr.life.evil.com", "https://abc.lhr.life/path", "javascript:alert(1)"):
+    assert ok("https://abc123.lhr.life") and ok("https://fb3575acd0a96b.app.lhr.life") and ok("https://my-tunnel.trycloudflare.com")
+    for bad in ("http://abc.lhr.life", "https://evil.com", "https://abc.lhr.life.evil.com", "https://abc.lhr.life/path", "https://admin.localhost.run", "https://a.b.app.lhr.life", "javascript:alert(1)"):
         assert not ok(bad), bad
 
 
