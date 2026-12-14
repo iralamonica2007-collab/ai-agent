@@ -17,7 +17,7 @@
       greet: 'Hello. I will ask you a few questions and fill the form. Answer by speaking.',
       noHear: 'I did not hear you. Please try again, or type the answer.', noCatch: 'I did not catch that. Please say it again.', spell: 'Please spell it letter by letter.', noMatch: 'I could not find that option. Please say it again.',
       sure: v => `${v}. Is that correct?`, keep: (c, n) => `Country ${c}. Nationality ${n}.`,
-      skipped: 'Okay, I will leave that one for you.', options: l => `The options are: ${l}. Say the number or the name.`, which: l => `Did you mean: ${l}. Say the number.`, notDone: l => `I could not fill: ${l}. Please fill them yourself, and check everything. I have not ticked any box and I will not press the submit button.`,
+      skipped: 'Okay, I will leave that one for you.', leave: 'Do you want to leave this form and go to the website home page? What you typed may be lost. Say yes or no.', privacy: 'Some of what you say is processed by NVIDIA\'s AI service to understand you. Do not say passwords or card numbers.', resume: n => `${n} boxes are already filled. I will keep them and ask only the rest.`, options: l => `The options are: ${l}. Say the number or the name.`, which: l => `Did you mean: ${l}. Say the number.`, notDone: l => `I could not fill: ${l}. Please fill them yourself, and check everything. I have not ticked any box and I will not press the submit button.`,
       noForm: 'I could not find any form boxes on this page. Open the page that has the form and press Start again.', left: l => `Please fill these yourself: ${l}.`,
       noVoice: 'No Hindi/Kannada voice is installed on this PC, so I can only show the questions in writing. Add the voice in Windows Settings > Time & language > Speech.',
       done: 'All the details are filled in. Please check them. I have not ticked any box and I will not press the submit button. Please do that yourself.',
@@ -28,7 +28,7 @@
       greet: 'नमस्ते। मैं आपसे कुछ सवाल पूछकर फॉर्म भरूंगा। बोलकर जवाब दें।',
       noHear: 'मुझे सुनाई नहीं दिया। फिर से बोलें या टाइप करें।', noCatch: 'मैं समझ नहीं पाया। कृपया फिर से बोलें।', spell: 'कृपया अक्षर-अक्षर बोलकर बताइए।', noMatch: 'यह विकल्प नहीं मिला। कृपया फिर से बोलें।',
       sure: v => `${v}। सही है?`, keep: (c, n) => `देश ${c}। राष्ट्रीयता ${n}।`,
-      skipped: 'ठीक है, इसे आप खुद भर लें।', options: l => `विकल्प ये हैं: ${l}। नंबर या नाम बोलें।`, which: l => `क्या आपका मतलब: ${l}। नंबर बोलें।`, notDone: l => `मैं ये नहीं भर पाया: ${l}। कृपया इन्हें खुद भरें और सब कुछ जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा।`,
+      skipped: 'ठीक है, इसे आप खुद भर लें।', leave: 'क्या आप यह फॉर्म छोड़कर वेबसाइट के होम पेज पर जाना चाहते हैं? जो आपने भरा है वह जा सकता है। हाँ या नहीं बोलें।', privacy: 'आप जो बोलते हैं उसका कुछ हिस्सा समझने के लिए NVIDIA की AI सेवा से गुज़रता है। पासवर्ड या कार्ड नंबर न बोलें।', resume: n => `${n} बॉक्स पहले से भरे हैं। मैं उन्हें रखूंगा और बाकी ही पूछूंगा।`, options: l => `विकल्प ये हैं: ${l}। नंबर या नाम बोलें।`, which: l => `क्या आपका मतलब: ${l}। नंबर बोलें।`, notDone: l => `मैं ये नहीं भर पाया: ${l}। कृपया इन्हें खुद भरें और सब कुछ जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा।`,
       noForm: 'इस पेज पर मुझे कोई फॉर्म नहीं मिला। फॉर्म वाला पेज खोलें और फिर शुरू दबाएं।', left: l => `ये आप खुद भरें: ${l}।`,
       noVoice: 'इस पीसी में हिंदी आवाज़ नहीं है, इसलिए मैं सवाल सिर्फ़ लिखकर दिखाऊंगा। Windows Settings > Time & language > Speech में आवाज़ जोड़ें।',
       done: 'सारी जानकारी भर दी गई है। कृपया जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा। यह आप खुद करें।',
@@ -39,7 +39,7 @@
       greet: 'ನಮಸ್ಕಾರ. ನಾನು ಕೆಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ ಫಾರ್ಮ್ ತುಂಬುತ್ತೇನೆ. ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ.',
       noHear: 'ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.', noCatch: 'ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.', spell: 'ದಯವಿಟ್ಟು ಅಕ್ಷರ ಅಕ್ಷರವಾಗಿ ಹೇಳಿ.', noMatch: 'ಆ ಆಯ್ಕೆ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.',
       sure: v => `${v}. ಸರಿಯೇ?`, keep: (c, n) => `ದೇಶ ${c}. ರಾಷ್ಟ್ರೀಯತೆ ${n}.`,
-      skipped: 'ಸರಿ, ಇದನ್ನು ನೀವೇ ತುಂಬಿ.', options: l => `ಆಯ್ಕೆಗಳು: ${l}. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.`, which: l => `ನೀವು ಹೇಳಿದ್ದು: ${l}. ಸಂಖ್ಯೆ ಹೇಳಿ.`, notDone: l => `ನನಗೆ ಇವನ್ನು ತುಂಬಲಾಗಲಿಲ್ಲ: ${l}. ದಯವಿಟ್ಟು ಇವನ್ನು ನೀವೇ ತುಂಬಿ, ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ.`,
+      skipped: 'ಸರಿ, ಇದನ್ನು ನೀವೇ ತುಂಬಿ.', leave: 'ಈ ಫಾರ್ಮ್ ಬಿಟ್ಟು ವೆಬ್‌ಸೈಟ್‌ನ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಬೇಕೇ? ನೀವು ತುಂಬಿದ್ದು ಹೋಗಬಹುದು. ಹೌದು ಅಥವಾ ಇಲ್ಲ ಹೇಳಿ.', privacy: 'ನೀವು ಹೇಳುವುದರ ಕೆಲವು ಭಾಗ ನಿಮ್ಮನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು NVIDIA ದ AI ಸೇವೆಯ ಮೂಲಕ ಹೋಗುತ್ತದೆ. ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ ಹೇಳಬೇಡಿ.', resume: n => `${n} ಪೆಟ್ಟಿಗೆಗಳು ಈಗಾಗಲೇ ತುಂಬಿವೆ. ಅವನ್ನು ಉಳಿಸಿ ಉಳಿದವನ್ನು ಮಾತ್ರ ಕೇಳುತ್ತೇನೆ.`, options: l => `ಆಯ್ಕೆಗಳು: ${l}. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.`, which: l => `ನೀವು ಹೇಳಿದ್ದು: ${l}. ಸಂಖ್ಯೆ ಹೇಳಿ.`, notDone: l => `ನನಗೆ ಇವನ್ನು ತುಂಬಲಾಗಲಿಲ್ಲ: ${l}. ದಯವಿಟ್ಟು ಇವನ್ನು ನೀವೇ ತುಂಬಿ, ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ.`,
       noForm: 'ಈ ಪುಟದಲ್ಲಿ ನನಗೆ ಯಾವುದೇ ಫಾರ್ಮ್ ಸಿಗಲಿಲ್ಲ. ಫಾರ್ಮ್ ಇರುವ ಪುಟ ತೆರೆದು ಮತ್ತೆ ಆರಂಭಿಸಿ ಒತ್ತಿ.', left: l => `ಇವನ್ನು ನೀವೇ ತುಂಬಿ: ${l}.`,
       noVoice: 'ಈ ಪಿಸಿಯಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಾನು ಪ್ರಶ್ನೆಗಳನ್ನು ಬರಹದಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸುತ್ತೇನೆ. Windows Settings > Time & language > Speech ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿಸಿ.',
       done: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಮತ್ತು ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ. ಅದನ್ನು ನೀವೇ ಮಾಡಿ.',
@@ -213,7 +213,7 @@
     const choice = ['drop', 'nselect', 'radio'].includes(step.kind), options = optionsOf(step);
     try {
       const d = await Promise.race([window.__think({lang, site: location.hostname, said, field: {label: stepName(step), kind: choice ? 'choice' : step.kind, options: choice && options && options.length <= 12 ? options : undefined},
-        done: allSteps.filter(filled).map(stepName), left: allSteps.filter(s => s !== step && !filled(s)).map(stepName)}), sleep(9000).then(() => null)]); // never wait long for it
+        talk, done: allSteps.filter(filled).map(stepName), left: allSteps.filter(s => s !== step && !filled(s)).map(stepName)}), sleep(9000).then(() => null)]); // never wait long for it
       return d && typeof d === 'object' ? d : null;
     } catch (e) { return null; }
   }
@@ -233,7 +233,7 @@
   }
 
   // ---- speech ----
-  let lang = 'en', running = false, ctl = null, rec = null, allSteps = [];
+  let lang = 'en', running = false, ctl = null, rec = null, allSteps = [], redo = false, talk = []; // talk = the last few things said to the brain and its replies, so it remembers the chat
   const T = () => TXT[lang];
   const hasVoice = () => lang === 'en' || !!window.__speak || speechSynthesis.getVoices().some(v => v.lang.toLowerCase().startsWith(lang));
   async function say(text) {
@@ -279,17 +279,35 @@
     <div class="r"><button class="go" id="go"></button><button id="again"></button><button id="next"></button></div></div>`;
   const $ = id => root.getElementById(id);
   function ui() { $('go').textContent = running ? T().stop : T().start; $('again').textContent = T().again; $('next').textContent = T().next;
-    root.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang)); if (!running) $('cap').textContent = T().idle; }
+    root.querySelectorAll('[data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang)); if (!running) $('cap').textContent = T().idle + (window.__think ? ' ' + T().privacy : ''); }
   const cap = (t, s = '') => { $('cap').textContent = t; $('st').textContent = s; };
   const hear = () => { $('go').classList.add('on'); $('st').textContent = T().listening; };
   const quiet = () => { $('go').classList.remove('on'); };
-  function stopAll() { running = false; try { rec && rec.abort(); } catch (e) {} speechSynthesis.cancel(); if (ctl) ctl('stop'); ui(); }
+  function stopMic() { try { rec && rec.abort(); } catch (e) {} try { window.__stopListen && window.__stopListen(); } catch (e) {} } // also stops the listener in the microphone window
+  function stopAll() { running = false; stopMic(); speechSynthesis.cancel(); if (ctl) ctl('stop'); ui(); }
 
   // One question: ask, listen, fill, confirm. Buttons can cut in at any time through `ctl`.
   const wait = () => new Promise(r => { ctl = r; }); // wait for the Repeat / Next buttons
   const heardOrButton = async (code) => { hear(); const r = await Promise.race([listen(code), wait()]); ctl = null; quiet(); return r; };
   function fatal() { const m = T().micErr(lastErr); stopAll(); cap(m); say(m); }
-  async function oneStep(step) {
+  const val = st => st.kind === 'radio' ? (((r) => r ? (r.value || 'on') : '')(st.group.find(r => r.checked))) : (st.el ? st.el.value : ((input(st.k) || {}).value || ''));
+  // The assistant's eyes: when the person types or clicks in the box being asked, it sees the value appear and moves on instead of asking again.
+  // Only real (trusted) events count, so the assistant's own filling never triggers it.
+  function watchTyping(step) {
+    let t = 0;
+    const inside = n => step.kind === 'radio' ? step.group.includes(n) : step.kind === 'drop' ? (input(step.k).parentElement || document.body).contains(n) : (() => { const el = step.el || input(step.k); return !!el && el.contains(n); })();
+    const on = e => {
+      if (!e.isTrusted || !running || !inside(e.target)) return;
+      clearTimeout(t); t = setTimeout(() => { if (val(step)) { step.typed = true; stopMic(); ctl && ctl('typed'); } }, e.type === 'click' ? 600 : 1300); // wait until they stop typing
+    };
+    document.addEventListener('input', on, true); document.addEventListener('click', on, true);
+    return {stop() { clearTimeout(t); document.removeEventListener('input', on, true); document.removeEventListener('click', on, true); }};
+  }
+  async function oneStep(step) { step.typed = false; const w = watchTyping(step); try { await oneStep0(step); } finally { w.stop(); } }
+  const COMMAND = /\b(skip|next|home|repeat|help|stop|back|again|what|why|how|who|where|when|which|can|could|should|tell|joke|hello|hi|hey|thanks?)\b|\?/i;
+  // The brain costs about a second, so plain answers ("Asha", a phone number, an email) go straight to our own parsers.
+  const needsBrain = (step, said) => COMMAND.test(said) || /[^\u0000-ɏ\s]/.test(said) || (step.kind === 'text' && String(said).trim().split(/\s+/).length > 2);
+  async function oneStep0(step) {
     let misses = 0, short = false, spell = false;
     for (let tries = 0; running && tries < 8; tries++) {
       const q = step.ask[lang];
@@ -300,30 +318,37 @@
         cap(q, opts || (step.hint ? step.hint[lang] : '')); await say(opts ? q + ' ' + opts : q);
       } // after a miss, only the short message was spoken
       if (!running) return;
+      if (redo) { redo = false; continue; } // the language was changed while speaking: ask again in the new one
+      if (step.typed) { cap(val(step)); return; } // they typed it themselves while the question was spoken
       let said = null;
       if (canListen() && misses < 2) {
         said = await heardOrButton(); if (!running) return;
         if (said === null && lastErr && FATAL.test(lastErr)) return fatal(); // say what is wrong once; do not keep going
       } else { cap(q, T().typeIt); said = await wait(); ctl = null; if (!running) return; }
-      if (said === 'next') return; if (said === 'again') { misses = 0; tries--; continue; }
+      if (said === 'typed' || step.typed) { cap(val(step)); return; } // they filled it themselves: accept it, do not ask again
+      if (said === 'next') return; if (said === 'again') { misses = 0; redo = false; tries--; continue; }
       if (!said) { misses++; if (misses < 2) { cap(T().noHear); await say(T().noHear); short = true; } continue; } // after 2 misses: wait for typing + Next
       misses = 0;
       const choice = ['drop', 'nselect', 'radio'].includes(step.kind);
       ambiguous = [];
       let shown = choice ? await applyAnswer(step, said, spell) : null, brained = false; // dropdowns: our own matcher first, it knows the real options
-      if (shown === null && window.__think && !spell && !(choice && ambiguous.length) && !(typeof said === 'string' && said.length > 200)) { // the brain: what did they mean?
+      if (shown === null && window.__think && !spell && !(choice && ambiguous.length) && (choice || needsBrain(step, said)) && !(typeof said === 'string' && said.length > 200)) { // the brain: what did they mean?
         const d = await think(step, said);
         if (d && d.intent === 'skip') { cap(said, T().skipped); return; }
-        if (d && d.intent === 'home') { running = false; location.href = location.origin + '/'; return; }
-        if (d && d.intent === 'repeat') continue; // the question is asked again in full
-        if (d && (d.intent === 'help' || d.intent === 'chat')) { cap(said, d.say); await say(d.say); continue; } // answer them, then ask again
+        if (d && d.intent === 'home') { // leaving the page can lose what is typed: only after a clear yes
+          const m = T().leave; cap(said, m); await say(m); const yn = await heardOrButton(SPEECH[lang]); if (!running) return;
+          if (typeof yn === 'string' && YES.test(yn)) { running = false; location.href = location.origin + '/'; return; }
+          continue;
+        }
+        if (d && d.intent === 'repeat') { if (d.say && (/\?/.test(said) || /[^\u0000-\u024f\s]/.test(said))) { talk.push([said, d.say]); talk = talk.slice(-4); cap(said, d.say); await say(d.say); } continue; } // the question is asked again in full
+        if (d && (d.intent === 'help' || d.intent === 'chat')) { talk.push([said, d.say]); talk = talk.slice(-4); cap(said, d.say); await say(d.say); continue; } // answer them, then ask again
         // A plain text answer must really come from what was said ("my name is Asha" -> "Asha"). Email, phone and dates are rewritten, so those cannot be checked this way.
-        const asking = step.kind === 'text' && /^\s*(where|what|how|why|when|who|which|can|could|should|help|is|do|does|will)\b|\?/i.test(said); // a question is never a name
+        const asking = step.kind === 'text' && (/^\s*(where|what|how|why|when|who|which|can|could|should|help|is|do|does|will)\b|\?/i.test(said) || /[^\u0000-\u024f\s]/.test(said)); // a question is never a name
         if (d && d.intent === 'answer' && asking) { const m = d.say || T().noCatch; cap(said, m); await say(m); continue; }
         const grounded = step.kind !== 'text' || (compact(d && d.value).length > 0 && compact(said).includes(compact(d && d.value)));
         if (d && d.intent === 'answer' && grounded) { said = d.value; brained = true; }
       }
-      if (shown === null && (!choice || brained)) { ambiguous = []; shown = await applyAnswer(step, said, spell); }
+      if (shown === null && (!choice || brained) && !(step.kind === 'text' && !brained && /[^\u0000-\u024f\s]/.test(said))) { ambiguous = []; shown = await applyAnswer(step, said, spell); } // Kannada / Hindi script is never typed into a name box
       if (shown === null) {
         const list = !choice ? [] : ambiguous.length ? ambiguous : step.kind === 'drop' ? lastList : step.names || [];
         if (choice && list.length && list.length <= 10) { // say what the choices are, never just "not found"
@@ -341,9 +366,9 @@
     }
   }
   const LABELS = {firstName: 'First name', lastName: 'Last name', mobile: 'Mobile number', email: 'Email', state: 'State', city: 'City', programme: 'Programme', specialization: 'Specialization'};
-  const filled = st => st.kind === 'radio' ? st.group.some(r => r.checked) : !!(st.el ? st.el.value : (input(st.k) || {}).value);
+  const filled = st => !!val(st);
   async function run() {
-    running = true; ui();
+    running = true; redo = false; ui();
     const {steps, skipped} = buildSteps(); allSteps = steps;
     if (!steps.length) { const m = T().noForm; cap(m); await say(m); running = false; $('go').textContent = T().start; return; }
     if (!hasVoice()) { cap(T().noVoice); await sleep(4500); } // shown, not spoken
@@ -351,7 +376,9 @@
     await say(T().greet);
     const c = isAtria() && input('country'), n = isAtria() && input('nationality');
     if (c && n && c.value && n.value) { const k = T().keep(c.value, n.value); cap(k); await say(k); }
-    for (const step of steps) { if (!running) return; if (step.el) step.el.scrollIntoView({block: 'center', behavior: 'smooth'}); await oneStep(step); }
+    const done0 = steps.filter(filled).length; // the assistant looks at the screen first: boxes already filled are kept, not asked again
+    if (done0) { const m = T().resume(done0); cap(m); await say(m); }
+    for (const step of steps) { if (!running) return; if (filled(step)) continue; if (step.el) step.el.scrollIntoView({block: 'center', behavior: 'smooth'}); await oneStep(step); }
     if (!running) return;
     const box = document.getElementById('consent-checkbox');
     if (box) { box.scrollIntoView({block: 'center', behavior: 'smooth'}); box.style.outline = '4px solid #fab932'; }
@@ -362,10 +389,18 @@
 
   root.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.l) { lang = b.dataset.l; ui(); return; }
+    if (b.dataset.l) {
+      const was = lang; lang = b.dataset.l; ui();
+      if (running && lang !== was) { // keep the place: stop talking, ask the current question again in the new language
+        redo = true; stopMic(); try { speechSynthesis.cancel(); } catch (x) {}
+        if (window.__prefetch && lang !== 'en') window.__prefetch(allSteps.map(st => st.ask[lang]), lang);
+        ctl && ctl('again');
+      }
+      return;
+    }
     if (b.id === 'go') { running ? stopAll() : run(); }
-    else if (b.id === 'again') { try { rec && rec.abort(); } catch (e2) {} ctl && ctl('again'); }
-    else if (b.id === 'next') { try { rec && rec.abort(); } catch (e2) {} ctl && ctl('next'); }
+    else if (b.id === 'again') { stopMic(); ctl && ctl('again'); }
+    else if (b.id === 'next') { stopMic(); ctl && ctl('next'); }
   });
 
   window.__atriaVoice = {STEPS, TXT, buildSteps, toDate, toTime, matchOptions, numberIn, norm, bestOption, toDigits, toEmail, spellJoin, looksSpelled, setInput, pickDropdown, applyAnswer, input};

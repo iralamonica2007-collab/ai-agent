@@ -1,0 +1,152 @@
+# FILE: tests/test_atria_voice.py  (Raju)
+# What it does : Checks the safety parts of the FormMitra site: link rules, sign-in rules and the AI brain's reply handling.
+# Run          : python -m pytest tests/test_atria_voice.py     (no browser, no internet and no NVIDIA key needed)
+
+import socket
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).parent.parent / "atria_voice"))
+import auth  # noqa: E402
+import brain  # noqa: E402
+import links  # noqa: E402
+
+
+# ---------- links.py ----------
+
+def fake_dns(ip):
+    return lambda host, port, *a, **k: [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 0))]
+
+
+def test_normal_link_gets_https(monkeypatch):
+    monkeypatch.setattr(socket, "getaddrinfo", fake_dns("93.184.216.34"))
+    assert links.check_url("example.com/apply") == "https://example.com/apply"
+
+
+@pytest.mark.parametrize("bad", ["file:///etc/passwd", "javascript://example.com/%0aalert(1)", "http://localhost:8000", "http://127.0.0.1", "http://192.168.1.5", "http://[::1]/", "http://printer.local"])
+def test_unsafe_links_are_refused(bad):
+    with pytest.raises(SystemExit):
+        links.check_url(bad)
+
+
+def test_public_name_pointing_at_a_private_address_is_refused(monkeypatch):
+    monkeypatch.setattr(socket, "getaddrinfo", fake_dns("10.0.0.7"))
+    with pytest.raises(SystemExit):
+        links.check_url("https://looks-public.example.com")
+
+
+def test_government_only_rule(monkeypatch):
+    monkeypatch.setattr(socket, "getaddrinfo", fake_dns("93.184.216.34"))
+    assert links.check_url("https://scholarships.gov.in", gov_only=True)
+    with pytest.raises(SystemExit):
+        links.check_url("https://example.com", gov_only=True)
+
+
+# ---------- auth.py (a throw-away database for each test) ----------
+
+@pytest.fixture
+def fresh_db(tmp_path, monkeypatch):
+    monkeypatch.setattr(auth, "DB", tmp_path / "test.db")
+    monkeypatch.setattr(auth, "_fails", {})
+    monkeypatch.setattr(auth, "_otps", {})
+    auth.init()
+
+
+def test_password_is_hashed_and_checked(fresh_db):
+    auth.signup("Asha Rao", "asha@example.com", "9876543210", "correct-horse")
+    with auth.db() as c:
+        stored = c.execute("SELECT pw FROM users").fetchone()["pw"]
+    assert "correct-horse" not in stored and stored.startswith("scrypt$")
+    assert auth.signin("asha@example.com", "correct-horse")
+    with pytest.raises(auth.AuthError):
+        auth.signin("asha@example.com", "wrong-password")
+
+
+def test_unknown_email_and_wrong_password_look_the_same(fresh_db):
+    auth.signup("Asha Rao", "asha@example.com", None, "correct-horse")
+    messages = []
+    for email in ("nobody@example.com", "asha@example.com"):
+        with pytest.raises(auth.AuthError) as e:
+            auth.signin(email, "nope-nope-nope")
+        messages.append(str(e.value))
+    assert messages[0] == messages[1]  # nobody can learn which emails have accounts
+
+
+def test_lockout_after_five_wrong_tries(fresh_db):
+    auth.signup("Asha Rao", "asha@example.com", None, "correct-horse")
+    for _ in range(5):
+        with pytest.raises(auth.AuthError):
+            auth.signin("asha@example.com", "wrong")
+    with pytest.raises(auth.AuthError) as e:
+        auth.signin("asha@example.com", "correct-horse")  # even the right password is refused while locked
+    assert "Too many" in str(e.value)
+
+
+def test_session_only_stores_a_hash_and_expires(fresh_db):
+    uid = auth.signup("Asha Rao", "asha@example.com", None, "correct-horse") or auth.signin("asha@example.com", "correct-horse")
+    token = auth.new_session(uid)
+    with auth.db() as c:
+        assert c.execute("SELECT token FROM sessions").fetchone()["token"] != token  # the real token is never stored
+    assert auth.user_for(token)["id"] == uid
+    assert auth.user_for("a-made-up-token") is None
+    auth.end_session(token)
+    assert auth.user_for(token) is None
+
+
+def test_phone_code_works_once_and_has_a_try_limit(fresh_db):
+    auth.signup("Asha Rao", "asha@example.com", "9876543210", "correct-horse")
+    phone, code = auth.start_phone("9876543210")
+    assert auth.verify_phone(phone, code)
+    with pytest.raises(auth.AuthError):
+        auth.verify_phone(phone, code)  # a code cannot be used twice
+    phone, code = auth.start_phone("9876543210")
+    for _ in range(5):
+        with pytest.raises(auth.AuthError):
+            auth.verify_phone(phone, "000000")
+    with pytest.raises(auth.AuthError):
+        auth.verify_phone(phone, code)  # too many wrong tries: the code is gone
+
+
+def test_history_is_private_to_each_user_and_deleted_with_the_account(fresh_db):
+    a = auth.signup("Asha Rao", "a@example.com", None, "correct-horse") or auth.signin("a@example.com", "correct-horse")
+    b = auth.signup("Bala Rao", "b@example.com", None, "correct-horse") or auth.signin("b@example.com", "correct-horse")
+    auth.add_history(a, "https://one.example")
+    assert [h["url"] for h in auth.history(a)] == ["https://one.example"] and auth.history(b) == []
+    auth.delete_user(a)
+    with auth.db() as c:
+        assert c.execute("SELECT COUNT(*) n FROM history").fetchone()["n"] == 0
+
+
+# ---------- brain.py ----------
+
+def say(reply):
+    return lambda body: reply
+
+
+CHOICE = {"lang": "en", "field": {"label": "Specialization", "kind": "choice", "options": ["A", "B"]}, "said": "the b one"}
+TEXT = {"lang": "en", "field": {"label": "First name", "kind": "text"}, "said": "skip this"}
+
+
+def test_brain_without_a_key_does_nothing(monkeypatch):
+    monkeypatch.delenv("NVIDIA_API_KEY", raising=False)
+    assert brain.think(CHOICE) is None
+
+
+def test_brain_bad_replies_are_ignored():
+    for reply in ("sorry, no json", '{"intent":"delete everything","say":"x"}', '{"intent":"answer","value":""}', '{"intent":"chat"}'):
+        assert brain.think(CHOICE, say(reply)) is None
+    assert brain.think(CHOICE, lambda b: 1 / 0) is None
+
+
+def test_brain_echoed_value_is_never_an_answer():
+    r = brain.think(TEXT, say('{"intent":"skip","value":"skip this"}'))
+    assert r["intent"] == "skip" and r["value"] == ""
+    r = brain.think(TEXT, say('{"intent":"chat","value":"Asha","say":"Hello!"}'))
+    assert r["intent"] == "chat" and r["value"] == ""
+
+
+def test_brain_named_option_counts_as_an_answer():
+    assert brain.think(CHOICE, say('{"intent":"skip","value":"B"}'))["intent"] == "answer"
+    assert brain.think(CHOICE, say('```json\n{"intent":"answer","value":"B"}\n```'))["value"] == "B"

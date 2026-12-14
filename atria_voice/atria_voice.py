@@ -44,7 +44,8 @@ window.listenOnce = (code) => new Promise(res => {
   r.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(' '); last = Date.now(); s.textContent = '🎤 ' + heard; };
   r.onerror = e => { error = e.error; if (e.error === 'not-allowed' || e.error === 'audio-capture' || e.error === 'network') finish(); };
   r.onend = finish;
-  const timer = setInterval(() => { const now = Date.now(); if ((last && now - last > 1700) || now - started > 12000) finish(); }, 250); // 1.7 s of silence ends the answer
+  window.stopListen = finish; // the page can cancel this answer (they typed it, or changed the language)
+  const timer = setInterval(() => { const now = Date.now(); if ((last && now - last > 1300) || now - started > 12000) finish(); }, 250); // 1.3 s of silence ends the answer
   s.textContent = '🎤 Listening... speak now';
   try { r.start(); } catch (e) { res({error: 'start-failed'}); }
 });
@@ -94,6 +95,12 @@ class VoiceAgent:
     async def _listen(self, code="en-IN"):  # overlay.js calls window.__listen(code); async so the two windows cannot block each other
         return await self.mic_page.evaluate("c => listenOnce(c)", code)
 
+    async def _stop_listen(self):  # overlay.js calls window.__stopListen() so an old listener cannot hear the next question
+        try:
+            await self.mic_page.evaluate("() => window.stopListen && window.stopListen()")
+        except Exception:
+            pass
+
     async def _speak(self, text, lang):  # overlay.js calls window.__speak(text, lang) for Hindi and Kannada
         await self.mic_page.evaluate("b64 => playB64(b64)", await self.voice_for(text, lang))  # plays in the microphone window, our own page
 
@@ -132,6 +139,7 @@ class VoiceAgent:
         context = await self.browser.new_context(**({} if self.headless else {"viewport": None}))
         await context.expose_function("__listen", self._listen)
         await context.expose_function("__speak", self._speak)
+        await context.expose_function("__stopListen", self._stop_listen)
         await context.expose_function("__prefetch", self._prefetch)
         await context.expose_function("__initLang", self._language)
         if brain.available():  # no NVIDIA key = no brain: the overlay then keeps using its fixed questions
