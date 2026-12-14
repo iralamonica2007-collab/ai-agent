@@ -176,3 +176,60 @@ def test_old_database_gets_the_new_guest_columns(tmp_path, monkeypatch):
     auth.init()
     auth.init()  # running twice must not fail
     assert auth.guest("Asha Rao", "female", 34)
+
+
+# ---------- the Postgres path (online), with a fake connection: no database server needed ----------
+
+class FakeCursor:
+    def __init__(self, log):
+        self.log, self.rows, self.rowcount = log, [], 1
+
+    def execute(self, sql, args):
+        self.log.append((sql, args))
+        self.rows = [{"id": 7}] if "RETURNING id" in sql else [{"n": 0}]
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
+
+    def fetchall(self):
+        return self.rows
+
+
+class FakeConn:
+    def __init__(self, log):
+        self.log, self.done = log, []
+
+    def cursor(self):
+        return FakeCursor(self.log)
+
+    def commit(self):
+        self.done.append("commit")
+
+    def rollback(self):
+        self.done.append("rollback")
+
+    def close(self):
+        self.done.append("close")
+
+
+def test_postgres_path_translates_queries_and_returns_new_ids(monkeypatch):
+    import types
+    log, conns = [], []
+    fake = types.SimpleNamespace(connect=lambda *a, **k: conns.append(FakeConn(log)) or conns[-1], IntegrityError=Exception,
+                                 extras=types.SimpleNamespace(RealDictCursor=object))
+    monkeypatch.setattr(auth, "DATABASE_URL", "postgresql://user@host/db")
+    monkeypatch.setattr(auth, "psycopg2", fake, raising=False)
+    with auth.db() as c:
+        new = c.execute("INSERT INTO users(name, is_guest, created) VALUES(?,?,?)", ("A", 1, 1))
+        assert new.lastrowid == 7  # Postgres has no lastrowid: the id comes back from RETURNING id
+        assert c.execute("SELECT COUNT(*) AS n FROM fails WHERE key = ?", ("k",)).fetchone()["n"] == 0
+        assert list(c.execute("SELECT url FROM history WHERE user_id = ?", (1,))) == [{"n": 0}]
+    assert log[0][0] == "INSERT INTO users(name, is_guest, created) VALUES(%s,%s,%s) RETURNING id"  # ? becomes %s
+    assert "RETURNING" not in log[1][0] and "%s" in log[1][0]
+    assert conns[0].done == ["commit", "close"]
+    try:
+        with auth.db() as c:
+            raise ValueError("boom")
+    except ValueError:
+        pass
+    assert conns[1].done == ["rollback", "close"]  # a failure never half-saves

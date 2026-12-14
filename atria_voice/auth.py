@@ -36,6 +36,22 @@ class AuthError(Exception):
     """A problem the user can fix; the message is safe to show."""
 
 
+class _Result:
+    """What sqlite3 gives back after execute(): rows to read, and the new row's id."""
+
+    def __init__(self, cur, lastrowid):
+        self.cur, self.lastrowid, self.rowcount = cur, lastrowid, cur.rowcount
+
+    def fetchone(self):
+        return self.cur.fetchone()
+
+    def fetchall(self):
+        return self.cur.fetchall()
+
+    def __iter__(self):
+        return iter(self.cur.fetchall())
+
+
 class _Pg:
     """Postgres with the same small interface as sqlite3: c.execute(sql with ?, args) -> .fetchone() / .fetchall() / .lastrowid."""
 
@@ -47,9 +63,7 @@ class _Pg:
         returning = sql.lstrip().upper().startswith("INSERT INTO USERS") or sql.lstrip().upper().startswith("INSERT INTO HISTORY")
         cur = self.conn.cursor()
         cur.execute(sql + (" RETURNING id" if returning else ""), tuple(args))
-        cur.lastrowid = cur.fetchone()["id"] if returning else None
-        cur.rowcount_ = cur.rowcount
-        return cur
+        return _Result(cur, cur.fetchone()["id"] if returning else None)
 
     def __enter__(self):
         return self
