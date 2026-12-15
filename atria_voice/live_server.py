@@ -221,6 +221,23 @@ class Live:
         await box.scroll_into_view_if_needed()
         await box.check()
 
+    PRIVATE_BOXES = """() => { const S = window.__atriaVoice.SENSITIVE;
+        return [...document.querySelectorAll('input, textarea')].filter(el => !['checkbox', 'radio', 'hidden', 'submit', 'button'].includes((el.type || '').toLowerCase())
+          && el.offsetParent !== null && (el.type === 'password' || S.test([el.name, el.id, el.autocomplete, el.placeholder, el.labels && el.labels[0] && el.labels[0].innerText].join(' ')))); }"""
+
+    async def privates(self, sid):
+        """Password, OTP, card and Aadhaar boxes: the assistant never asks for these aloud. The person types them on our page."""
+        s = self.get(sid)
+        return await s.page.evaluate("(" + self.PRIVATE_BOXES + ")().map((el, i) => ({index: i, label: ((el.labels && el.labels[0] && el.labels[0].innerText) || el.placeholder || el.name || 'Private box').trim().slice(0, 120), password: el.type === 'password', filled: !!el.value}))")
+
+    async def fill_private(self, sid, index, value):
+        s = self.get(sid)
+        box = await s.page.evaluate_handle("i => (" + self.PRIVATE_BOXES + ")()[i]", int(index))
+        element = box.as_element()
+        if not element:
+            raise Refused("That box is no longer on the page.")
+        await element.fill(str(value)[:200])  # never logged, never stored, never sent to the AI
+
     async def submit(self, sid):
         """Only when the person taps Submit on our page."""
         s = self.get(sid)
@@ -310,6 +327,11 @@ def make_handler(live, loop):
                     return self.reply(200, {"ok": True})
                 if path == "/live/checks":
                     return self.reply(200, {"ok": True, "checks": run(live.checks(sid), 15)})
+                if path == "/live/privates":
+                    return self.reply(200, {"ok": True, "boxes": run(live.privates(sid), 15)})
+                if path == "/live/private":
+                    run(live.fill_private(sid, body.get("index", -1), body.get("value", "")), 15)
+                    return self.reply(200, {"ok": True})
                 if path == "/live/tick":
                     run(live.tick(sid, body.get("index", -1)), 15)
                     return self.reply(200, {"ok": True})
@@ -351,11 +373,10 @@ def open_tunnel(port):
 def register(url):
     secret = os.environ.get("LIVE_REGISTER_SECRET", "")
     if not secret:
-        raise SystemExit("LIVE_REGISTER_SECRET is missing from atria_voice/.env, so the website cannot be told this address.")
+        return False  # no shared secret: set LIVE_URL on the website by hand instead
     req = urllib.request.Request(SITE + "/api/live/register", json.dumps({"url": url, "secret": secret}).encode(), {"Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=20) as r:
-        if not json.load(r).get("ok"):
-            raise SystemExit("The website did not accept this address.")
+        return bool(json.load(r).get("ok"))
 
 
 def main():
@@ -370,8 +391,12 @@ def main():
     print("Voice filling server on http://localhost:%d  (brain %s)" % (args.port, "on" if brain.available() else "off"), flush=True)
     if args.tunnel:
         url, _ = open_tunnel(args.port)
-        register(url)
-        print("Public address: %s  (the website now uses it; keep this window open)" % url, flush=True)
+        told = False
+        try:
+            told = register(url)
+        except Exception:
+            told = False
+        print("Public address: %s  (%s; keep this window open)" % (url, "the website now uses it" if told else "set LIVE_URL on the website to this address"), flush=True)
     try:
         httpd.serve_forever()
     except KeyboardInterrupt:

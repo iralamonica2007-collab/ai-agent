@@ -67,6 +67,7 @@
       <div class="card" id="review" hidden style="margin-top:16px">
         <p class="q">Check the form, then submit</p>
         <p class="sub">Look at the picture of the form. FormMitra never ticks a box or submits without you.</p>
+        <div id="privates"></div>
         <div id="checks"></div>
         <button class="btn big gold" id="submit" style="margin-top:14px">I checked everything. Submit the form</button>
         <p class="sub" id="result" aria-live="polite"></p>
@@ -154,6 +155,16 @@ async function pictures() { while (SID) { try { const s = await live('/live/shot
 
 async function showReview() {
   mic(false, 'Done'); $('review').hidden = false;
+  const {boxes} = await live('/live/privates'); $('privates').innerHTML = '';
+  if (boxes.length) { const h = document.createElement('p'); h.style.fontWeight = '700'; h.style.margin = '12px 0 0'; h.textContent = 'Type these yourself. They are private, so FormMitra never asks for them aloud.'; $('privates').append(h); }
+  for (const x of boxes) { // typed here, filled straight into the form: never spoken, never sent to the AI, never saved
+    const d = document.createElement('div'); d.className = 'check';
+    const lab = document.createElement('label'); lab.style.flex = '1'; lab.textContent = x.label;
+    const inp = document.createElement('input'); inp.type = x.password ? 'password' : 'text'; inp.autocomplete = 'off'; inp.style.cssText = 'display:block;width:100%;height:44px;margin-top:6px;border:1.5px solid #e5e1f0;border-radius:10px;padding:0 10px;font-size:1rem'; lab.append(inp);
+    const b = document.createElement('button'); b.className = 'btn line'; b.textContent = x.filled ? 'Filled' : 'Fill';
+    b.onclick = async () => { if (!inp.value) return; b.disabled = true; try { await live('/live/private', {index: x.index, value: inp.value}); inp.value = ''; b.textContent = 'Filled'; } catch (e) { b.disabled = false; $('result').textContent = e.message; } };
+    d.append(lab, b); $('privates').append(d);
+  }
   const {checks} = await live('/live/checks');
   $('checks').innerHTML = '';
   for (const c of checks) {

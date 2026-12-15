@@ -17,7 +17,7 @@ def check_url(text, gov_only=False):
         raise SystemExit("That is not a website link. Example: https://example.gov.in/apply")
     try:  # a bare address like 192.168.1.5 or ::1 must be public
         address = ipaddress.ip_address(host)
-        if address.is_private or address.is_loopback or address.is_link_local or address.is_reserved:
+        if not address.is_global:  # home network, this computer, cloud-internal (169.254.x.x), reserved
             raise SystemExit("Private and local addresses are not allowed.")
     except ValueError:
         if host == "localhost" or host.endswith((".local", ".internal")):
@@ -27,7 +27,7 @@ def check_url(text, gov_only=False):
         try:
             for entry in socket.getaddrinfo(host, None):
                 ip = ipaddress.ip_address(entry[4][0].split("%")[0])
-                if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved:
+                if not ip.is_global:  # is_global, not is_reserved: NAT64 addresses (64:ff9b::) from Indian mobile networks are public
                     raise SystemExit("That website points to a private address, so it is not allowed.")
         except socket.gaierror:
             pass  # the name does not resolve here: the browser will say so, nothing private is reached

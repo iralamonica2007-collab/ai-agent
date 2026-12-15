@@ -272,3 +272,10 @@ def test_voice_server_refuses_private_addresses(monkeypatch):
     monkeypatch.setattr(socket, "getaddrinfo", fake_dns("10.1.2.3"))
     live_server._private.clear()
     assert live_server.is_private("looks-public.example.com")  # a DNS trick is caught
+
+
+def test_nat64_address_from_mobile_networks_is_allowed(monkeypatch):
+    def nat64(host, port, *a, **k):  # what an Indian mobile network gives for atriauniversity.edu.in
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("187.127.147.33", 0)), (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("64:ff9b::bb7f:9321", 0, 0, 0))]
+    monkeypatch.setattr(socket, "getaddrinfo", nat64)
+    assert links.check_url("https://www.atriauniversity.edu.in/apply-now")

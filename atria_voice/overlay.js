@@ -403,7 +403,7 @@
     else if (b.id === 'next') { stopMic(); ctl && ctl('next'); }
   });
 
-  window.__atriaVoice = {STEPS, TXT, buildSteps, toDate, toTime, matchOptions, numberIn, norm, bestOption, toDigits, toEmail, spellJoin, looksSpelled, setInput, pickDropdown, applyAnswer, input};
+  window.__atriaVoice = {SENSITIVE, STEPS, TXT, buildSteps, toDate, toTime, matchOptions, numberIn, norm, bestOption, toDigits, toEmail, spellJoin, looksSpelled, setInput, pickDropdown, applyAnswer, input};
   if (window.__initLang) window.__initLang().then(l => { lang = l; ui(); }).catch(() => {}); // the language chosen on the start page
   const mount = () => { if (!host.isConnected && document.body) { document.documentElement.appendChild(host); ui(); } };
   new MutationObserver(mount).observe(document, {childList: true, subtree: true});
