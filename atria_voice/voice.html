@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormMitra: fill by voice</title>
+<link rel="stylesheet" href="/site.css">
+<style>
+  body{background:#14102e;color:#fff}
+  .wrap{max-width:1100px;margin:0 auto;padding:18px 16px 40px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  header a{color:#fff;text-decoration:none;font-weight:700;font-size:1.2rem}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+  @media(min-width:900px){.grid{grid-template-columns:420px minmax(0,1fr)}}
+  .card{background:#fff;color:#14102e;border-radius:16px;padding:18px}
+  .q{font-size:1.35rem;font-weight:700;line-height:1.35;min-height:2.6em}
+  .sub{color:#6a6684;margin-top:6px;min-height:1.4em}
+  .mic{display:flex;align-items:center;gap:10px;margin:14px 0;font-weight:600}
+  .dot{width:14px;height:14px;border-radius:50%;background:#ccc}
+  .dot.on{background:#d92d4a;animation:p 1s infinite}
+  @keyframes p{50%{opacity:.35}}
+  @media (prefers-reduced-motion:reduce){.dot.on{animation:none}}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .row .btn{height:46px;padding:0 16px}
+  .type{display:flex;gap:8px;margin-top:12px}
+  .type input{flex:1;height:46px;border:1.5px solid #e5e1f0;border-radius:10px;padding:0 12px;font-size:1rem}
+  .lang button{border:1.5px solid #e5e1f0;background:#fff;color:#14102e;border-radius:10px;padding:8px 12px;font-weight:600}
+  .lang button[aria-pressed=true]{border-color:#5b3fd9;background:#efebff}
+  .shot{background:#fff;border-radius:16px;overflow:hidden;min-height:200px}
+  .shot img{display:block;width:100%;height:auto}
+  .big{height:64px;font-size:1.2rem;width:100%}
+  .gold{background:#ffb020;border-color:#ffb020;color:#14102e}
+  .note{color:#6a6684;font-size:.9rem;margin-top:10px}
+  .check{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e5e1f0;border-radius:12px;padding:12px;margin-top:10px}
+  .err{color:#d92d4a;font-weight:600;margin-top:10px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="/">FormMitra</a><span id="site"></span></header>
+  <div class="grid">
+    <div>
+      <div class="card" id="intro">
+        <p class="q">Fill this form by speaking</p>
+        <p class="sub">FormMitra opens the form, asks each question aloud and fills it for you. You check it and submit it yourself.</p>
+        <div class="lang row" style="margin:14px 0" role="group" aria-label="Language">
+          <button data-l="en" aria-pressed="true">English</button><button data-l="hi" aria-pressed="false">हिन्दी</button><button data-l="kn" aria-pressed="false">ಕನ್ನಡ</button>
+        </div>
+        <button class="btn big gold" id="start">Start</button>
+        <p class="note">Allow the microphone when your phone asks. You can also type your answers.</p>
+        <p class="err" id="err" role="alert"></p>
+      </div>
+
+      <div class="card" id="talk" hidden>
+        <p class="q" id="q" aria-live="polite">Getting the form ready…</p>
+        <p class="sub" id="sub"></p>
+        <div class="mic"><span class="dot" id="dot"></span><span id="micText">Please wait</span></div>
+        <div class="type"><input id="typed" placeholder="Or type your answer here" autocomplete="off"><button class="btn" id="send">Send</button></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn line" id="again">Repeat</button><button class="btn line" id="next">Skip</button>
+          <span class="lang row"><button data-l="en" aria-pressed="true">EN</button><button data-l="hi" aria-pressed="false">हि</button><button data-l="kn" aria-pressed="false">ಕ</button></span>
+        </div>
+        <p class="err" id="err2" role="alert"></p>
+      </div>
+
+      <div class="card" id="review" hidden style="margin-top:16px">
+        <p class="q">Check the form, then submit</p>
+        <p class="sub">Look at the picture of the form. FormMitra never ticks a box or submits without you.</p>
+        <div id="privates"></div>
+        <div id="checks"></div>
+        <button class="btn big gold" id="submit" style="margin-top:14px">I checked everything. Submit the form</button>
+        <p class="sub" id="result" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="shot"><img id="shot" alt="Live picture of the form being filled" hidden></div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search), FORM = qs.get('url') || '';
+let lang = ['en', 'hi', 'kn'].includes(qs.get('lang')) ? qs.get('lang') : 'en';
+let LIVE = '', SID = '', startLabel = null, running = false, finished = false, pendingListen = null, rec = null;
+const SPEECH = {en: 'en-IN', hi: 'hi-IN', kn: 'kn-IN'};
+const REC = window.SpeechRecognition || window.webkitSpeechRecognition;
+try { $('site').textContent = new URL(FORM).hostname; } catch (e) { $('site').textContent = ''; }
+
+function paintLang() { document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang)); }
+paintLang();
+document.querySelectorAll('.lang button').forEach(b => b.onclick = () => { lang = b.dataset.l; paintLang(); if (SID) live('/live/button', {name: 'lang:' + lang}).catch(() => {}); });
+
+async function site(path, body) { // our own website (sign-in cookie)
+  const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+  return {status: r.status, data: await r.json().catch(() => ({}))};
+}
+async function live(path, body) { // the voice server
+  const r = await fetch(LIVE + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(Object.assign({sid: SID}, body || {}))});
+  const d = await r.json().catch(() => ({ok: false, error: 'The voice server sent something unexpected.'}));
+  if (!d.ok) throw new Error(d.error || 'Something went wrong.');
+  return d;
+}
+
+// ---- speaking (the phone's own voice, or the Hindi/Kannada voice the server made) ----
+function speak(text, l, audio) {
+  return new Promise(res => {
+    const done = () => res();
+    if (audio) { const a = new Audio('data:audio/mpeg;base64,' + audio); a.onended = done; a.onerror = done; a.play().catch(done); setTimeout(done, 30000); return; }
+    if (!('speechSynthesis' in window)) return res();
+    speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[l] || 'en-IN'; u.onend = done; u.onerror = done;
+    setTimeout(() => speechSynthesis.speak(u), 120); setTimeout(done, 30000);
+  });
+}
+
+// ---- listening (the phone's microphone); a typed answer also counts ----
+function mic(on, text) { $('dot').classList.toggle('on', on); $('micText').textContent = text; }
+function listen(code, slow) {
+  return new Promise(res => {
+    let heard = '', last = 0, ended = false;
+    const finish = (result) => { if (ended) return; ended = true; clearInterval(timer); pendingListen = null; try { rec && rec.abort(); } catch (e) {} mic(false, 'Please wait'); res(result); };
+    pendingListen = finish; mic(true, 'Listening… speak now');
+    const started = Date.now();
+    const timer = setInterval(() => { const n = Date.now(); if ((last && n - last > (slow ? 2500 : 1400)) || n - started > (slow ? 20000 : 12000)) finish(heard.trim() ? {text: heard.trim()} : {error: 'no-speech'}); }, 250);
+    if (!REC) { mic(true, 'Type your answer below'); return; } // no speech here (some browsers): typing works
+    rec = new REC(); rec.lang = code || 'en-IN'; rec.continuous = true; rec.interimResults = true;
+    rec.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(' '); last = Date.now(); mic(true, '🎤 ' + heard); };
+    rec.onerror = e => { if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) { $('err2').textContent = 'The microphone is blocked. Allow it in the browser, or type your answers.'; } };
+    try { rec.start(); } catch (e) {}
+  });
+}
+$('send').onclick = () => { const t = $('typed').value.trim(); if (!t) return; $('typed').value = ''; if (pendingListen) pendingListen({text: t}); };
+$('typed').onkeydown = e => { if (e.key === 'Enter') $('send').click(); };
+$('again').onclick = () => { if (pendingListen) pendingListen({error: 'stopped'}); live('/live/button', {name: 'again'}).catch(() => {}); };
+$('next').onclick = () => { if (pendingListen) pendingListen({error: 'stopped'}); live('/live/button', {name: 'next'}).catch(() => {}); };
+
+// ---- the loop: do what the assistant asks, one thing at a time ----
+async function handle(ev) {
+  if (ev.type === 'say') { $('q').textContent = ev.text; await speak(ev.text, ev.lang, ev.audio); await live('/live/reply', {id: ev.id, result: {text: 'spoken'}}); }
+  else if (ev.type === 'listen') { const r = await listen(ev.code, ev.slow); await live('/live/reply', {id: ev.id, result: r}); }
+  else if (ev.type === 'stop') { if (pendingListen) pendingListen({error: 'stopped'}); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+}
+async function loop() {
+  while (SID && !finished) {
+    try {
+      const p = await live('/live/poll');
+      if (p.caption) $('q').textContent = p.caption;
+      $('sub').textContent = p.sub || '';
+      if (startLabel === null) startLabel = p.button;
+      if (running && p.button === startLabel && !p.events.length) { finished = true; showReview(); }
+      for (const ev of p.events) await handle(ev);
+    } catch (e) { $('err2').textContent = e.message; await new Promise(r => setTimeout(r, 2000)); }
+    await new Promise(r => setTimeout(r, 600));
+  }
+}
+async function pictures() { while (SID) { try { const s = await live('/live/shot'); $('shot').src = 'data:image/jpeg;base64,' + s.jpeg; $('shot').hidden = false; } catch (e) {} await new Promise(r => setTimeout(r, 4000)); } }
+
+async function showReview() {
+  mic(false, 'Done'); $('review').hidden = false;
+  const {boxes} = await live('/live/privates'); $('privates').innerHTML = '';
+  if (boxes.length) { const h = document.createElement('p'); h.style.fontWeight = '700'; h.style.margin = '12px 0 0'; h.textContent = 'Type these yourself. They are private, so FormMitra never asks for them aloud.'; $('privates').append(h); }
+  for (const x of boxes) { // typed here, filled straight into the form: never spoken, never sent to the AI, never saved
+    const d = document.createElement('div'); d.className = 'check';
+    const lab = document.createElement('label'); lab.style.flex = '1'; lab.textContent = x.label;
+    const inp = document.createElement('input'); inp.type = x.password ? 'password' : 'text'; inp.autocomplete = 'off'; inp.style.cssText = 'display:block;width:100%;height:44px;margin-top:6px;border:1.5px solid #e5e1f0;border-radius:10px;padding:0 10px;font-size:1rem'; lab.append(inp);
+    const b = document.createElement('button'); b.className = 'btn line'; b.textContent = x.filled ? 'Filled' : 'Fill';
+    b.onclick = async () => { if (!inp.value) return; b.disabled = true; try { await live('/live/private', {index: x.index, value: inp.value}); inp.value = ''; b.textContent = 'Filled'; } catch (e) { b.disabled = false; $('result').textContent = e.message; } };
+    d.append(lab, b); $('privates').append(d);
+  }
+  const {checks} = await live('/live/checks');
+  $('checks').innerHTML = '';
+  for (const c of checks) {
+    const d = document.createElement('div'); d.className = 'check';
+    const p = document.createElement('p'); p.style.margin = '0'; p.style.flex = '1'; p.textContent = c.label;
+    const b = document.createElement('button'); b.className = 'btn line'; b.textContent = c.checked ? 'Ticked' : 'Tick this box'; b.disabled = c.checked;
+    b.onclick = async () => { b.disabled = true; try { await live('/live/tick', {index: c.index}); b.textContent = 'Ticked'; } catch (e) { b.disabled = false; $('result').textContent = e.message; } };
+    d.append(p, b); $('checks').append(d);
+  }
+}
+$('submit').onclick = async () => {
+  if (!confirm('Submit this form now? Please make sure every answer is right.')) return;
+  $('submit').disabled = true; $('result').textContent = 'Submitting…';
+  try { const r = await live('/live/submit'); $('result').textContent = r.moved ? 'Submitted. The website moved to its next page. Look at the picture.' : 'Pressed submit. Look at the picture: if the website shows a message, follow it.'; }
+  catch (e) { $('submit').disabled = false; $('result').textContent = e.message; }
+};
+
+$('start').onclick = async () => {
+  $('start').disabled = true; $('err').textContent = '';
+  speak('', 'en'); // the first tap lets the page play sound on phones
+  const t = await site('/api/live/ticket');
+  if (t.status === 401) { location.href = '/login?next=' + encodeURIComponent(location.pathname + location.search); return; }
+  if (!t.data.ok) { $('start').disabled = false; $('err').textContent = t.data.error || 'Voice filling is not available right now.'; return; }
+  LIVE = t.data.liveUrl;
+  $('intro').hidden = true; $('talk').hidden = false; $('q').textContent = 'Opening the form… The first time can take up to a minute.';
+  try {
+    const s = await fetch(LIVE + '/live/start', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ticket: t.data.ticket, url: FORM, lang})});
+    const d = await s.json().catch(() => ({ok: false, error: 'The voice server is waking up. Please try again in a minute.'}));
+    if (!d.ok) throw new Error(d.error);
+    SID = d.sid; pictures(); loop();
+    await new Promise(r => setTimeout(r, 1500));
+    await live('/live/button', {name: 'go'}); running = true;
+  } catch (e) { $('talk').hidden = true; $('intro').hidden = false; $('start').disabled = false; $('err').textContent = e.message || 'Voice filling is not available right now. Please try again later.'; }
+};
+addEventListener('pagehide', () => { if (SID && LIVE) navigator.sendBeacon && fetch(LIVE + '/live/end', {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json'}, body: JSON.stringify({sid: SID})}).catch(() => {}); });
+</script>
+</body>
+</html>

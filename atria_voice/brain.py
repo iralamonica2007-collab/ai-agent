@@ -26,7 +26,7 @@ intent:
 For a text field, "answer" is ONLY a name, number or email that they said. Anything asking something (in any language, including Hindi and Kannada: "who are you", "how is the weather") is "chat", not "answer"; reply to it properly.
 A question, a request for help or small talk is NEVER an answer, even if it is about the field ("where do I start", "what is this").
 Rules for "value":
-- Text fields: only the value itself ("my name is Asha Rao" for a first-name field -> "Asha"). Email: "asha at the rate gmail dot com" -> "asha@gmail.com". Mobile: digits only.
+- Text fields: only the value itself. For a first-name field "my name is Asha Rao" -> "Asha"; for a field that is just "Name" or "Full name" -> "Asha Rao" (keep the whole name). Email: "asha at the rate gmail dot com" -> "asha@gmail.com". Mobile: digits only.
 - Choice fields: "value" must be EXACTLY one of the given options when one clearly fits (they may say a number, a part of the name or use other words). If two or more fit, or none, use intent "chat" and in "say" list the closest options.
 If a choice field comes with no options list, never list or invent options: ask them to say it again.
 Rules for "say": simple short words, at most two sentences for help (up to three for chat), in the person's language (English, Hindi or Kannada, as given). Never leave it empty for help/chat.

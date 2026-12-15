@@ -30,7 +30,7 @@ LISTENER = """<!DOCTYPE html><meta charset="utf-8"><title>Microphone</title>
 <script>
 // playB64 plays one spoken question (mp3) and returns when it has finished.
 window.playB64 = b64 => new Promise(res => { const a = new Audio('data:audio/mpeg;base64,' + b64); a.onended = res; a.onerror = res; a.play().catch(res); });
-window.listenOnce = (code) => new Promise(res => {
+window.listenOnce = (code, slow) => new Promise(res => {
   const R = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!R) return res({error: 'no-speech-api'});
   // continuous: a pause in the middle of an answer ("MS by research in ... digital transformation") must not end it.
@@ -45,7 +45,7 @@ window.listenOnce = (code) => new Promise(res => {
   r.onerror = e => { error = e.error; if (e.error === 'not-allowed' || e.error === 'audio-capture' || e.error === 'network') finish(); };
   r.onend = finish;
   window.stopListen = finish; // the page can cancel this answer (they typed it, or changed the language)
-  const timer = setInterval(() => { const now = Date.now(); if ((last && now - last > 1300) || now - started > 12000) finish(); }, 250); // 1.3 s of silence ends the answer
+  const timer = setInterval(() => { const now = Date.now(); if ((last && now - last > (slow ? 2500 : 1300)) || now - started > (slow ? 20000 : 12000)) finish(); }, 250); // 1.3 s of silence ends an answer; 2.5 s for numbers, said in groups
   s.textContent = '🎤 Listening... speak now';
   try { r.start(); } catch (e) { res({error: 'start-failed'}); }
 });
@@ -82,7 +82,7 @@ class VoiceAgent:
     async def _make(self, text, lang):
         async with self.gate:
             mp3 = b""
-            async for chunk in edge_tts.Communicate(text, VOICES[lang], rate="+15%").stream():
+            async for chunk in edge_tts.Communicate(text, VOICES[lang], rate="+25%").stream():
                 if chunk["type"] == "audio":
                     mp3 += chunk["data"]
         return base64.b64encode(mp3).decode()
@@ -92,8 +92,8 @@ class VoiceAgent:
             self.made[(lang, text)] = asyncio.ensure_future(self._make(text, lang))
         return self.made[(lang, text)]
 
-    async def _listen(self, code="en-IN"):  # overlay.js calls window.__listen(code); async so the two windows cannot block each other
-        return await self.mic_page.evaluate("c => listenOnce(c)", code)
+    async def _listen(self, code="en-IN", slow=False):  # overlay.js calls window.__listen(code); async so the two windows cannot block each other
+        return await self.mic_page.evaluate("([c, s]) => listenOnce(c, s)", [code, bool(slow)])
 
     async def _stop_listen(self):  # overlay.js calls window.__stopListen() so an old listener cannot hear the next question
         try:

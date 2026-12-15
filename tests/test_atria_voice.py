@@ -233,3 +233,49 @@ def test_postgres_path_translates_queries_and_returns_new_ids(monkeypatch):
     except ValueError:
         pass
     assert conns[1].done == ["rollback", "close"]  # a failure never half-saves
+
+
+# ---------- voice filling from the website: tickets, the voice server's address, private addresses ----------
+
+def test_ticket_works_once_and_expires(fresh_db):
+    uid = auth.guest("Asha Rao", "female", 30)
+    ticket = auth.new_ticket(uid)
+    assert auth.use_ticket(ticket)["id"] == uid
+    assert auth.use_ticket(ticket) is None  # one use only
+    old = auth.new_ticket(uid, seconds=-1)
+    assert auth.use_ticket(old) is None  # expired
+    assert auth.use_ticket("made-up") is None
+
+
+def test_settings_keep_the_latest_value(fresh_db):
+    auth.set_setting("live_url", "https://one.lhr.life")
+    auth.set_setting("live_url", "https://two.lhr.life")
+    assert auth.get_setting("live_url") == "https://two.lhr.life" and auth.get_setting("missing") is None
+
+
+def test_only_free_tunnel_addresses_can_be_registered():
+    import server
+    ok = server.LIVE_URL_OK.match
+    assert ok("https://abc123.lhr.life") and ok("https://fb3575acd0a96b.app.lhr.life") and ok("https://my-tunnel.trycloudflare.com")
+    for bad in ("http://abc.lhr.life", "https://evil.com", "https://abc.lhr.life.evil.com", "https://abc.lhr.life/path", "https://admin.localhost.run", "https://a.b.app.lhr.life", "javascript:alert(1)"):
+        assert not ok(bad), bad
+
+
+def test_voice_server_refuses_private_addresses(monkeypatch):
+    import live_server
+    live_server._private.clear()
+    for host in ("localhost", "127.0.0.1", "169.254.169.254", "10.0.0.5", "192.168.1.1"):
+        assert live_server.is_private(host), host
+    monkeypatch.setattr(socket, "getaddrinfo", fake_dns("93.184.216.34"))
+    live_server._private.clear()
+    assert not live_server.is_private("www.atriauniversity.edu.in")
+    monkeypatch.setattr(socket, "getaddrinfo", fake_dns("10.1.2.3"))
+    live_server._private.clear()
+    assert live_server.is_private("looks-public.example.com")  # a DNS trick is caught
+
+
+def test_nat64_address_from_mobile_networks_is_allowed(monkeypatch):
+    def nat64(host, port, *a, **k):  # what an Indian mobile network gives for atriauniversity.edu.in
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("187.127.147.33", 0)), (socket.AF_INET6, socket.SOCK_STREAM, 6, "", ("64:ff9b::bb7f:9321", 0, 0, 0))]
+    monkeypatch.setattr(socket, "getaddrinfo", nat64)
+    assert links.check_url("https://www.atriauniversity.edu.in/apply-now")
