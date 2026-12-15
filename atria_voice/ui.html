@@ -413,7 +413,7 @@ $('form').addEventListener('submit', async e => {
         const hd = await h.json();
         if (hd.ok) { $('status').hidden = false; say('ok', t.ok); $('go').disabled = false; document.body.classList.remove('working'); return; }
         $('status').hidden = false; say('bad', hd.error || t.off); $('go').disabled = false; document.body.classList.remove('working'); return;
-      } catch (e4) { location.href = '/voice?url=' + encodeURIComponent(d.url) + '&lang=' + lang; return; } // FormMitra is not running here: voice page
+      } catch (e4) { $('status').hidden = false; say('bad', 'FormMitra is not running on this computer. Start FormMitra on this computer, then press Open and start again.'); $('go').disabled = false; document.body.classList.remove('working'); return; }
     }
     else if (d.ok) { $('status').hidden = false; say('ok', t.ok); recent = [d.url, ...recent.filter(x => x !== d.url)].slice(0, 4); try { localStorage.setItem('recentLinks', JSON.stringify(recent)); } catch (e2) {} drawRecent(); }
     else { $('status').hidden = false; say('bad', d.error || t.off); }

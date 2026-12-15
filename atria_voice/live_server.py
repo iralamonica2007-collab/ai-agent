@@ -109,8 +109,8 @@ class Session:
                 audio = None  # no voice made: the phone shows the text and tries its own voice
         await self.wait({"type": "say", "text": text, "lang": lang, "audio": audio}, 40)
 
-    async def listen(self, code="en-IN"):  # overlay.js calls window.__listen(code): the phone listens
-        result = await self.wait({"type": "listen", "code": code}, 45)
+    async def listen(self, code="en-IN", slow=False):  # overlay.js calls window.__listen(code, slow): the phone listens
+        result = await self.wait({"type": "listen", "code": code, "slow": bool(slow)}, 45)
         return result if isinstance(result, dict) else {"error": "no-speech"}
 
     async def stop_listen(self):  # the person typed or changed language: stop waiting for the phone

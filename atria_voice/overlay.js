@@ -17,7 +17,7 @@
       greet: 'Hello. I will ask you a few questions and fill the form. Answer by speaking.',
       noHear: 'I did not hear you. Please try again, or type the answer.', noCatch: 'I did not catch that. Please say it again.', spell: 'Please spell it letter by letter.', noMatch: 'I could not find that option. Please say it again.',
       sure: v => `${v}. Is that correct?`, keep: (c, n) => `Country ${c}. Nationality ${n}.`,
-      skipped: 'Okay, I will leave that one for you.', doneRemote: 'All the details are filled in. Please check the picture of the form. When you are ready, tick the box and press Submit below.', leave: 'Do you want to leave this form and go to the website home page? What you typed may be lost. Say yes or no.', privacy: 'Some of what you say is processed by NVIDIA\'s AI service to understand you. Do not say passwords or card numbers.', resume: n => `${n} boxes are already filled. I will keep them and ask only the rest.`, options: l => `The options are: ${l}. Say the number or the name.`, which: l => `Did you mean: ${l}. Say the number.`, notDone: l => `I could not fill: ${l}. Please fill them yourself, and check everything. I have not ticked any box and I will not press the submit button.`,
+      skipped: 'Okay, I will leave that one for you.', more: d => `I have ${d}. Please say the rest of the number.`, onScreen: 'The choices are on the screen. Say the number or the name.', doneRemote: 'All the details are filled in. Please check the picture of the form. When you are ready, tick the box and press Submit below.', leave: 'Do you want to leave this form and go to the website home page? What you typed may be lost. Say yes or no.', privacy: 'Some of what you say is processed by NVIDIA\'s AI service to understand you. Do not say passwords or card numbers.', resume: n => `${n} boxes are already filled. I will keep them and ask only the rest.`, options: l => `The options are: ${l}. Say the number or the name.`, which: l => `Did you mean: ${l}. Say the number.`, notDone: l => `I could not fill: ${l}. Please fill them yourself, and check everything. I have not ticked any box and I will not press the submit button.`,
       noForm: 'I could not find any form boxes on this page. Open the page that has the form and press Start again.', left: l => `Please fill these yourself: ${l}.`,
       noVoice: 'No Hindi/Kannada voice is installed on this PC, so I can only show the questions in writing. Add the voice in Windows Settings > Time & language > Speech.',
       done: 'All the details are filled in. Please check them. I have not ticked any box and I will not press the submit button. Please do that yourself.',
@@ -28,7 +28,7 @@
       greet: 'नमस्ते। मैं आपसे कुछ सवाल पूछकर फॉर्म भरूंगा। बोलकर जवाब दें।',
       noHear: 'मुझे सुनाई नहीं दिया। फिर से बोलें या टाइप करें।', noCatch: 'मैं समझ नहीं पाया। कृपया फिर से बोलें।', spell: 'कृपया अक्षर-अक्षर बोलकर बताइए।', noMatch: 'यह विकल्प नहीं मिला। कृपया फिर से बोलें।',
       sure: v => `${v}। सही है?`, keep: (c, n) => `देश ${c}। राष्ट्रीयता ${n}।`,
-      skipped: 'ठीक है, इसे आप खुद भर लें।', doneRemote: 'सारी जानकारी भर दी गई है। फॉर्म की तस्वीर जांच लें। तैयार हों तो नीचे बॉक्स पर टिक करें और सबमिट दबाएं।', leave: 'क्या आप यह फॉर्म छोड़कर वेबसाइट के होम पेज पर जाना चाहते हैं? जो आपने भरा है वह जा सकता है। हाँ या नहीं बोलें।', privacy: 'आप जो बोलते हैं उसका कुछ हिस्सा समझने के लिए NVIDIA की AI सेवा से गुज़रता है। पासवर्ड या कार्ड नंबर न बोलें।', resume: n => `${n} बॉक्स पहले से भरे हैं। मैं उन्हें रखूंगा और बाकी ही पूछूंगा।`, options: l => `विकल्प ये हैं: ${l}। नंबर या नाम बोलें।`, which: l => `क्या आपका मतलब: ${l}। नंबर बोलें।`, notDone: l => `मैं ये नहीं भर पाया: ${l}। कृपया इन्हें खुद भरें और सब कुछ जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा।`,
+      skipped: 'ठीक है, इसे आप खुद भर लें।', more: d => `मेरे पास ${d} है। बाकी नंबर बोलें।`, onScreen: 'विकल्प स्क्रीन पर हैं। नंबर या नाम बोलें।', doneRemote: 'सारी जानकारी भर दी गई है। फॉर्म की तस्वीर जांच लें। तैयार हों तो नीचे बॉक्स पर टिक करें और सबमिट दबाएं।', leave: 'क्या आप यह फॉर्म छोड़कर वेबसाइट के होम पेज पर जाना चाहते हैं? जो आपने भरा है वह जा सकता है। हाँ या नहीं बोलें।', privacy: 'आप जो बोलते हैं उसका कुछ हिस्सा समझने के लिए NVIDIA की AI सेवा से गुज़रता है। पासवर्ड या कार्ड नंबर न बोलें।', resume: n => `${n} बॉक्स पहले से भरे हैं। मैं उन्हें रखूंगा और बाकी ही पूछूंगा।`, options: l => `विकल्प ये हैं: ${l}। नंबर या नाम बोलें।`, which: l => `क्या आपका मतलब: ${l}। नंबर बोलें।`, notDone: l => `मैं ये नहीं भर पाया: ${l}। कृपया इन्हें खुद भरें और सब कुछ जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा।`,
       noForm: 'इस पेज पर मुझे कोई फॉर्म नहीं मिला। फॉर्म वाला पेज खोलें और फिर शुरू दबाएं।', left: l => `ये आप खुद भरें: ${l}।`,
       noVoice: 'इस पीसी में हिंदी आवाज़ नहीं है, इसलिए मैं सवाल सिर्फ़ लिखकर दिखाऊंगा। Windows Settings > Time & language > Speech में आवाज़ जोड़ें।',
       done: 'सारी जानकारी भर दी गई है। कृपया जांच लें। मैंने कोई बॉक्स नहीं चुना है और मैं सबमिट बटन नहीं दबाऊंगा। यह आप खुद करें।',
@@ -39,7 +39,7 @@
       greet: 'ನಮಸ್ಕಾರ. ನಾನು ಕೆಲವು ಪ್ರಶ್ನೆಗಳನ್ನು ಕೇಳಿ ಫಾರ್ಮ್ ತುಂಬುತ್ತೇನೆ. ಮಾತನಾಡಿ ಉತ್ತರಿಸಿ.',
       noHear: 'ನನಗೆ ಕೇಳಿಸಲಿಲ್ಲ. ಮತ್ತೆ ಹೇಳಿ ಅಥವಾ ಟೈಪ್ ಮಾಡಿ.', noCatch: 'ನನಗೆ ಅರ್ಥವಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.', spell: 'ದಯವಿಟ್ಟು ಅಕ್ಷರ ಅಕ್ಷರವಾಗಿ ಹೇಳಿ.', noMatch: 'ಆ ಆಯ್ಕೆ ಸಿಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಹೇಳಿ.',
       sure: v => `${v}. ಸರಿಯೇ?`, keep: (c, n) => `ದೇಶ ${c}. ರಾಷ್ಟ್ರೀಯತೆ ${n}.`,
-      skipped: 'ಸರಿ, ಇದನ್ನು ನೀವೇ ತುಂಬಿ.', doneRemote: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ಫಾರ್ಮ್‌ನ ಚಿತ್ರವನ್ನು ಪರಿಶೀಲಿಸಿ. ಸಿದ್ಧರಾದಾಗ ಕೆಳಗೆ ಪೆಟ್ಟಿಗೆಯನ್ನು ಟಿಕ್ ಮಾಡಿ ಸಬ್ಮಿಟ್ ಒತ್ತಿ.', leave: 'ಈ ಫಾರ್ಮ್ ಬಿಟ್ಟು ವೆಬ್‌ಸೈಟ್‌ನ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಬೇಕೇ? ನೀವು ತುಂಬಿದ್ದು ಹೋಗಬಹುದು. ಹೌದು ಅಥವಾ ಇಲ್ಲ ಹೇಳಿ.', privacy: 'ನೀವು ಹೇಳುವುದರ ಕೆಲವು ಭಾಗ ನಿಮ್ಮನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು NVIDIA ದ AI ಸೇವೆಯ ಮೂಲಕ ಹೋಗುತ್ತದೆ. ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ ಹೇಳಬೇಡಿ.', resume: n => `${n} ಪೆಟ್ಟಿಗೆಗಳು ಈಗಾಗಲೇ ತುಂಬಿವೆ. ಅವನ್ನು ಉಳಿಸಿ ಉಳಿದವನ್ನು ಮಾತ್ರ ಕೇಳುತ್ತೇನೆ.`, options: l => `ಆಯ್ಕೆಗಳು: ${l}. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.`, which: l => `ನೀವು ಹೇಳಿದ್ದು: ${l}. ಸಂಖ್ಯೆ ಹೇಳಿ.`, notDone: l => `ನನಗೆ ಇವನ್ನು ತುಂಬಲಾಗಲಿಲ್ಲ: ${l}. ದಯವಿಟ್ಟು ಇವನ್ನು ನೀವೇ ತುಂಬಿ, ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ.`,
+      skipped: 'ಸರಿ, ಇದನ್ನು ನೀವೇ ತುಂಬಿ.', more: d => `ನನ್ನ ಬಳಿ ${d} ಇದೆ. ಉಳಿದ ಸಂಖ್ಯೆ ಹೇಳಿ.`, onScreen: 'ಆಯ್ಕೆಗಳು ಪರದೆಯ ಮೇಲಿವೆ. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.', doneRemote: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ಫಾರ್ಮ್‌ನ ಚಿತ್ರವನ್ನು ಪರಿಶೀಲಿಸಿ. ಸಿದ್ಧರಾದಾಗ ಕೆಳಗೆ ಪೆಟ್ಟಿಗೆಯನ್ನು ಟಿಕ್ ಮಾಡಿ ಸಬ್ಮಿಟ್ ಒತ್ತಿ.', leave: 'ಈ ಫಾರ್ಮ್ ಬಿಟ್ಟು ವೆಬ್‌ಸೈಟ್‌ನ ಮುಖಪುಟಕ್ಕೆ ಹೋಗಬೇಕೇ? ನೀವು ತುಂಬಿದ್ದು ಹೋಗಬಹುದು. ಹೌದು ಅಥವಾ ಇಲ್ಲ ಹೇಳಿ.', privacy: 'ನೀವು ಹೇಳುವುದರ ಕೆಲವು ಭಾಗ ನಿಮ್ಮನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು NVIDIA ದ AI ಸೇವೆಯ ಮೂಲಕ ಹೋಗುತ್ತದೆ. ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಕಾರ್ಡ್ ಸಂಖ್ಯೆ ಹೇಳಬೇಡಿ.', resume: n => `${n} ಪೆಟ್ಟಿಗೆಗಳು ಈಗಾಗಲೇ ತುಂಬಿವೆ. ಅವನ್ನು ಉಳಿಸಿ ಉಳಿದವನ್ನು ಮಾತ್ರ ಕೇಳುತ್ತೇನೆ.`, options: l => `ಆಯ್ಕೆಗಳು: ${l}. ಸಂಖ್ಯೆ ಅಥವಾ ಹೆಸರು ಹೇಳಿ.`, which: l => `ನೀವು ಹೇಳಿದ್ದು: ${l}. ಸಂಖ್ಯೆ ಹೇಳಿ.`, notDone: l => `ನನಗೆ ಇವನ್ನು ತುಂಬಲಾಗಲಿಲ್ಲ: ${l}. ದಯವಿಟ್ಟು ಇವನ್ನು ನೀವೇ ತುಂಬಿ, ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ.`,
       noForm: 'ಈ ಪುಟದಲ್ಲಿ ನನಗೆ ಯಾವುದೇ ಫಾರ್ಮ್ ಸಿಗಲಿಲ್ಲ. ಫಾರ್ಮ್ ಇರುವ ಪುಟ ತೆರೆದು ಮತ್ತೆ ಆರಂಭಿಸಿ ಒತ್ತಿ.', left: l => `ಇವನ್ನು ನೀವೇ ತುಂಬಿ: ${l}.`,
       noVoice: 'ಈ ಪಿಸಿಯಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ನಾನು ಪ್ರಶ್ನೆಗಳನ್ನು ಬರಹದಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸುತ್ತೇನೆ. Windows Settings > Time & language > Speech ನಲ್ಲಿ ಧ್ವನಿ ಸೇರಿಸಿ.',
       done: 'ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಲಾಗಿದೆ. ದಯವಿಟ್ಟು ಪರಿಶೀಲಿಸಿ. ನಾನು ಯಾವುದೇ ಪೆಟ್ಟಿಗೆಯನ್ನು ಆರಿಸಿಲ್ಲ, ಮತ್ತು ಸಬ್ಮಿಟ್ ಬಟನ್ ಒತ್ತುವುದಿಲ್ಲ. ಅದನ್ನು ನೀವೇ ಮಾಡಿ.',
@@ -257,7 +257,7 @@
     return new Promise(res => {
       if (!('speechSynthesis' in window) || !hasVoice()) return res(); // no voice for this language: the text stays on the panel
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[lang]; u.rate = 1;
+      const u = new SpeechSynthesisUtterance(text); u.lang = SPEECH[lang]; u.rate = 1.15;
       const done = () => res(); u.onend = done; u.onerror = done; setTimeout(done, 20000);
       setTimeout(() => speechSynthesis.speak(u), 150); // Chrome drops speech started right after cancel()
     });
@@ -267,9 +267,9 @@
   let lastErr = null;
   const FATAL = /not-allowed|service-not-allowed|audio-capture|network|language-not-supported/;
   const canListen = () => !!(window.__listen || REC);
-  async function listen(code = 'en-IN') {
+  async function listen(code = 'en-IN', slow = false) {
     lastErr = null;
-    if (window.__listen) { const r = await window.__listen(code); if (r && r.text) return r.text; lastErr = (r && r.error) || 'no-speech'; return null; }
+    if (window.__listen) { const r = await window.__listen(code, slow); if (r && r.text) return r.text; lastErr = (r && r.error) || 'no-speech'; return null; }
     return new Promise(res => {
       rec = new REC(); rec.lang = code; rec.interimResults = false; rec.maxAlternatives = 1; // answers (names, email, places) are English text; yes/no use the chosen language
       let got = null; rec.onresult = e => { got = e.results[0][0].transcript; };
@@ -304,7 +304,7 @@
 
   // One question: ask, listen, fill, confirm. Buttons can cut in at any time through `ctl`.
   const wait = () => new Promise(r => { ctl = r; }); // wait for the Repeat / Next buttons
-  const heardOrButton = async (code) => { hear(); const r = await Promise.race([listen(code), wait()]); ctl = null; quiet(); return r; };
+  const heardOrButton = async (code, slow) => { hear(); const r = await Promise.race([listen(code, slow), wait()]); ctl = null; quiet(); return r; };
   function fatal() { const m = T().micErr(lastErr); stopAll(); cap(m); say(m); }
   const val = st => st.kind === 'radio' ? (((r) => r ? (r.value || 'on') : '')(st.group.find(r => r.checked))) : (st.el ? st.el.value : ((input(st.k) || {}).value || ''));
   // The assistant's eyes: when the person types or clicks in the box being asked, it sees the value appear and moves on instead of asking again.
@@ -330,21 +330,31 @@
       if (short) short = false;
       else { // small dropdowns (programme, specialization): read the real choices out, so nobody has to guess
         let opts = '';
-        if (step.kind === 'drop' && (step.k === 'programme' || step.k === 'specialization')) { const l = await peekOptions(step.k); if (l.length && l.length <= 8) { pending = l; opts = T().options(numbered(l)); } }
-        cap(q, opts || (step.hint ? step.hint[lang] : '')); await say(opts ? q + ' ' + opts : q);
+        if (step.kind === 'drop' && (step.k === 'programme' || step.k === 'specialization')) { const l = await peekOptions(step.k); if (l.length && l.length <= 8) { pending = l; opts = l.length <= 3 ? T().options(numbered(l)) : T().onScreen; cap(q, numbered(l)); } }
+        if (!opts) cap(q, step.hint ? step.hint[lang] : ''); await say(opts ? q + ' ' + opts : q);
       } // after a miss, only the short message was spoken
       if (!running) return;
       if (redo) { redo = false; continue; } // the language was changed while speaking: ask again in the new one
       if (step.typed) { cap(val(step)); return; } // they typed it themselves while the question was spoken
       let said = null;
       if (canListen() && misses < 2) {
-        said = await heardOrButton(); if (!running) return;
+        said = await heardOrButton(undefined, ['tel', 'num'].includes(step.kind)); if (!running) return;
         if (said === null && lastErr && FATAL.test(lastErr)) return fatal(); // say what is wrong once; do not keep going
       } else { cap(q, T().typeIt); said = await wait(); ctl = null; if (!running) return; }
       if (said === 'typed' || step.typed) { cap(val(step)); return; } // they filled it themselves: accept it, do not ask again
       if (said === 'next') return; if (said === 'again') { misses = 0; redo = false; tries--; continue; }
       if (!said) { misses++; if (misses < 2) { cap(T().noHear); await say(T().noHear); short = true; } continue; } // after 2 misses: wait for typing + Next
       misses = 0;
+      if (step.kind === 'tel' && typeof said === 'string' && !COMMAND.test(said)) { // "9 8 7 6 ... 5 4 3 2 1 0" can arrive in pieces: ask only for the rest
+        let d = toDigits(said);
+        for (let k = 0; running && d.length > 0 && d.length < 10 && k < 3; k++) {
+          const m = T().more(d.split('').join(' ')); cap(d, m); await say(m);
+          const rest = await heardOrButton(undefined, true); if (!running) return;
+          if (typeof rest !== 'string' || ['next', 'again', 'typed'].includes(rest)) break;
+          d += toDigits(rest);
+        }
+        if (d) said = d;
+      }
       const choice = ['drop', 'nselect', 'radio'].includes(step.kind);
       ambiguous = [];
       let shown = choice ? await applyAnswer(step, said, spell) : null, brained = false; // dropdowns: our own matcher first, it knows the real options
@@ -368,11 +378,11 @@
       if (shown === null) {
         const list = !choice ? [] : ambiguous.length ? ambiguous : step.kind === 'drop' ? lastList : step.names || [];
         if (choice && list.length && list.length <= 10) { // say what the choices are, never just "not found"
-          pending = list; const m = (ambiguous.length ? T().which : T().options)(numbered(list)); cap(said, m); await say(m); short = true; continue;
+          pending = list; const m = list.length <= 3 ? (ambiguous.length ? T().which : T().options)(numbered(list)) : T().onScreen; cap(m, numbered(list)); await say(m); short = true; continue;
         }
         const m = choice ? T().noMatch : T().noCatch; cap(said, m); await say(m); short = true; continue;
       }
-      if (!(step.confirm || ['firstName', 'lastName', 'mobile', 'email'].includes(step.k))) { cap(shown); return; } // easy-to-mishear answers are confirmed; the rest show in the box, say Repeat to redo
+      if (!(step.kind === 'tel' || step.kind === 'email')) { cap(shown); return; } // easy-to-mishear answers are confirmed; the rest show in the box, say Repeat to redo
       const sure = T().sure(shown); cap(shown, sure); await say(sure); if (!running) return;
       const yn = await heardOrButton(SPEECH[lang]); if (!running) return;
       if (typeof yn === 'string' && NO.test(yn)) { // "no": ask again, spelling this time. Silence or "yes": keep it
@@ -391,7 +401,7 @@
     if (window.__prefetch && lang !== 'en') window.__prefetch(steps.map(st => st.ask[lang]), lang); // make the voices now, not when each question comes
     await say(T().greet);
     const c = isAtria() && input('country'), n = isAtria() && input('nationality');
-    if (c && n && c.value && n.value) { const k = T().keep(c.value, n.value); cap(k); await say(k); }
+    if (c && n && c.value && n.value) cap(T().keep(c.value, n.value)); // shown, not spoken: it is already filled
     const done0 = steps.filter(filled).length; // the assistant looks at the screen first: boxes already filled are kept, not asked again
     if (done0) { const m = T().resume(done0); cap(m); await say(m); }
     for (const step of steps) { if (!running) return; if (filled(step)) continue; if (step.el) step.el.scrollIntoView({block: 'center', behavior: 'smooth'}); await oneStep(step); }

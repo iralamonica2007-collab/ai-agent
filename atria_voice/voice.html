@@ -113,13 +113,13 @@ function speak(text, l, audio) {
 
 // ---- listening (the phone's microphone); a typed answer also counts ----
 function mic(on, text) { $('dot').classList.toggle('on', on); $('micText').textContent = text; }
-function listen(code) {
+function listen(code, slow) {
   return new Promise(res => {
     let heard = '', last = 0, ended = false;
     const finish = (result) => { if (ended) return; ended = true; clearInterval(timer); pendingListen = null; try { rec && rec.abort(); } catch (e) {} mic(false, 'Please wait'); res(result); };
     pendingListen = finish; mic(true, 'Listening… speak now');
     const started = Date.now();
-    const timer = setInterval(() => { const n = Date.now(); if ((last && n - last > 1400) || n - started > 12000) finish(heard.trim() ? {text: heard.trim()} : {error: 'no-speech'}); }, 250);
+    const timer = setInterval(() => { const n = Date.now(); if ((last && n - last > (slow ? 2500 : 1400)) || n - started > (slow ? 20000 : 12000)) finish(heard.trim() ? {text: heard.trim()} : {error: 'no-speech'}); }, 250);
     if (!REC) { mic(true, 'Type your answer below'); return; } // no speech here (some browsers): typing works
     rec = new REC(); rec.lang = code || 'en-IN'; rec.continuous = true; rec.interimResults = true;
     rec.onresult = e => { heard = Array.from(e.results).map(x => x[0].transcript).join(' '); last = Date.now(); mic(true, '🎤 ' + heard); };
@@ -135,7 +135,7 @@ $('next').onclick = () => { if (pendingListen) pendingListen({error: 'stopped'})
 // ---- the loop: do what the assistant asks, one thing at a time ----
 async function handle(ev) {
   if (ev.type === 'say') { $('q').textContent = ev.text; await speak(ev.text, ev.lang, ev.audio); await live('/live/reply', {id: ev.id, result: {text: 'spoken'}}); }
-  else if (ev.type === 'listen') { const r = await listen(ev.code); await live('/live/reply', {id: ev.id, result: r}); }
+  else if (ev.type === 'listen') { const r = await listen(ev.code, ev.slow); await live('/live/reply', {id: ev.id, result: r}); }
   else if (ev.type === 'stop') { if (pendingListen) pendingListen({error: 'stopped'}); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
 }
 async function loop() {
