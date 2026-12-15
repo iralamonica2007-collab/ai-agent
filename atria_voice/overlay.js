@@ -71,6 +71,15 @@
     if (!t) for (let p = el.parentElement, i = 0; p && i < 3 && !t; p = p.parentElement, i++) { const l = p.querySelector('label,legend'); if (l && !l.contains(el)) t = l.innerText; }
     return clean(t || el.name || el.id);
   }
+  function groupLabel(radio) { // the question a group of round buttons answers ("Gender"), not one button's own word ("Male")
+    const legend = radio.closest('fieldset') && radio.closest('fieldset').querySelector('legend');
+    if (legend) return clean(legend.innerText);
+    for (let p = radio.parentElement, i = 0; p && i < 4; p = p.parentElement, i++) {
+      const l = [...p.querySelectorAll('label,legend,span,strong,b')].find(x => !x.querySelector('input') && !(x.htmlFor && document.getElementById(x.htmlFor) && document.getElementById(x.htmlFor).type === 'radio') && clean(x.innerText).length > 1);
+      if (l) return clean(l.innerText);
+    }
+    return clean(radio.getAttribute('aria-label') || radio.name || 'Choose one');
+  }
   const askFor = (label, opts) => ({
     en: 'Please tell me: ' + label + '.' + (opts ? ' Options: ' + opts + '.' : ''),
     hi: 'कृपया बताइए: ' + label + '।' + (opts ? ' विकल्प: ' + opts + '।' : ''),
@@ -101,18 +110,24 @@
       const type = (el.type || '').toLowerCase();
       if (el.disabled || el.readOnly || !visible(el) || host.contains(el)) continue;
       if (['hidden', 'submit', 'button', 'reset', 'image', 'file', 'color', 'range', 'search'].includes(type)) continue;
-      const label = type === 'radio' ? clean((el.closest('fieldset') || {querySelector: () => null}).querySelector('legend') ? el.closest('fieldset').querySelector('legend').innerText : el.name) : labelOf(el);
+      // site menus are not the form: language pickers, search boxes, dark-mode switches in the header or footer
+      if (el.closest('nav,header,footer,[role=search],[role=navigation],[role=banner]') || /^(lang|language|lan|locale)$|search|theme|dark|font.?size/i.test(el.name || el.id || '')) continue;
+      const label = type === 'radio' ? groupLabel(el) : labelOf(el);
+      if (/^search|search for|dark mode|light mode|theme|^language$|font size/i.test(label)) continue;
       if (type === 'checkbox') { if (!skipped.includes(label)) skipped.push(label); continue; }
       if (type === 'password' || SENSITIVE.test([label, el.name, el.id, el.autocomplete].join(' ')) || /^cc-/.test(el.autocomplete || '')) { skipped.push(label); continue; }
       if (type === 'radio') {
         if (radios.has(el.name)) continue; radios.add(el.name);
         const group = [...document.querySelectorAll('input[type=radio]')].filter(r => r.name === el.name && visible(r));
         const names = group.map(r => clean((r.labels && r.labels[0] && r.labels[0].innerText) || r.value));
-        steps.push({kind: 'radio', el, group, names, ask: askFor(label, names.slice(0, 5).join(', '))}); continue;
+        steps.push({kind: 'radio', el, label, group, names, ask: askFor(label, names.slice(0, 5).join(', '))}); continue;
       }
       const base = {el, label, confirm: type === 'email' || type === 'tel' || /name/i.test(label)};
       if (el.tagName === 'SELECT') { const names = [...el.options].map(o => o.text.trim()).filter(t => t && !/^select|^choose|^--/i.test(t)); steps.push({...base, kind: 'nselect', names, confirm: false, ask: askFor(label, names.slice(0, 5).join(', '))}); }
-      else steps.push({...base, kind: type === 'email' ? 'email' : type === 'tel' ? 'tel' : type === 'number' ? 'num' : type === 'date' ? 'date' : type === 'time' ? 'time' : 'text', ask: askFor(label)});
+      else { // many government forms mark mobile, phone and pincode boxes as plain text: go by the label too, so "nine eight..." becomes digits
+        const kind = type === 'email' || /e-?mail/i.test(label) ? 'email' : type === 'tel' || /mobile|phone|contact no|whatsapp/i.test(label) ? 'tel' : type === 'number' || /pin ?code|postal code|zip/i.test(label) ? 'num' : type === 'date' ? 'date' : type === 'time' ? 'time' : 'text';
+        steps.push({...base, kind, confirm: base.confirm || kind === 'tel' || kind === 'email', ask: askFor(label)});
+      }
     }
     return {steps, skipped};
   }
@@ -220,7 +235,8 @@
   async function applyAnswer(step, said, spell) { // returns the text now shown in the box, or null
     const el = step.el || input(step.k);
     if (step.kind === 'drop') return pickDropdown(step.k, said, step.alias);
-    if (step.kind === 'nselect') { const num = numberIn(said), pick = num && pending.length && num <= pending.length ? pending[num - 1] : bestOption(step.names, said); if (!pick) return null; const o = [...el.options].find(x => x.text.trim() === pick); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, o.value); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return pick; }
+    // a dropdown's list is read when it is asked: State and District only fill in after Country and State are chosen
+    if (step.kind === 'nselect') { step.names = [...el.options].map(o => o.text.trim()).filter(t => t && !/^select|^choose|^--/i.test(t)); const num = numberIn(said), pick = num && pending.length && num <= pending.length ? pending[num - 1] : bestOption(step.names, said); if (!pick) return null; const o = [...el.options].find(x => x.text.trim() === pick); Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(el, o.value); el.dispatchEvent(new Event('input', {bubbles: true})); el.dispatchEvent(new Event('change', {bubbles: true})); return pick; }
     if (step.kind === 'radio') { const num = numberIn(said), i = step.names.indexOf(num && pending.length && num <= pending.length ? pending[num - 1] : bestOption(step.names, said)); if (i < 0) return null; step.group[i].click(); return step.names[i]; }
     if (step.kind === 'date') { const d = toDate(said); if (!d) return null; setInput(el, d); return d; }
     if (step.kind === 'time') { const d = toTime(said); if (!d) return null; setInput(el, d); return d; }
