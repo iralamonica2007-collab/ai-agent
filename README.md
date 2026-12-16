@@ -10,9 +10,8 @@
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![SQLite](https://img.shields.io/badge/SQLite-database-003B57?logo=sqlite&logoColor=white)
 ![NVIDIA](https://img.shields.io/badge/NVIDIA-Nemotron-76B900?logo=nvidia&logoColor=white)
-![ElevenLabs](https://img.shields.io/badge/ElevenLabs-voice-000000)
 ![Playwright](https://img.shields.io/badge/Playwright-automation-2EAD33?logo=playwright&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-25%20pytest-brightgreen)
+![Tests](https://img.shields.io/badge/tests-60%20pytest-brightgreen)
 
 *Team 4 · College project · December 2026*
 
@@ -66,7 +65,7 @@ FormMitra can be used in two ways:
 | 🧩 | **Browser extension** | Adds a voice bar to government (`.gov.in` / `.nic.in`) form pages |
 | 🔐 | **Accounts or guest** | Sign up / log in, or continue as a guest whose data is deleted after submission |
 | 🛡️ | **Guardrails** | Fake-link blocking, Aadhaar masking, consent for every answer, full safety log |
-| ✅ | **Tested and evaluated** | 25 automated tests and a 50-user end-to-end evaluation |
+| ✅ | **Tested and evaluated** | 60 automated tests and a 50-user end-to-end evaluation |
 
 ---
 
@@ -76,7 +75,6 @@ flowchart LR
     U([👤 User]) -->|speaks / types / uploads Aadhaar| FE[React website<br/>frontend/]
     FE -->|REST API| BE[FastAPI backend<br/>main.py]
     BE --> DB[(SQLite<br/>functions.py)]
-    BE --> V[ElevenLabs<br/>agent/voice.py]
     BE --> AR[NVIDIA Nemotron vision<br/>agent/aadhaar_reader.py]
     BE --> AG[ADK chat agent + guardrail<br/>agent/form_filling_agent]
     BE --> FF[Playwright form filler<br/>form_filler.py]
@@ -89,7 +87,7 @@ flowchart LR
 
 **Guided flow, step by step**
 1. The user selects a language and a form, then gives details by voice, by typing or by uploading an Aadhaar photo.
-2. The backend converts speech to text (ElevenLabs) and reads the Aadhaar photo (NVIDIA Nemotron vision).
+2. The backend reads the Aadhaar photo (NVIDIA Nemotron vision).
 3. Answers are saved with full Aadhaar numbers masked; the user confirms each one, and every yes/no is recorded.
 4. After the final yes, the form filler opens the form with Playwright, types the approved answers, submits the demo
    form and returns its reference number, which the website shows on the receipt.
@@ -105,7 +103,7 @@ flowchart LR
 | Database | SQLite with SQLAlchemy |
 | AI models | NVIDIA Nemotron via NVIDIA NIM: a vision model for Aadhaar, `nemotron-3.5-lightning` for the agent and voice brain |
 | Agent framework | Google ADK with LiteLLM |
-| Voice | ElevenLabs (`scribe_v2` speech-to-text, `eleven_v3` text-to-speech), Microsoft Edge TTS, browser Web Speech API |
+| Voice | Browser Web Speech API, Microsoft Edge TTS |
 | Automation | Playwright (Chromium / Google Chrome) |
 | Security | Argon2 password hashing, JWT login tokens, hashed guest tokens, scrypt (voice website accounts) |
 | Testing | pytest, custom 50-user evaluation |
@@ -116,14 +114,13 @@ flowchart LR
 ```
 ai-agent/
 ├── agent/                          # AI and voice ......................... Monica
-│   ├── voice.py                    #   ElevenLabs speech-to-text / text-to-speech
 │   ├── aadhaar_reader.py           #   Aadhaar photo reader (NVIDIA Nemotron vision)
 │   └── form_filling_agent/
 │       └── agent.py                #   Google ADK chat agent with tools and guardrail
 ├── voice-extension/                # Chrome/Edge voice extension ........... Monica
 │   ├── manifest.json
 │   └── voice.js
-├── main.py                         # FastAPI backend, 14 endpoints ......... Jyoshna
+├── main.py                         # FastAPI backend, 12 endpoints ......... Jyoshna
 ├── functions.py                    # Database, login, masking, logs ........ Jyoshna
 ├── frontend/                       # React website ......................... Thammiksha
 │   └── src/                        #   screens, translations, API client
@@ -144,7 +141,6 @@ ai-agent/
 ### 6.1 AI and voice: `agent/` (Monica)
 | File | Responsibility |
 |---|---|
-| `voice.py` | `speech_to_text()` turns a voice recording into text with ElevenLabs `scribe_v2`; `text_to_speech()` reads an answer aloud as MP3 with `eleven_v3`, for users who cannot read. Supports Kannada, Hindi and English. |
 | `aadhaar_reader.py` | `extract_details()` sends an Aadhaar photo to an NVIDIA Nemotron vision model and returns name, date of birth, gender, address and only the **last 4** Aadhaar digits. Raises a clear error if no key is set. |
 | `form_filling_agent/agent.py` | A Google ADK agent on Nemotron with two tools, `get_form_fields` (what the form needs) and `save_answer` (store one answer, report what is missing), plus the guardrail `check_before_tool`, which blocks details the form did not ask for and any full 12-digit Aadhaar number. |
 
@@ -154,7 +150,7 @@ fills the box and reads the answer back; it waits on each box until it gets an a
 and also reads back answers the user types. It never presses Submit and skips password, OTP, PIN, card and captcha boxes.
 
 ### 6.3 Backend and database: `main.py`, `functions.py` (Jyoshna)
-- **`main.py`**: the FastAPI server with 14 endpoints (see [API reference](#7-api-reference)). It checks the login
+- **`main.py`**: the FastAPI server with 12 endpoints (see [API reference](#7-api-reference)). It checks the login
   token or guest token on every request, only accepts official `https` `.gov.in` / `.nic.in` links (plus local demo
   forms in demo mode), and writes every safety decision to the guardrail log.
 - **`functions.py`**: 17 functions over 5 SQLite tables:
@@ -209,16 +205,14 @@ A React 19 + Vite single-page app that walks the user through the guided flow:
 | 2 | POST | `/auth/register` | Create an account |
 | 3 | POST | `/auth/login` | Log in and get a token |
 | 4 | POST | `/fill` | Start a form session (user or guest) after the link check |
-| 5 | POST | `/voice/{session_id}` | Speech → text (ElevenLabs) |
-| 6 | POST | `/upload/{session_id}` | Read an Aadhaar photo (NVIDIA); the photo is not stored |
-| 7 | POST | `/fields/{session_id}` | Save the suggested answers |
-| 8 | POST | `/confirm/{session_id}` | User says yes / no to a field or to the final submission |
-| 9 | POST | `/complete/{session_id}` | Mark the form done; guest data is deleted |
-| 10 | GET | `/sessions/{session_id}` | View a session and its answers |
-| 11 | POST | `/speak/{session_id}` | Read an answer aloud (ElevenLabs) |
-| 12 | POST | `/submit/{session_id}` | Fill and submit the form with the approved answers |
-| 13 | POST | `/agent/chat/{session_id}` | Chat with the AI agent for missing details |
-| 14 | GET | `/my-applications` | A logged-in user's applications and their status |
+| 5 | POST | `/upload/{session_id}` | Read an Aadhaar photo (NVIDIA); the photo is not stored |
+| 6 | POST | `/fields/{session_id}` | Save the suggested answers |
+| 7 | POST | `/confirm/{session_id}` | User says yes / no to a field or to the final submission |
+| 8 | POST | `/complete/{session_id}` | Mark the form done; guest data is deleted |
+| 9 | GET | `/sessions/{session_id}` | View a session and its answers |
+| 10 | POST | `/submit/{session_id}` | Fill and submit the form with the approved answers |
+| 11 | POST | `/agent/chat/{session_id}` | Chat with the AI agent for missing details |
+| 12 | GET | `/my-applications` | A logged-in user's applications and their status |
 
 Interactive documentation is available at **http://127.0.0.1:8000/docs** while the backend is running.
 
@@ -228,7 +222,7 @@ Interactive documentation is available at **http://127.0.0.1:8000/docs** while t
 
 ### Prerequisites
 - Python 3.13, Node.js 18+, Google Chrome and a microphone
-- An **NVIDIA API key** (build.nvidia.com) and an **ElevenLabs API key** (elevenlabs.io); the free plans are enough
+- An **NVIDIA API key** (build.nvidia.com); the free plan is enough
 
 ### Installation
 ```bash
@@ -241,7 +235,6 @@ Create `.env` from `.env.example`:
 ```
 JWT_SECRET=any-long-random-text
 NVIDIA_API_KEY=your-nvidia-key
-ELEVENLABS_API_KEY=your-elevenlabs-key
 DEMO_MODE=true
 ```
 
@@ -269,15 +262,17 @@ A 🎙 button appears on `.gov.in` / `.nic.in` form pages.
 
 ## 9. Testing and evaluation
 
-### Automated tests (25)
+### Automated tests (60)
 ```bash
 python -m pytest
 ```
 | Suite | Tests | Covers |
 |---|---|---|
-| `tests/test_backend.py` | 12 | Register and login, bad tokens, government-only links, demo mode, guest token, Aadhaar masking, photo upload, voice, a yes for every field, guest deletion, read aloud, my applications |
-| `tests/test_agent.py` | 7 | Demo Aadhaar reader, missing-key errors for reader and voice, empty text, full Aadhaar check, agent guardrail |
+| `tests/test_backend.py` | 10 | Register and login, bad tokens, government-only links, demo mode, guest token, Aadhaar masking, photo upload, a yes for every field, guest deletion, my applications |
+| `tests/test_agent.py` | 4 | Demo Aadhaar reader, missing-key error, full Aadhaar check, agent guardrail |
 | `tests/test_form_filler.py` | 6 | Filling the pension, scholarship and ration forms, extra details not typed, masked Aadhaar to last 4, full Aadhaar blocked, missing answer not submitted |
+| `tests/test_atria_voice.py` | 23 | Voice website: safe links, passwords and lockout, sessions, phone code, private history, Nemotron brain replies, guest details, database |
+| `tests/test_deploy_settings.py` | 6 | Deployment settings: strong secret, demo forms online, government-only link rules |
 
 ### 50-user evaluation
 ```bash
@@ -315,14 +310,13 @@ The evaluation uses no real keys and no internet, and every person in it is fake
 
 | Member | GitHub | Role |
 |---|---|---|
-| **Monica Irala** | `iralamonica2007-collab` | AI and Voice Engineer · Repository owner |
+| **Monica Irala** | `iralamonica2007-collab` | AI Engineer · Repository owner |
 | **K Jyoshna** | `jyoshna17-lab` | Backend and Database Engineer |
 | **Elluri Thammiksha** | `ThammikshaElluri` | Frontend Engineer |
 | **Raju** | `nandakishoreraju16-lab` | Automation, Testing and Integration Engineer |
 
-### Monica Irala: AI and Voice
+### Monica Irala: AI
 - Set up the repository, `.gitignore` and project structure.
-- Built **voice** with ElevenLabs: speech-to-text and text-to-speech in Kannada, Hindi and English (`agent/voice.py`).
 - Built the **Aadhaar photo reader** on an NVIDIA Nemotron vision model, returning only the last 4 digits
   (`agent/aadhaar_reader.py`).
 - Built the **AI chat agent** with Google ADK and Nemotron: form-field and save-answer tools plus a guardrail that blocks
@@ -332,8 +326,8 @@ The evaluation uses no real keys and no internet, and every person in it is fake
 - The same Nemotron model also powers the "brain" of the any-website assistant (`atria_voice/brain.py`).
 
 ### K Jyoshna: Backend and Database
-- Built the **FastAPI backend** with 14 endpoints for login, form sessions, voice, Aadhaar upload, answers, consent,
-  submission, speech, agent chat and applications (`main.py`).
+- Built the **FastAPI backend** with 12 endpoints for login, form sessions, Aadhaar upload, answers, consent,
+  submission, agent chat and applications (`main.py`).
 - Designed the **SQLite database** with 5 tables and 17 functions (`functions.py`).
 - Implemented **security**: Argon2 password hashing, JWT tokens, hashed guest tokens and session ownership checks.
 - Implemented **privacy and safety**: Aadhaar masking, the official-link check, consent records, the guardrail log and

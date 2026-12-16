@@ -8,7 +8,6 @@ import os
 
 from agent.aadhaar_reader import SAMPLE, extract_details
 from agent.form_filling_agent.agent import check_before_tool, get_form_fields, has_full_aadhaar
-from agent.voice import speech_to_text, text_to_speech
 
 
 # Test 1: test_demo_mode_gives_fake_person
@@ -40,52 +39,6 @@ def test_no_key_gives_error():
         got_error = True
 
     os.environ["DEMO_MODE"] = "true"
-
-    assert got_error == True
-
-
-# Test 3: test_voice_without_key_gives_error
-# Purpose : No ElevenLabs key -> speech_to_text gives an error.
-# Tests   : speech_to_text  (agent/voice.py)
-
-def test_voice_without_key_gives_error():
-    os.environ["ELEVENLABS_API_KEY"] = ""
-
-    got_error = False
-    try:
-        speech_to_text(b"fake", "kn")
-    except Exception:
-        got_error = True
-
-    assert got_error == True
-
-
-# Test 4: test_read_aloud_without_key_gives_error
-# Purpose : No ElevenLabs key -> text_to_speech gives an error.
-# Tests   : text_to_speech  (agent/voice.py)
-
-def test_read_aloud_without_key_gives_error():
-    os.environ["ELEVENLABS_API_KEY"] = ""
-
-    got_error = False
-    try:
-        text_to_speech("hello", "hi")
-    except Exception:
-        got_error = True
-
-    assert got_error == True
-
-
-# Test 5: test_read_aloud_empty_text_gives_error
-# Purpose : Empty text -> text_to_speech gives an error.
-# Tests   : text_to_speech  (agent/voice.py)
-
-def test_read_aloud_empty_text_gives_error():
-    got_error = False
-    try:
-        text_to_speech("   ", "hi")
-    except Exception:
-        got_error = True
 
     assert got_error == True
 

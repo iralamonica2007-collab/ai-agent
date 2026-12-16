@@ -2,11 +2,10 @@
 import os
 import secrets
 from urllib.parse import urlparse
-from fastapi import FastAPI, HTTPException, Header, UploadFile, File, Form, Response
+from fastapi import FastAPI, HTTPException, Header, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 import functions
-from agent.voice import speech_to_text, text_to_speech             # Monica's ElevenLabs code
 from agent.aadhaar_reader import extract_details, NotConfigured  # Monica's NVIDIA code
 from form_filler import fill_form
 from google.adk.runners import Runner
@@ -65,11 +64,6 @@ class ConfirmRequest(BaseModel):
     decision: str              # "yes" or "no"
     field_id: int | None = None
     corrected_answer: str | None = None
-
-# Model 7: Text to read aloud
-class SpeakRequest(BaseModel):
-    text: str
-    language: str = "kn"       # "kn" = Kannada, "hi" = Hindi
 
 # Model 8: Message sent to the AI Agent
 class AgentMessageRequest(BaseModel):
@@ -181,25 +175,6 @@ def start_form(data: StartFormRequest, token: str = Header(None)):
     return response
 
 
-# Endpoint 5: POST /voice/{session_id}
-# Purpose: Change the user's voice into text (ElevenLabs)
-# Gets: audio recording and language from the website, plus session access token
-@app.post("/voice/{session_id}")
-def process_voice(session_id: int, audio: UploadFile = File(...), language: str = Form("kn"),
-                  token: str = Header(None), guest_token: str = Header(None)):
-    check_session(session_id, token, guest_token)
-    if not (audio.content_type or "").startswith("audio/"):
-        raise HTTPException(status_code=415, detail="Please upload an audio file")
-    recording = audio.file.read(10 * 1024 * 1024 + 1)
-    if len(recording) == 0 or len(recording) > 10 * 1024 * 1024:
-        raise HTTPException(status_code=400, detail="Audio must be between 1 byte and 10 MB")
-    try:
-        transcript = speech_to_text(recording, language)
-    except Exception:
-        raise HTTPException(status_code=502, detail="Voice to text failed. Please type your answer.")
-    return {"session_id": session_id, "transcript": transcript}
-
-
 # Endpoint 6: POST /upload/{session_id}
 # Purpose: Read details from the Aadhaar photo (NVIDIA). The photo is never saved.
 # Gets: JPG or PNG photo and session access token from the website
@@ -308,24 +283,6 @@ def view_session(session_id: int, token: str = Header(None), guest_token: str = 
         "status": form_session["status"],
         "fields": functions.get_session_fields(session_id)  # Aadhaar is already masked in the database
     }
-
-
-# Endpoint 11: POST /speak/{session_id}
-# Purpose: Read an answer aloud in Kannada / Hindi (ElevenLabs), for users who cannot read
-# Gets: text, language and session access token from the website
-@app.post("/speak/{session_id}")
-def speak(session_id: int, data: SpeakRequest, token: str = Header(None), guest_token: str = Header(None)):
-    # Only someone filling this form can use it, so strangers cannot spend our ElevenLabs credits
-    check_session(session_id, token, guest_token)
-    if not data.text.strip() or len(data.text) > 500:
-        raise HTTPException(status_code=400, detail="Text must be 1 to 500 letters")
-    if data.language not in ["kn", "hi", "en"]:
-        raise HTTPException(status_code=400, detail="language must be kn, hi or en")
-    try:
-        audio = text_to_speech(data.text, data.language)
-    except Exception:
-        raise HTTPException(status_code=502, detail="Could not read aloud right now")
-    return Response(content=audio, media_type="audio/mpeg") # the website plays this mp3
 
 
 # Endpoint 13: POST /submit/{session_id}

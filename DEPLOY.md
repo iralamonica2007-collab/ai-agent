@@ -21,7 +21,7 @@ The project has three parts that go to different places. The voice assistant (`a
    | `DEMO_MODE` | `false` |
    | `DEMO_FORM_HOSTS` | the demo forms host from step 2, for example `my-forms.vercel.app` |
    | `ALLOWED_ORIGINS` | the React app address from step 4 (set it after step 4, then redeploy) |
-   | `NVIDIA_API_KEY`, `ELEVENLABS_API_KEY` | your keys (Aadhaar photo reader, speech) |
+   | `NVIDIA_API_KEY` | your key (Aadhaar photo reader, chat agent) |
 
    Check `https://<backend address>/health` answers `{"status": "ok"}`.
 4. **React app.** In Vercel, import this repo as another project with **Root Directory** `frontend`. Set:

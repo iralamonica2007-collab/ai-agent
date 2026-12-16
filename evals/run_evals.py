@@ -17,12 +17,11 @@ import requests
 # Settings for the eval (set BEFORE Jyoshna's backend is imported):
 #   JWT_SECRET = a secret word the backend needs to make login tokens
 #   DEMO_MODE  = "true" lets the backend accept our demo forms on 127.0.0.1
-#   empty keys = never call the real NVIDIA / ElevenLabs (free, no internet needed)
+#   empty keys = never call the real NVIDIA (free, no internet needed)
 # os.environ is a plain Python dictionary of settings (the same place .env values go).
 os.environ["JWT_SECRET"] = "eval-secret-only-for-testing-1234567890"
 os.environ["DEMO_MODE"] = "true"
 os.environ["NVIDIA_API_KEY"] = ""
-os.environ["ELEVENLABS_API_KEY"] = ""
 
 # TestClient works like requests (client.post, client.get), but it calls Jyoshna's
 # main.py directly, so no server has to be running and we use our own test database.
