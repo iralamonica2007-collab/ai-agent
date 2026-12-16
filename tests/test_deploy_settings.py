@@ -12,7 +12,6 @@ import pytest
 os.environ.setdefault("JWT_SECRET", "test-secret-only-for-pytest-1234567890")
 os.environ.setdefault("DEMO_MODE", "true")
 os.environ.setdefault("NVIDIA_API_KEY", "")
-os.environ.setdefault("ELEVENLABS_API_KEY", "")
 
 import functions  # noqa: E402
 import main  # noqa: E402

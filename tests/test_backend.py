@@ -11,12 +11,11 @@ import os
 # Settings for testing (set BEFORE Jyoshna's backend is imported):
 #   JWT_SECRET = a secret word the backend needs to make login tokens
 #   DEMO_MODE  = "true" lets the backend accept our demo forms on 127.0.0.1
-#   empty keys = never call the real NVIDIA / ElevenLabs (free, no internet needed)
+#   empty keys = never call the real NVIDIA (free, no internet needed)
 # os.environ is a plain Python dictionary of settings (the same place .env values go).
 os.environ["JWT_SECRET"] = "test-secret-only-for-pytest-1234567890"
 os.environ["DEMO_MODE"] = "true"
 os.environ["NVIDIA_API_KEY"] = ""
-os.environ["ELEVENLABS_API_KEY"] = ""
 
 # TestClient works like requests (client.post, client.get), but it calls Jyoshna's
 # main.py directly, so no server has to be running and we use our own test database.
@@ -189,26 +188,6 @@ def test_upload_photo():
     assert details["aadhaar_last4"] == "4321"
 
 
-# Fake voice-to-text for Test 8 (so we do not call the real ElevenLabs)
-def fake_speech_to_text(recording, language):
-    return "ನನ್ನ ಹೆಸರು ರವಿ " + language
-
-
-# Test 8: test_voice_to_text
-# Purpose : The voice route sends the recording + language to speech_to_text and gives back the text.
-# Tests   : /voice
-
-def test_voice_to_text():
-    session_id, guest = start_guest_form()
-    main.speech_to_text = fake_speech_to_text
-
-    reply = client.post("/voice/" + str(session_id), headers=guest, data={"language": "hi"},
-                        files={"audio": ("v.webm", b"audio", "audio/webm;codecs=opus")})
-
-    assert reply.status_code == 200
-    assert reply.json()["transcript"] == "ನನ್ನ ಹೆಸರು ರವಿ hi"
-
-
 # Test 9: test_yes_for_every_field_before_final
 # Purpose : The final Yes is blocked until the user said Yes to every answer.
 # Tests   : /fields, /confirm
@@ -253,31 +232,6 @@ def test_guest_data_deleted_after_submit():
 
     assert client.post("/complete/" + str(session_id), headers=guest).status_code == 200
     assert client.get("/sessions/" + str(session_id), headers=guest).status_code == 404
-
-
-# Fake read-aloud for Test 11 (so we do not call the real ElevenLabs)
-def fake_text_to_speech(text, language):
-    return b"fake-mp3"
-
-
-# Test 11: test_speak_read_aloud
-# Purpose : /speak gives back mp3 audio, and blocks empty text, long text, wrong language and strangers.
-# Tests   : /speak
-
-def test_speak_read_aloud():
-    session_id, guest = start_guest_form()
-    main.text_to_speech = fake_text_to_speech
-    link = "/speak/" + str(session_id)
-
-    reply = client.post(link, headers=guest, json={"text": "ನಿಮ್ಮ ಹೆಸರು ರವಿ", "language": "kn"})
-    assert reply.status_code == 200
-    assert reply.content == b"fake-mp3"
-    assert reply.headers["content-type"] == "audio/mpeg"
-
-    assert client.post(link, headers=guest, json={"text": "  ", "language": "kn"}).status_code == 400
-    assert client.post(link, headers=guest, json={"text": "a" * 501, "language": "kn"}).status_code == 400
-    assert client.post(link, headers=guest, json={"text": "hi", "language": "fr"}).status_code == 400
-    assert client.post(link, json={"text": "hi", "language": "kn"}).status_code == 403
 
 
 # Test 12: test_my_applications
